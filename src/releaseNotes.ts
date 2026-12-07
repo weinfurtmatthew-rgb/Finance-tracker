@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-07b',
+    date: 'December 7, 2026',
+    title: 'A new look, part two: getting around',
+    items: [
+      'The tab bar shows the tab you’re on by name, and the pill moves to the one you tap.',
+      'Spending, Bills, Net Worth and Money Health slide in from Browse; swipe from the left edge to go back. Every tab remembers where you’d scrolled, and Browse remembers the page you left it on.',
+      'Sheets have a grabber and close with a swipe down. Something opened from a sheet slides in inside it, with a back button, instead of piling another sheet on top.',
+    ],
+  },
+  {
     id: '2026-12-07',
     date: 'December 7, 2026',
     title: 'A new look, part one',

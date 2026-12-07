@@ -135,3 +135,68 @@ test('detail pages: a category, a store and an account', async ({ app, page }) =
   await expect(app.sheet().locator('.detail-hero-card')).toContainText('Balance');
   await expect(app.sheet().getByRole('button', { name: /All .* transactions/ })).toBeVisible();
 });
+
+test('getting around: pages push and remember, a swipe goes back, one sheet at a time @smoke', async ({ app, page }) => {
+  await app.importAll();
+  const heading = (name: string) => page.getByRole('heading', { name, level: 1 });
+  // Browse keeps where you'd scrolled after a page.
+  await app.tab('Browse');
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const scrolled = await page.evaluate(() => window.scrollY);
+  await app.browseCard('Net Worth').click();
+  await expect(heading('Net Worth')).toBeVisible();
+  await page.locator('.back-pill').click();
+  await expect(heading('Browse')).toBeVisible();
+  // Back where you were (the browser may shift it by a row to keep the same things in view as cards finish loading).
+  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(60);
+  // Browse remembers the page you left it on; tapped again, it goes back to its start.
+  await app.browseCard('Spending').click();
+  await page.locator('.tabbar button', { hasText: 'Today' }).click();
+  await page.locator('.tabbar button', { hasText: 'Browse' }).click();
+  await expect(heading('Spending')).toBeVisible();
+  await page.locator('.tabbar button', { hasText: 'Browse' }).click();
+  await expect(heading('Browse')).toBeVisible();
+  // A swipe from the left edge goes back.
+  await app.browseCard('Spending').click();
+  await expect(heading('Spending')).toBeVisible();
+  await page.evaluate(async () => {
+    const main = document.querySelector('main.screen')!;
+    const send = (type: string, x: number) =>
+      main.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: x, clientY: 300, button: 0 }));
+    send('pointerdown', 6);
+    for (let x = 20; x <= 260; x += 40) {
+      send('pointermove', x);
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    send('pointerup', 260);
+  });
+  await expect(heading('Browse')).toBeVisible();
+  // A sheet opened from a sheet slides in inside it, and its back button returns.
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await app
+    .sheet()
+    .getByRole('button', { name: /About Finance Tracker/ })
+    .click();
+  await expect(app.sheet().getByRole('heading', { name: 'About' })).toBeVisible();
+  await expect(page.locator('.sheet-layer.pushed')).toHaveCount(1);
+  await app.sheet().getByRole('button', { name: 'Done' }).click();
+  await expect(app.sheet().getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.locator('.sheet-layer.pushed')).toHaveCount(0);
+  // Pulled down by its header, a sheet closes…
+  const pull = async (distance: number) => {
+    const box = (await app.sheet().locator('.sheet-top').boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 10);
+    await page.mouse.down();
+    for (let y = 20; y <= distance; y += 30) await page.mouse.move(box.x + box.width / 2, box.y + y);
+    await page.mouse.up();
+  };
+  await pull(260);
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  // …but an editor only gives a little, and springs back with what you typed.
+  await app.tab('Activity');
+  await app.txnRows().first().click();
+  await pull(300);
+  await page.waitForTimeout(600);
+  await expect(app.sheet().getByRole('heading', { name: 'Transaction' })).toBeVisible();
+});

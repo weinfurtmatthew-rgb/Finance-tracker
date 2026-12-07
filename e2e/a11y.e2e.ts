@@ -13,11 +13,17 @@ async function problems(page: Page) {
   return violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} — ${n.failureSummary?.split('\n')[1]?.trim() ?? v.help}`));
 }
 
-/** Nothing on the page is wider than the phone (no sideways scrolling). */
+/**
+ * Nothing on the page is wider than the phone (no sideways scrolling), once everything has slid into place. A
+ * sheet waiting behind one pushed inside it sits a little to the left on purpose, under the top one.
+ */
 async function overflow(page: Page) {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity),
+  );
   return page.evaluate(() => {
     const width = document.documentElement.clientWidth;
-    return [...document.querySelectorAll<HTMLElement>('main *, .sheet *')]
+    return [...document.querySelectorAll<HTMLElement>('main *, .sheet-layer:not(.covered) .sheet *')]
       .filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && (r.right > width + 1 || r.left < -1) && !el.closest('.scroll-x, .chart, .recap, .filters, .segmented');

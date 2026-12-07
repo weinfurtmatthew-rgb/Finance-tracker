@@ -63,9 +63,18 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 - Inter, bundled so it works offline (`@fontsource-variable/inter`; its Latin letters are cached, 73 KB): its display
   cut takes over at large sizes, so big numbers are drawn fine and light (300) and titles are 650. Nothing is
   smaller than 12 pt, and form fields are 16 pt so iPhone doesn't zoom in when you tap one
-- A floating tab bar (the one see-through surface); the selected tab is ink on its color, black in light mode and
-  white in dark. Main buttons are black and white too; the accent is for highlights. What scrolls under the bar
-  fades into the background around it
+- A floating tab bar (the one see-through surface): the selected tab is a pill with its name, ink on its color
+  (black in light mode, white in dark), and the others are icons; the pill morphs from tab to tab. Main buttons are
+  black and white too; the accent is for highlights. What scrolls under the bar fades into the background around
+  it, and what scrolls up fades out under the status bar
+- Moving around feels like an iPhone app: Browse's pages (Spending, Bills, Net Worth, Money Health) push in from the
+  right with a round back button, and a swipe from the left edge follows your finger back (View Transitions, in
+  Safari 18 and later; tabs switch at once). Each tab and page keeps where you'd scrolled, Browse remembers the page you
+  left it on (tap Browse again for its start), and tapping the tab you're on scrolls back to the top
+- Sheets have a grabber and close with a swipe down (one with Save only gives a little and springs back, so nothing
+  typed is lost), a round ✕ to close and, on editors, an accent ✓ to save (other actions are a pill with their
+  name). A sheet opened from a sheet slides in inside it with a back button, so there's one sheet at a time; a swipe
+  down closes them all
 - One set of rules: corners from `--r-sm` to `--r-xl` (10, 16, 24, 34) plus pills and circles, and five motion
   durations (`--dur-press` 120 ms, `--dur-fade` 200 ms, `--dur-morph` 450 ms, `--dur-move` 460 ms with a 340 ms
   exit, `--dur-slow` 600 ms) on iOS's own curve for sheets
@@ -90,7 +99,7 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 - Motion (subtle, Apple-like): the first time you open a screen in a visit its cards rise in one after another,
   big numbers count up, and charts draw themselves (bars grow, lines draw, the Spend Readiness dial lights segment by
   segment, the Money Health ring sweeps to its score). Numbers roll to new values when they change. The tab pill
-  slides between tabs, the screen recedes behind an open sheet, sheets slide back down when closed, and cards and
+  morphs between tabs, the screen recedes behind an open sheet, sheets slide back down when closed, and cards and
   toggles respond to a press
 - One thing moves on its own: on Today, your spot on the pace chart pulses slowly (it pauses while the app is in the
   background). The Year in Review card has a still sheen across its accent gradient
