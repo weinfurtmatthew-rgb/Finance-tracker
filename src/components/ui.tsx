@@ -116,7 +116,11 @@ type IconSize = 'xs' | 'sm' | 'md' | 'lg';
 function LookIcon(props: { look: Look; size?: IconSize }) {
   const { look } = props;
   return (
-    <span class={`cat-icon ${'glyph' in look ? 'icon-chip' : 'emoji-chip'} ${props.size ?? 'md'}`} style={{ background: look.background }} aria-hidden="true">
+    <span
+      class={`cat-icon ${'glyph' in look ? 'icon-chip' : 'emoji-chip'} ${props.size ?? 'md'}`}
+      style={'glyph' in look ? { '--chip': look.hue } : { background: look.background }}
+      aria-hidden="true"
+    >
       {'glyph' in look ? <Glyph name={look.glyph} /> : look.emoji}
     </span>
   );

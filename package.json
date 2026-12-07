@@ -13,6 +13,7 @@
     "perf": "node perf/make-history.mjs && playwright test --config playwright.perf.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
     "@huggingface/transformers": "^4.3.0",
     "dexie": "^4.4.6",
     "dexie-react-hooks": "^4.4.0",

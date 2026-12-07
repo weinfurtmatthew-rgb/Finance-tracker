@@ -15,7 +15,7 @@ export const reducedMotion = () => typeof matchMedia === 'function' && matchMedi
 const ease = (k: number) => 1 - (1 - k) ** 3;
 
 /** A number that counts up from zero on a first view, and rolls to its new value whenever it changes. */
-export function useCountUp(value: number, ms = 750): number {
+export function useCountUp(value: number, ms = 600): number {
   const intro = useContext(IntroContext);
   const [shown, setShown] = useState(() => (intro && !reducedMotion() ? 0 : value));
   const current = useRef(shown);

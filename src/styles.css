@@ -1,35 +1,44 @@
 :root {
   color-scheme: light dark;
   /* The page and its ink */
-  --bg: #eceef3;
-  --surface: #ffffff; /* solid stand-in for glass: rings around chart marks, reduced transparency */
-  --surface-2: #f4f5f8;
-  --text: #0f1115;
-  --ink-2: #4b4e57;
-  --text-2: #686b74;
-  --text-3: rgba(60, 64, 80, 0.36);
-  --separator: rgba(60, 64, 80, 0.13);
-  --fill: rgba(110, 115, 135, 0.14);
-  --track: rgba(110, 115, 135, 0.17);
-  --tint: #0060cf;
-  --tint-strong: #0060cf; /* behind white text */
-  --tint-bg: rgba(0, 96, 207, 0.1);
-  /* Text that carries meaning, dark enough to read on glass */
-  --green: #087a08;
-  --red: #c42f2f;
+  --bg: #f2f2f5;
+  --surface: #ffffff; /* cards, and rings around chart marks */
+  --surface-2: #f1f1f4;
+  --text: #0b0b0d;
+  --ink-2: #3c3c45;
+  --text-2: #5f5f6a;
+  --text-3: rgba(12, 12, 24, 0.4);
+  --separator: rgba(12, 12, 24, 0.08);
+  --fill: rgba(12, 12, 24, 0.07);
+  --track: rgba(12, 12, 24, 0.09);
+  /* The accent (Ember unless you pick another in Settings): text and icons, fills behind white text, washes */
+  --tint: #c2410c;
+  --tint-strong: #c2410c; /* behind white text */
+  --tint-bg: rgba(194, 65, 12, 0.1);
+  /* Its gradient (hero cards, the year in review) and the light it casts behind the page */
+  --accent-grad: radial-gradient(110% 90% at 100% 0%, #ffc58f 0%, rgba(255, 197, 143, 0) 52%), linear-gradient(155deg, #ff7d40 0%, #e2471c 48%, #7c230b 100%);
+  --accent-glow: 255, 106, 61;
+  /* Text that carries meaning: money in, something that needs you, a heads-up */
+  --green: #0b7a49;
+  --red: #c4303a;
   --orange: #8a5b00;
-  /* Glass */
-  --glass-top: rgba(255, 255, 255, 0.82);
-  --glass-bottom: rgba(255, 255, 255, 0.58);
-  --glass-edge: rgba(255, 255, 255, 0.78);
-  --glass-shine: rgba(255, 255, 255, 0.96);
-  --glass-shadow: rgba(28, 38, 64, 0.08);
-  --bar-top: rgba(255, 255, 255, 0.7);
-  --bar-bottom: rgba(255, 255, 255, 0.46);
-  --bar-shadow: rgba(28, 38, 64, 0.18);
-  --tab-on: rgba(255, 255, 255, 0.88);
+  /* Cards are solid, so text never sits on see-through color (the names are from when they were glass) */
+  --glass-top: #ffffff;
+  --glass-bottom: #ffffff;
+  --glass-edge: rgba(12, 12, 24, 0.06);
+  --glass-shine: rgba(255, 255, 255, 0);
+  --glass-shadow: rgba(20, 20, 40, 0.07);
+  /* Controls: round buttons, chips, the search box */
+  --control: #ffffff;
+  --control-edge: rgba(12, 12, 24, 0.09);
+  /* Floating bars (the tab bar): the only see-through surfaces */
+  --bar-top: rgba(255, 255, 255, 0.9);
+  --bar-bottom: rgba(255, 255, 255, 0.84);
+  --bar-shadow: rgba(20, 20, 40, 0.16);
+  --tab-on: #0b0b0d;
+  --tab-on-ink: #ffffff;
   --glow-mix: #ffffff;
-  --grain-opacity: 0.06;
+  --grain-opacity: 0;
   --grain-blend: multiply;
   /* Category colors (checked for color-blind separation and contrast), and deeper ones for icon chips */
   --hue-blue: #2a78d6;
@@ -54,45 +63,55 @@
   --status-warning: #fab219;
   --status-critical: #d03b3b;
   --radius: 24px;
+  /* Corners: small controls, tiles, cards, sheets (pills and circles are round) */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 34px;
   --tabbar-h: 64px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tabbar-bottom: max(10px, calc(var(--safe-bottom) - 12px));
-  --rounded: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  /* Inter: its display cut takes over at large sizes (optical sizing), so big numbers are drawn finer */
+  --rounded: 'Inter Variable', -apple-system, system-ui, sans-serif;
+  font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-optical-sizing: auto;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #06070a;
-    --surface: #1c1d21;
-    --surface-2: #26272c;
-    --text: #f4f5f7;
-    --ink-2: #c8cad0;
-    --text-2: #9da0a8;
-    --text-3: rgba(235, 235, 245, 0.3);
-    --separator: rgba(255, 255, 255, 0.1);
-    --fill: rgba(150, 155, 170, 0.2);
-    --track: rgba(150, 155, 170, 0.22);
-    --tint: #62a8ff;
-    --tint-strong: #1e6ad1;
-    --tint-bg: rgba(98, 168, 255, 0.16);
-    --green: #5ad46f;
-    --red: #ff6b6b;
-    --orange: #fab219;
-    --glass-top: rgba(52, 54, 60, 0.58);
-    --glass-bottom: rgba(30, 31, 36, 0.5);
-    --glass-edge: rgba(255, 255, 255, 0.09);
-    --glass-shine: rgba(255, 255, 255, 0.11);
-    --glass-shadow: rgba(0, 0, 0, 0.4);
-    --bar-top: rgba(70, 72, 80, 0.6);
-    --bar-bottom: rgba(40, 41, 47, 0.55);
-    --bar-shadow: rgba(0, 0, 0, 0.55);
-    --tab-on: rgba(255, 255, 255, 0.13);
+    --bg: #050506;
+    --surface: #111113;
+    --surface-2: #1b1b1f;
+    --text: #f6f6f7;
+    --ink-2: #d0d0d6;
+    --text-2: #a2a2ac;
+    --text-3: rgba(235, 235, 245, 0.34);
+    --separator: rgba(255, 255, 255, 0.08);
+    --fill: rgba(255, 255, 255, 0.08);
+    --track: rgba(255, 255, 255, 0.1);
+    --tint: #ff7a45;
+    --tint-strong: #c2410c;
+    --tint-bg: rgba(255, 122, 69, 0.16);
+    --green: #43dd9c;
+    --red: #ff7070;
+    --orange: #fbbf24;
+    --glass-top: #111113;
+    --glass-bottom: #111113;
+    --glass-edge: rgba(255, 255, 255, 0.07);
+    --glass-shine: rgba(255, 255, 255, 0.03);
+    --glass-shadow: rgba(0, 0, 0, 0);
+    --control: #1b1b1f;
+    --control-edge: rgba(255, 255, 255, 0.07);
+    --bar-top: rgba(32, 32, 37, 0.86);
+    --bar-bottom: rgba(20, 20, 23, 0.86);
+    --bar-shadow: rgba(0, 0, 0, 0.6);
+    --tab-on: #ffffff;
+    --tab-on-ink: #0a0a0b;
     --glow-mix: #000000;
-    --grain-opacity: 0.07;
+    --grain-opacity: 0;
     --grain-blend: soft-light;
     --hue-blue: #3987e5;
     --hue-orange: #d95926;
@@ -166,7 +185,7 @@ input::placeholder {
   margin: 0 auto;
   padding: calc(var(--safe-top) + 8px) 16px calc(var(--tabbar-h) + var(--tabbar-bottom) + 28px);
   /* A quick fade between tabs (opacity only: a transform would unpin the fixed search bar). */
-  animation: screen-in 0.22s ease-out;
+  animation: screen-in var(--dur-fade) ease-out;
 }
 @keyframes screen-in {
   from {
@@ -181,7 +200,7 @@ button.card,
 .pill,
 .icon-button,
 .tab-search {
-  transition: transform 0.15s ease-out;
+  transition: transform var(--dur-press) ease-out;
 }
 button.card:active,
 .browse-card:active,
@@ -227,25 +246,22 @@ button.card:active,
 }
 .glow {
   position: absolute;
+  top: -190px;
+  right: -150px;
+  width: 520px;
+  height: 520px;
   border-radius: 50%;
-  filter: blur(28px);
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 52%, var(--glow-mix)), transparent);
-  animation: glow-in 0.6s ease-out both;
+  filter: blur(30px);
+  background: radial-gradient(closest-side, rgba(var(--accent-glow), 0.3), rgba(var(--accent-glow), 0));
+  animation: glow-in var(--dur-slow) ease-out both;
 }
 @keyframes glow-in {
   from {
     opacity: 0;
   }
 }
-.grain {
-  position: absolute;
-  inset: 0;
-  background-size: 64px;
-  opacity: var(--grain-opacity);
-  mix-blend-mode: var(--grain-blend);
-}
 
-/* Glass: frosted, see-through surfaces with a bright top edge, floating over the light. */
+/* Cards: solid surfaces with a hairline edge; text never sits on see-through color. */
 .group,
 .card,
 .hero-card,
@@ -256,31 +272,25 @@ button.card:active,
 .summary-card,
 .suggestion,
 .cal-grid {
-  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
-  -webkit-backdrop-filter: blur(26px) saturate(1.7);
-  backdrop-filter: blur(26px) saturate(1.7);
+  background: var(--glass-top);
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
-    0 1px 1px rgba(16, 24, 40, 0.03),
-    0 12px 32px var(--glass-shadow);
+    0 1px 2px var(--glass-shadow),
+    0 14px 32px -18px var(--glass-shadow);
 }
 /* Lit: a soft wash of color from the top-left corner (set --lit to change it). */
 .lit,
 .callout,
 .hero-card {
   background:
-    radial-gradient(120% 90% at 0% 0%, var(--lit, color-mix(in oklab, var(--tint) 13%, transparent)), transparent 62%),
+    radial-gradient(120% 90% at 0% 0%, var(--lit, color-mix(in oklab, var(--tint) 8%, transparent)), transparent 62%),
     linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
 }
-/* Floating controls: a clearer glass that sits above content (tab bar, buttons, chips). */
+/* Floating bars: the one see-through surface, above content (tab bar, banners, action sheets). */
 .tabbar,
 .tab-search,
-.icon-button,
-.chip,
-.search,
-.button,
 .segmented,
 .toast,
 .update-banner,
@@ -292,18 +302,21 @@ button.card:active,
 }
 .tabbar,
 .tab-search,
-.icon-button,
-.chip,
-.search,
-.button,
 .update-banner,
 .action-group,
 .action-cancel {
   background: linear-gradient(180deg, var(--bar-top), var(--bar-bottom));
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.03),
     0 6px 18px var(--glass-shadow);
+}
+/* Controls: solid and quiet (round buttons, chips, the search box, secondary buttons). */
+.icon-button,
+.chip,
+.search,
+.button {
+  background: var(--control);
+  border: 1px solid var(--control-edge);
 }
 .num {
   font-family: var(--rounded);
@@ -318,9 +331,9 @@ button.card:active,
   padding: 12px 4px 8px;
 }
 .large-title h1 {
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   line-height: 1.15;
   margin: 0;
   flex: 1;
@@ -342,7 +355,7 @@ button.card:active,
 .icon-button {
   width: 44px;
   height: 44px;
-  border-radius: 22px;
+  border-radius: var(--r-lg);
   display: grid;
   place-items: center;
   color: var(--text);
@@ -353,7 +366,7 @@ button.card:active,
   height: 22px;
 }
 .icon-button:active {
-  background: var(--tab-on);
+  background: var(--fill);
 }
 
 /* Grouped lists */
@@ -595,10 +608,10 @@ label.row:active,
   flex: none;
   width: 51px;
   height: 31px;
-  border-radius: 16px;
+  border-radius: var(--r-md);
   background: var(--fill);
   position: relative;
-  transition: background 0.2s;
+  transition: background var(--dur-fade);
   cursor: pointer;
 }
 .switch::after {
@@ -611,10 +624,10 @@ label.row:active,
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 3px 8px #00000026, 0 1px 1px #00000029;
-  transition: transform 0.35s cubic-bezier(0.3, 1.35, 0.5, 1);
+  transition: transform var(--dur-morph) var(--ease-spring);
 }
 .switch:checked {
-  background: #34c759;
+  background: var(--tint-strong);
 }
 .switch:checked::after {
   transform: translateX(20px);
@@ -637,7 +650,7 @@ label.row:active,
 .cat-icon {
   display: grid;
   place-items: center;
-  border-radius: 11px;
+  border-radius: 50%;
   flex: none;
 }
 .cat-icon.md {
@@ -648,19 +661,19 @@ label.row:active,
 .cat-icon.sm {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 50%;
   font-size: 16px;
 }
 .cat-icon.lg {
   width: 64px;
   height: 64px;
-  border-radius: 19px;
+  border-radius: 50%;
   font-size: 34px;
 }
 .cat-icon.xs {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: 50%;
   font-size: 14px;
 }
 /* One of several parts joined by dots (see Dotted): it moves to the next line whole, and wraps only if it is longer than a line. */
@@ -682,17 +695,15 @@ label.row:active,
   white-space: nowrap;
 }
 .icon-chip {
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 2px 6px rgba(16, 24, 40, 0.12);
+  background: color-mix(in oklab, var(--chip) 17%, transparent);
+  color: color-mix(in oklab, var(--chip) 80%, var(--text));
 }
 .icon-chip .glyph {
   width: 60%;
   height: 60%;
 }
 .emoji-chip {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: none;
 }
 
 /* Overview */
@@ -718,8 +729,8 @@ label.row:active,
 .card-value {
   font-family: var(--rounded);
   font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 550;
+  letter-spacing: -0.025em;
 }
 .card-sub {
   font-size: 12px;
@@ -737,8 +748,8 @@ label.row:active,
 .hero-value {
   font-family: var(--rounded);
   font-size: 40px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
 }
 .money.owed {
   color: var(--text);
@@ -881,17 +892,15 @@ label.row:active,
   min-height: 50px;
   padding: 14px;
   border-radius: 999px;
-  color: var(--tint);
+  color: var(--text);
   font-weight: 600;
   text-align: center;
 }
+/* The main action: ink on the page's color, black on light and white on dark; the accent stays for highlights. */
 .button.primary {
-  background: var(--tint-strong);
-  color: #fff;
+  background: var(--text);
+  color: var(--bg);
   border-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 8px 20px color-mix(in oklab, var(--tint-strong) 30%, transparent);
 }
 .button:active,
 .pill:active {
@@ -1015,7 +1024,7 @@ label.row:active,
   gap: 2px;
   border-radius: 999px;
   color: var(--text);
-  transition: background 0.2s, color 0.2s;
+  transition: background var(--dur-fade), color var(--dur-fade);
 }
 .tabbar {
   position: relative;
@@ -1024,7 +1033,7 @@ label.row:active,
   position: relative;
 }
 .tabbar button.active {
-  color: var(--tint);
+  color: var(--tab-on-ink);
 }
 /* The selected tab's background: one pill that slides between tabs. */
 .tab-pill {
@@ -1038,14 +1047,14 @@ label.row:active,
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
     0 2px 8px rgba(16, 24, 40, 0.08);
-  transition: transform 0.42s var(--ease-spring);
+  transition: transform var(--dur-morph) var(--ease-spring);
 }
 .tab-icon svg {
   width: 24px;
   height: 24px;
 }
 .tab-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1056,7 +1065,7 @@ label.row:active,
   inset: 0;
   z-index: 20;
   background: #0000;
-  transition: background 0.25s;
+  transition: background var(--dur-fade);
 }
 .sheet-backdrop.shown {
   background: #00000066;
@@ -1068,12 +1077,12 @@ label.row:active,
     radial-gradient(440px 340px at 88% -60px, color-mix(in oklab, var(--hue-blue) 20%, transparent), transparent 70%),
     radial-gradient(400px 320px at -40px 62%, color-mix(in oklab, var(--hue-violet) 10%, transparent), transparent 70%),
     var(--bg);
-  border-radius: 28px 28px 0 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
   box-shadow: 0 -1px 0 var(--glass-edge), 0 -10px 40px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
   transform: translateY(100%);
-  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: transform var(--dur-move) var(--ease-ios);
   max-width: 680px;
   margin: 0 auto;
 }
@@ -1086,6 +1095,7 @@ label.row:active,
 }
 .sheet-layer.closing .sheet {
   transform: translateY(100%);
+  transition-duration: var(--dur-exit);
 }
 .sheet-header {
   display: grid;
@@ -1136,13 +1146,15 @@ label.row:active,
   justify-content: center;
   font-family: var(--rounded);
   font-size: 44px;
-  font-weight: 800;
+  font-weight: 300;
+  letter-spacing: -0.045em;
 }
 .big-amount input {
   font-family: var(--rounded);
   font-size: 44px;
-  font-weight: 800;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
 }
 /* The field is as wide as a hidden copy of its text (or of the 0.00 placeholder), plus room for the caret. */
 .amount-fit {
@@ -1187,10 +1199,8 @@ label.row:active,
 }
 .segmented button.active {
   background: var(--tab-on);
-  color: var(--text);
-  box-shadow:
-    inset 0 1px 0 var(--glass-shine),
-    0 2px 8px rgba(16, 24, 40, 0.1);
+  color: var(--tab-on-ink);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.1);
   font-weight: 700;
 }
 
@@ -1203,7 +1213,7 @@ label.row:active,
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  animation: fade 0.2s;
+  animation: fade var(--dur-fade);
 }
 .action-sheet {
   width: 100%;
@@ -1212,10 +1222,10 @@ label.row:active,
   display: flex;
   flex-direction: column;
   gap: 8px;
-  animation: rise 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: rise var(--dur-fade) cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 .action-group {
-  border-radius: 22px;
+  border-radius: var(--r-lg);
   overflow: hidden;
 }
 /* Confirmations sit on a thicker glass, so they read clearly over anything. */
@@ -1248,7 +1258,7 @@ label.row:active,
   color: var(--red);
 }
 .action-cancel {
-  border-radius: 22px;
+  border-radius: var(--r-lg);
 }
 @keyframes fade {
   from {
@@ -1327,7 +1337,7 @@ summary::after {
   border-radius: 0 0 1px 0;
   vertical-align: 2px;
   transform: rotate(-45deg);
-  transition: transform 0.2s ease;
+  transition: transform var(--dur-fade) ease;
 }
 details[open] > summary::after {
   transform: translateY(-2px) rotate(45deg);
@@ -1423,7 +1433,7 @@ details.help p {
   background: var(--text);
 }
 .dots.shake {
-  animation: shake 0.35s;
+  animation: shake var(--dur-morph);
 }
 @keyframes shake {
   25% {
@@ -1458,7 +1468,7 @@ details.help p {
     0 6px 18px var(--glass-shadow);
 }
 .key:active {
-  background: var(--tab-on);
+  background: var(--fill);
 }
 .key-text {
   border: 0;
@@ -1495,7 +1505,7 @@ details.help p {
   border-radius: 999px;
   font-size: 15px;
   z-index: 50;
-  animation: fade 0.2s;
+  animation: fade var(--dur-fade);
   max-width: calc(100vw - 32px);
   text-align: center;
 }
@@ -1557,7 +1567,7 @@ details.help p {
   right: 10px;
   width: 28px;
   height: 28px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   color: var(--text-2);
   font-size: 13px;
 }
@@ -1589,7 +1599,7 @@ details.help p {
 .detail-hero h2 {
   margin: 8px 0 0;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .detail-hero p {
@@ -1623,7 +1633,7 @@ a.row {
   gap: 10px;
   margin-top: 10px;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   background: var(--fill);
   font-size: 15px;
 }
@@ -1695,7 +1705,7 @@ a.row {
   align-items: center;
   gap: 3px;
   padding: 6px 0;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   min-height: 44px;
 }
 .cal-day.past .cal-num {
@@ -1724,10 +1734,11 @@ a.row {
   border-radius: 50%;
 }
 
-/* ---- Charts (colors validated for CVD + contrast on the card surfaces) ---- */
+/* ---- Charts: the main series in your accent, the others in hues far from it (each accent sets its own pair
+   below, so two series never share a color family) ---- */
 :root {
-  --chart-1: var(--hue-blue);
-  --chart-2: var(--hue-orange);
+  --chart-1: var(--tint);
+  --chart-2: var(--hue-blue);
   --chart-3: var(--hue-aqua);
   --chart-deemph: #c9ccd4;
   --chart-grid: rgba(60, 64, 80, 0.12);
@@ -1798,7 +1809,7 @@ a.row {
   stroke-width: 1;
 }
 .chart-svg .tick {
-  font-size: 10px;
+  font-size: 12px;
   fill: var(--chart-ink-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2009,8 +2020,8 @@ a.row {
   font-family: var(--rounded);
   font-variant-numeric: tabular-nums;
   font-size: 48px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
   line-height: 1.05;
 }
 .kpis {
@@ -2020,7 +2031,7 @@ a.row {
   margin-top: 10px;
 }
 .kpi {
-  border-radius: 20px;
+  border-radius: var(--r-lg);
   padding: 12px;
   text-align: left;
   display: flex;
@@ -2032,13 +2043,13 @@ a.row {
   font-family: var(--rounded);
   font-variant-numeric: tabular-nums;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .kpi .card-sub {
-  font-size: 11px;
+  font-size: 12px;
 }
 .section-title .link {
   text-transform: none;
@@ -2131,7 +2142,7 @@ button.hero-card {
 .emoji-pick {
   width: 40px;
   height: 40px;
-  border-radius: 20px;
+  border-radius: var(--r-lg);
   font-size: 22px;
 }
 .emoji-pick.on {
@@ -2212,7 +2223,7 @@ button.hero-card {
   color: var(--text-2);
   background: var(--fill);
   padding: 2px 8px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .confidence.high {
   color: var(--green);
@@ -2314,7 +2325,7 @@ button.hero-card {
 .order-num {
   width: 24px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   background: var(--fill);
   display: inline-flex;
   align-items: center;
@@ -2387,7 +2398,7 @@ button.hero-card {
   flex: none;
   width: 22px;
   height: 22px;
-  border-radius: 11px;
+  border-radius: var(--r-sm);
   background: var(--fill);
   font-size: 12px;
   font-weight: 600;
@@ -2399,7 +2410,7 @@ button.hero-card {
   width: 90px;
   flex: none;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--fill);
   font-variant-numeric: tabular-nums;
 }
@@ -2423,7 +2434,7 @@ button.hero-card {
 .owed-name {
   width: 100%;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--fill);
 }
 .icon-button.small {
@@ -2445,7 +2456,7 @@ button.hero-card {
   align-items: center;
   gap: 4px;
   padding: 3px 4px 3px 10px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--fill);
   color: var(--tint);
   font-size: 14px;
@@ -2454,8 +2465,8 @@ button.hero-card {
 .tag-chip button {
   width: 20px;
   height: 20px;
-  border-radius: 10px;
-  font-size: 11px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
   color: var(--text-2);
 }
 .field-control .tag-input input {
@@ -2474,7 +2485,7 @@ button.hero-card {
 .emoji-pick {
   height: 44px;
   font-size: 24px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
 }
 .emoji-pick.on {
   background: var(--fill);
@@ -2514,7 +2525,7 @@ button.hero-card {
   flex-direction: column;
   justify-content: center;
   padding: calc(var(--safe-top) + 56px) 28px calc(var(--safe-bottom) + 72px);
-  transition: background 0.3s;
+  transition: background var(--dur-morph);
 }
 .story-progress {
   position: absolute;
@@ -2541,7 +2552,7 @@ button.hero-card {
   z-index: 3;
   width: 36px;
   height: 36px;
-  border-radius: 18px;
+  border-radius: var(--r-md);
   color: #fff;
   font-size: 18px;
   background: rgba(0, 0, 0, 0.2);
@@ -2556,7 +2567,7 @@ button.hero-card {
 .story-tap.left { left: 0; width: 30%; }
 .story-tap.right { right: 0; width: 70%; }
 .story-card {
-  animation: story-in 0.35s ease-out;
+  animation: story-in var(--dur-morph) ease-out;
 }
 @keyframes story-in {
   from { opacity: 0; transform: translateY(12px); }
@@ -2577,9 +2588,9 @@ button.hero-card {
 .story-big {
   margin: 6px 0 0;
   font-size: 44px;
-  font-weight: 800;
+  font-weight: 300;
   line-height: 1.08;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 .story-sub { margin: 12px 0 0; font-size: 19px; line-height: 1.35; opacity: 0.92; }
@@ -2595,7 +2606,7 @@ button.hero-card {
 }
 .story-lines li {
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   background: rgba(255, 255, 255, 0.14);
 }
 .story-actions {
@@ -2608,7 +2619,7 @@ button.hero-card {
 .story-button {
   width: 100%;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: #fff;
   color: #111;
   font-size: 17px;
@@ -2643,7 +2654,7 @@ button.hero-card {
   background: linear-gradient(150deg, var(--g1), var(--g2));
 }
 .recap-kicker { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; }
-.recap-big { font-size: 28px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.recap-big { font-size: 28px; font-weight: 550; letter-spacing: -0.025em; line-height: 1.15; overflow-wrap: anywhere; }
 .recap-sub { font-size: 15px; opacity: 0.92; }
 .recap-line { font-size: 14px; opacity: 0.92; }
 .recap-teaser {
@@ -2657,9 +2668,9 @@ button.hero-card {
   border-radius: var(--radius);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 12px 32px color-mix(in oklab, #6d28d9 25%, transparent);
+    0 18px 40px -18px rgba(var(--accent-glow), 0.7);
   color: #fff;
-  background: linear-gradient(135deg, #1d4ed8, #6d28d9);
+  background: var(--accent-grad);
 }
 .recap-teaser .card-label,
 .recap-teaser .card-sub { color: rgba(255, 255, 255, 0.85); }
@@ -2697,7 +2708,7 @@ button.hero-card {
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 16px;
+  border-radius: var(--r-md);
   background: var(--fill);
   color: var(--text-2);
   font-size: 13px;
@@ -2741,7 +2752,7 @@ button.hero-card {
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-press);
 }
 .rent-zone:first-child {
   border-radius: 4px 0 0 4px;
@@ -2850,7 +2861,7 @@ button.hero-card {
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2880,7 +2891,7 @@ button.hero-card {
 .takehome-part {
   height: 100%;
   min-width: 2px;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-press);
 }
 .takehome-part:first-child {
   border-radius: 4px 0 0 4px;
@@ -2974,10 +2985,6 @@ button.hero-card {
     background: var(--track);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .segmented button.active,
-  .tab-pill {
-    background: var(--surface-2);
   }
 }
 /* Without backdrop blur, floating bars get more solid so text behind them can't clash. */
@@ -3075,7 +3082,7 @@ button.hero-card {
   gap: 18px;
   min-height: 112px;
   padding: 14px;
-  border-radius: 22px;
+  border-radius: var(--r-lg);
   background:
     radial-gradient(115% 90% at 10% 6%, var(--lit), transparent 72%),
     linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
@@ -3148,7 +3155,7 @@ button.hero-card {
 }
 .browse-pin-value {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3178,7 +3185,7 @@ button.hero-card {
 /* On Search the tab bar becomes a back button and the search box, above the keyboard when it's up. */
 .search-mode {
   bottom: calc(var(--tabbar-bottom) + var(--keyboard, 0px));
-  transition: bottom 0.2s;
+  transition: bottom var(--dur-fade);
 }
 .search-dock {
   flex: 1;
@@ -3375,7 +3382,8 @@ button.hero-card {
 .gauge-score {
   font-size: 44px;
   line-height: 1;
-  font-weight: 800;
+  font-weight: 300;
+  letter-spacing: -0.045em;
 }
 .gauge-wrap.big .gauge-score {
   font-size: 68px;
@@ -3392,7 +3400,7 @@ button.hero-card {
   gap: 8px;
   margin: 0;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .readiness-verdict.small {
   font-size: 16px;
@@ -3414,8 +3422,8 @@ button.hero-card {
   margin-top: 6px;
   font-size: 34px;
   line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
 }
 .left-sub {
   font-size: 14px;
@@ -3513,7 +3521,7 @@ button.hero-card {
   stroke: var(--chart-axis);
 }
 .pace-svg .tick {
-  font-size: 10px;
+  font-size: 12px;
   fill: var(--chart-ink-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -3612,7 +3620,7 @@ button.hero-card {
 }
 .on-hand-value {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
 }
 .todo-row {
@@ -3717,7 +3725,7 @@ button.hero-card {
 }
 .health-score {
   line-height: 1;
-  font-weight: 800;
+  font-weight: 700;
 }
 .health-band {
   margin-top: 2px;
@@ -3756,7 +3764,7 @@ button.hero-card {
 }
 .pillar-score {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .pillar-metric,
 .pillar-tip {
@@ -3841,7 +3849,7 @@ button.hero-card {
 }
 .month-stat {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3863,6 +3871,7 @@ button.hero-card {
   height: 16px;
 }
 .filters select.chip {
+  font-size: 16px;
   flex: 1 1 0;
   min-width: 112px;
   text-overflow: ellipsis;
@@ -3899,8 +3908,8 @@ button.hero-card {
   flex: 1;
   margin: 0;
   font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 650;
+  letter-spacing: -0.03em;
 }
 .detail-title .pill {
   display: inline-flex;
@@ -3924,13 +3933,14 @@ button.hero-card {
 .detail-big {
   font-size: 40px;
   line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
 }
 .detail-mid {
   font-size: 26px;
   line-height: 1.2;
-  font-weight: 800;
+  font-weight: 550;
+  letter-spacing: -0.025em;
 }
 .detail-stats {
   display: flex;
@@ -4104,12 +4114,12 @@ button.hero-card {
   flex-direction: column;
   justify-content: flex-start;
   padding-top: clamp(24px, 14dvh, 132px);
-  animation: story-in 0.35s ease-out;
+  animation: story-in var(--dur-morph) ease-out;
 }
 .onboarding-page .icon-chip {
   width: 72px;
   height: 72px;
-  border-radius: 20px;
+  border-radius: var(--r-lg);
 }
 .onboarding-page h1 {
   margin: 22px 0 8px;
@@ -4160,7 +4170,7 @@ button.hero-card {
   height: 8px;
   border-radius: 50%;
   background: var(--track);
-  transition: width 0.25s, background 0.25s;
+  transition: width var(--dur-fade), background var(--dur-fade);
 }
 .onboarding-dots span.on {
   width: 22px;
@@ -4186,7 +4196,7 @@ button.hero-card {
 .about-head .icon-chip {
   width: 64px;
   height: 64px;
-  border-radius: 18px;
+  border-radius: var(--r-md);
 }
 .about-head h2 {
   margin: 12px 0 2px;
@@ -4241,11 +4251,20 @@ button.hero-card {
 :root {
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  /* iOS's own curve for sheets and pages moving in */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Five durations: a press, a fade, a morph, a move (and its quicker exit), a number or chart building in */
+  --dur-press: 120ms;
+  --dur-fade: 200ms;
+  --dur-morph: 450ms;
+  --dur-move: 460ms;
+  --dur-exit: 340ms;
+  --dur-slow: 600ms;
 }
 
 /* Behind an open sheet, the screen recedes. */
 .screen {
-  transition: transform 0.45s var(--ease-out);
+  transition: transform var(--dur-move) var(--ease-out);
 }
 .screen.receded {
   transform: scale(0.95);
@@ -4253,7 +4272,7 @@ button.hero-card {
 
 /* A screen assembles: its cards rise in one after another. */
 .screen.intro > :not(.tabbar-wrap):not(.back-pill) {
-  animation: rise-in 0.5s var(--ease-out) both;
+  animation: rise-in var(--dur-move) var(--ease-out) both;
 }
 .screen.intro > :nth-child(2) { animation-delay: 30ms; }
 .screen.intro > :nth-child(3) { animation-delay: 60ms; }
@@ -4278,7 +4297,7 @@ button.hero-card {
 :is(.screen.intro, .sheet) .chart-svg .col path {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: bar-grow 0.6s var(--ease-out) both;
+  animation: bar-grow var(--dur-slow) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 35ms + 120ms);
 }
 @keyframes bar-grow {
@@ -4288,7 +4307,7 @@ button.hero-card {
 }
 :is(.screen.intro, .sheet) .draw-line {
   stroke-dasharray: 1;
-  animation: draw-line 1s var(--ease-out) 0.15s both;
+  animation: draw-line var(--dur-slow) var(--ease-out) 0.15s both;
 }
 @keyframes draw-line {
   from {
@@ -4299,7 +4318,7 @@ button.hero-card {
   }
 }
 :is(.screen.intro, .sheet) .draw-area {
-  animation: fade-in 0.6s ease-out 0.7s both;
+  animation: fade-in var(--dur-slow) ease-out 0.7s both;
 }
 @keyframes fade-in {
   from {
@@ -4308,7 +4327,7 @@ button.hero-card {
 }
 /* The dial lights up segment by segment, then its glow comes on. */
 :is(.screen.intro, .sheet) .gauge .seg-on {
-  animation: seg-on 0.25s ease-out both;
+  animation: seg-on var(--dur-fade) ease-out both;
   animation-delay: calc(var(--i, 0) * 55ms + 150ms);
 }
 @keyframes seg-on {
@@ -4318,18 +4337,18 @@ button.hero-card {
 }
 :is(.screen.intro, .sheet) .gauge-glow,
 :is(.screen.intro, .sheet) .ring-glow {
-  animation: fade-in 0.6s ease-out 0.6s both;
+  animation: fade-in var(--dur-slow) ease-out 0.6s both;
 }
 /* Money Health: each part sweeps to its score. */
 :is(.screen.intro, .sheet) .ring-fill {
   stroke-dasharray: 1;
-  animation: draw-line 0.8s var(--ease-out) both;
+  animation: draw-line var(--dur-slow) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 70ms + 150ms);
 }
 /* Progress bars fill from the left. */
 :is(.screen.intro, .sheet) :is(.left-fill, .ranked-fill, .meter-fill, .goal-fill) {
   transform-origin: 0 50%;
-  animation: bar-fill 0.7s var(--ease-out) 0.2s both;
+  animation: bar-fill var(--dur-slow) var(--ease-out) 0.2s both;
 }
 @keyframes bar-fill {
   from {
@@ -4341,7 +4360,7 @@ button.hero-card {
 .answer-card,
 .callout,
 .toast {
-  animation: pop-in 0.35s var(--ease-spring) both;
+  animation: pop-in var(--dur-morph) var(--ease-spring) both;
 }
 @keyframes pop-in {
   from {
@@ -4351,7 +4370,7 @@ button.hero-card {
 }
 
 /* ---- Persistent, and gentle ---- */
-/* Today: your spot on the pace chart pulses slowly, and the dial's glow breathes. */
+/* Today: your spot on the pace chart pulses slowly: the one thing that moves on its own. */
 .live-ring {
   fill: var(--chart-1);
   transform-box: fill-box;
@@ -4370,20 +4389,10 @@ button.hero-card {
     transform: scale(2.6);
   }
 }
-.live-glow {
-  animation: breathe 3.2s ease-in-out infinite;
-}
 :is(.screen.intro, .sheet) .live-glow {
-  animation:
-    fade-in 0.6s ease-out 0.6s both,
-    breathe 3.2s ease-in-out 1.2s infinite;
+  animation: fade-in var(--dur-slow) ease-out 0.6s both;
 }
-@keyframes breathe {
-  50% {
-    opacity: 0.25;
-  }
-}
-/* A slow sheen now and then across the Year in Review and Money Health cards. */
+/* A still sheen across the accent cards (the Year in Review); it no longer sweeps across on a loop. */
 .shimmer {
   position: relative;
   overflow: hidden;
@@ -4394,19 +4403,11 @@ button.hero-card {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
-  transform: translateX(-130%);
-  animation: shimmer 9s ease-in-out 1.5s infinite;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.14) 47%, transparent 60%);
   pointer-events: none;
 }
-@keyframes shimmer {
-  0% {
-    transform: translateX(-130%);
-  }
-  18%,
-  100% {
-    transform: translateX(130%);
-  }
+.browse-pin.shimmer::after {
+  content: none;
 }
 /* Nothing loops while the app is in the background. */
 html.app-hidden *,
@@ -4418,7 +4419,7 @@ html.app-hidden *::after {
 /* A pin, once pressed, pops. */
 .pill[aria-pressed='true'] .glyph,
 .browse-pin-mark .glyph {
-  animation: pop 0.4s var(--ease-spring);
+  animation: pop var(--dur-morph) var(--ease-spring);
 }
 @keyframes pop {
   40% {
@@ -4428,12 +4429,12 @@ html.app-hidden *::after {
 /* "Done" marks draw their check. */
 .backup-ready-icon,
 .celebrate-icon {
-  animation: pop-in 0.45s var(--ease-spring) both;
+  animation: pop-in var(--dur-move) var(--ease-spring) both;
 }
 .backup-ready-icon .glyph *,
 .celebrate-icon > .glyph * {
   stroke-dasharray: 30;
-  animation: draw-check 0.45s var(--ease-out) 0.2s both;
+  animation: draw-check var(--dur-move) var(--ease-out) 0.2s both;
 }
 @keyframes draw-check {
   from {
@@ -4455,7 +4456,7 @@ html.app-hidden *::after {
   justify-content: center;
   padding: 0 16px;
   pointer-events: none;
-  animation: celebrate-in 3.2s var(--ease-out) both;
+  animation: celebrate-in var(--dur-slow) var(--ease-out) both;
 }
 @keyframes celebrate-in {
   0% {
@@ -4478,7 +4479,7 @@ html.app-hidden *::after {
   gap: 12px;
   max-width: 420px;
   padding: 12px 18px 12px 12px;
-  border-radius: 22px;
+  border-radius: var(--r-lg);
   border: 1px solid var(--glass-edge);
   background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, transparent), color-mix(in srgb, var(--surface) 84%, transparent));
   -webkit-backdrop-filter: blur(28px) saturate(1.9);
@@ -4510,7 +4511,7 @@ html.app-hidden *::after {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  animation: burst 0.9s var(--ease-out) 0.15s both;
+  animation: burst var(--dur-slow) var(--ease-out) 0.15s both;
 }
 @keyframes burst {
   from {
@@ -4547,57 +4548,83 @@ html.app-hidden *::after {
   }
 }
 
-/* ---- Accent colors (Settings → Appearance), each checked for 4.5:1 contrast as text and behind white ---- */
-:root[data-accent='green'] {
-  --tint: #1d7a3c;
-  --tint-strong: #1d7a3c;
-  --tint-bg: rgba(29, 122, 60, 0.1);
+/* ---- Accent colors (Settings → Appearance): Ember (the default, in :root) or one of these. Each is checked at
+   4.5:1 as text on the page and on cards, and behind white text, in both modes (tests/contrast.test.ts). ---- */
+:root[data-accent='blue'] {
+  /* Electric */
+  --tint: #2450d8;
+  --tint-strong: #2450d8;
+  --tint-bg: rgba(36, 80, 216, 0.1);
+  --accent-grad: radial-gradient(110% 90% at 100% 0%, #b3cbff 0%, rgba(179, 203, 255, 0) 52%), linear-gradient(155deg, #5f80ff 0%, #3443de 48%, #14156a 100%);
+  --accent-glow: 84, 120, 255;
+  --chart-2: var(--hue-orange);
+  --chart-3: var(--hue-aqua);
 }
 :root[data-accent='violet'] {
-  --tint: #6b3fd4;
-  --tint-strong: #6b3fd4;
-  --tint-bg: rgba(107, 63, 212, 0.1);
+  /* Prism */
+  --tint: #6a45e6;
+  --tint-strong: #6a45e6;
+  --tint-bg: rgba(106, 69, 230, 0.1);
+  --accent-grad: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.28) 100%), linear-gradient(125deg, #ff9346 0%, #ff4f8f 30%, #8b5cf6 64%, #1cc4e0 100%);
+  --accent-glow: 150, 110, 255;
+  --chart-2: var(--hue-orange);
+  --chart-3: var(--hue-aqua);
 }
-:root[data-accent='orange'] {
-  --tint: #b04800;
-  --tint-strong: #b04800;
-  --tint-bg: rgba(176, 72, 0, 0.1);
+:root[data-accent='green'] {
+  /* Sage */
+  --tint: #2c7650;
+  --tint-strong: #2c7650;
+  --tint-bg: rgba(44, 118, 80, 0.1);
+  --accent-grad: radial-gradient(110% 90% at 100% 0%, #d3f1e0 0%, rgba(211, 241, 224, 0) 50%), linear-gradient(155deg, #6daa87 0%, #3d7759 48%, #143526 100%);
+  --accent-glow: 120, 205, 160;
+  --chart-2: var(--hue-blue);
+  --chart-3: var(--hue-violet);
 }
 :root[data-accent='pink'] {
-  --tint: #bf2475;
-  --tint-strong: #bf2475;
-  --tint-bg: rgba(191, 36, 117, 0.1);
+  /* Rose */
+  --tint: #c02c66;
+  --tint-strong: #c02c66;
+  --tint-bg: rgba(192, 44, 102, 0.1);
+  --accent-grad: radial-gradient(110% 90% at 100% 0%, #ffcadb 0%, rgba(255, 202, 219, 0) 52%), linear-gradient(155deg, #ff6f9f 0%, #d63c74 48%, #5a0f2e 100%);
+  --accent-glow: 255, 111, 159;
+  --chart-2: var(--hue-blue);
+  --chart-3: var(--hue-aqua);
 }
 :root[data-accent='graphite'] {
-  --tint: #3d4351;
-  --tint-strong: #3d4351;
-  --tint-bg: rgba(61, 67, 81, 0.1);
+  /* Graphite */
+  --tint: #18181b;
+  --tint-strong: #3a3a42;
+  --tint-bg: rgba(24, 24, 27, 0.1);
+  --accent-grad: radial-gradient(110% 90% at 100% 0%, #9b9ba6 0%, rgba(155, 155, 166, 0) 55%), linear-gradient(155deg, #4b4b54 0%, #26262b 50%, #0b0b0d 100%);
+  --accent-glow: 200, 200, 214;
+  --chart-2: var(--hue-orange);
+  --chart-3: var(--hue-aqua);
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-accent='green'] {
-    --tint: #4cc76a;
-    --tint-strong: #1e7f40;
-    --tint-bg: rgba(76, 199, 106, 0.16);
+  :root[data-accent='blue'] {
+    --tint: #76a2ff;
+    --tint-strong: #2450d8;
+    --tint-bg: rgba(118, 162, 255, 0.16);
   }
   :root[data-accent='violet'] {
-    --tint: #a98bff;
-    --tint-strong: #6b3fd4;
-    --tint-bg: rgba(169, 139, 255, 0.16);
+    --tint: #b9a2ff;
+    --tint-strong: #6a45e6;
+    --tint-bg: rgba(185, 162, 255, 0.16);
   }
-  :root[data-accent='orange'] {
-    --tint: #ff9a4d;
-    --tint-strong: #b54d0a;
-    --tint-bg: rgba(255, 154, 77, 0.16);
+  :root[data-accent='green'] {
+    --tint: #97d9b3;
+    --tint-strong: #2c7650;
+    --tint-bg: rgba(151, 217, 179, 0.16);
   }
   :root[data-accent='pink'] {
-    --tint: #ff7ab8;
-    --tint-strong: #bf2475;
-    --tint-bg: rgba(255, 122, 184, 0.16);
+    --tint: #ff8db6;
+    --tint-strong: #c02c66;
+    --tint-bg: rgba(255, 141, 182, 0.16);
   }
   :root[data-accent='graphite'] {
-    --tint: #c3c8d2;
-    --tint-strong: #4a505e;
-    --tint-bg: rgba(195, 200, 210, 0.16);
+    --tint: #ededf1;
+    --tint-strong: #55555f;
+    --tint-bg: rgba(237, 237, 241, 0.16);
   }
 }
 .accent-swatch {
@@ -4605,25 +4632,25 @@ html.app-hidden *::after {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #0060cf;
+  background: radial-gradient(110% 90% at 100% 0%, #ffc58f 0%, rgba(255, 197, 143, 0) 52%), linear-gradient(155deg, #ff7d40 0%, #e2471c 48%, #7c230b 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
     0 1px 3px rgba(16, 24, 40, 0.18);
 }
-.accent-swatch[data-swatch='green'] {
-  background: #1d7a3c;
+.accent-swatch[data-swatch='blue'] {
+  background: radial-gradient(110% 90% at 100% 0%, #b3cbff 0%, rgba(179, 203, 255, 0) 52%), linear-gradient(155deg, #5f80ff 0%, #3443de 48%, #14156a 100%);
 }
 .accent-swatch[data-swatch='violet'] {
-  background: #6b3fd4;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.28) 100%), linear-gradient(125deg, #ff9346 0%, #ff4f8f 30%, #8b5cf6 64%, #1cc4e0 100%);
 }
-.accent-swatch[data-swatch='orange'] {
-  background: #b04800;
+.accent-swatch[data-swatch='green'] {
+  background: radial-gradient(110% 90% at 100% 0%, #d3f1e0 0%, rgba(211, 241, 224, 0) 50%), linear-gradient(155deg, #6daa87 0%, #3d7759 48%, #143526 100%);
 }
 .accent-swatch[data-swatch='pink'] {
-  background: #bf2475;
+  background: radial-gradient(110% 90% at 100% 0%, #ffcadb 0%, rgba(255, 202, 219, 0) 52%), linear-gradient(155deg, #ff6f9f 0%, #d63c74 48%, #5a0f2e 100%);
 }
 .accent-swatch[data-swatch='graphite'] {
-  background: #3d4351;
+  background: radial-gradient(110% 90% at 100% 0%, #9b9ba6 0%, rgba(155, 155, 166, 0) 55%), linear-gradient(155deg, #4b4b54 0%, #26262b 50%, #0b0b0d 100%);
 }
 
 /* Holdings in an investment account */
@@ -4701,7 +4728,7 @@ html.app-hidden *::after {
   margin: 0;
   padding: 4px 8px;
   border-radius: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4712,7 +4739,7 @@ html.app-hidden *::after {
   margin: 12px 0 8px;
   font-family: var(--rounded);
   font-size: clamp(30px, 8.6vw, 38px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.025em;
 }
@@ -4790,8 +4817,8 @@ html.app-hidden *::after {
 .m-stat-value {
   font-family: var(--rounded);
   font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 550;
+  letter-spacing: -0.025em;
   line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4814,7 +4841,7 @@ html.app-hidden *::after {
   gap: 12px;
   width: 100%;
   padding: 16px;
-  border-radius: 26px;
+  border-radius: var(--r-lg);
   color: #fff;
   text-align: left;
   background: linear-gradient(150deg, color-mix(in oklab, var(--c) 84%, #fff), var(--c));
@@ -4898,7 +4925,7 @@ button.m-todo:active {
   gap: 4px;
 }
 .m-day-name {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-3);
   text-transform: uppercase;
@@ -4979,8 +5006,8 @@ button.m-todo:active {
 .m-big {
   font-family: var(--rounded);
   font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  letter-spacing: -0.045em;
   line-height: 1.1;
 }
 .m-big-sub {

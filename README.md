@@ -57,10 +57,18 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 
 ### Look & feel
 
-- Frosted-glass cards over soft, still light that takes its color from the screen (green on Today, blue on
-  Activity, violet on Recurring…), with a fine grain so large areas don't look flat
-- A floating glass tab bar, glass buttons and controls, and rounded numerals for amounts. What scrolls under the bar
-  fades into the background around it (the same light again, above the page and masked to the bottom edge)
+- Dark and premium: deep black (or soft gray in light mode) behind solid cards with a hairline edge, and one soft
+  glow of your accent color in the top corner. Text never sits on see-through color, so its contrast is what the
+  tokens say (`tests/contrast.test.ts` checks every text and background pair, both modes, every accent)
+- Inter, bundled so it works offline (`@fontsource-variable/inter`; its Latin letters are cached, 73 KB): its display
+  cut takes over at large sizes, so big numbers are drawn fine and light (300) and titles are 650. Nothing is
+  smaller than 12 pt, and form fields are 16 pt so iPhone doesn't zoom in when you tap one
+- A floating tab bar (the one see-through surface); the selected tab is ink on its color, black in light mode and
+  white in dark. Main buttons are black and white too; the accent is for highlights. What scrolls under the bar
+  fades into the background around it
+- One set of rules: corners from `--r-sm` to `--r-xl` (10, 16, 24, 34) plus pills and circles, and five motion
+  durations (`--dur-press` 120 ms, `--dur-fade` 200 ms, `--dur-morph` 450 ms, `--dur-move` 460 ms with a 340 ms
+  exit, `--dur-slow` 600 ms) on iOS's own curve for sheets
 - Amounts use a true minus sign (−, not a hyphen). Headings and short lines break into even lines (`text-wrap:
   balance`), paragraphs avoid a lone last word, and lines of parts joined by dots break only between parts (`Dotted`
   in `src/components/ui.tsx`). Text uses curly apostrophes (’); straight ones stay only where text is matched
@@ -68,10 +76,13 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 - Lists that open (`<details>`) show a chevron that turns as they open instead of the browser's triangle, and the
   amount at the top of a transaction is as wide as what's typed, so it stays centered (`BigAmount`)
 - Line icons for the built-in categories wherever they appear (transactions, Spending's bars, budgets, Year in
-  Review), colored by family: food orange, getting around violet, shopping magenta, home & bills yellow, money coming
-  in aqua. Categories you make (or give your own emoji) keep their emoji; the category picker lists names
-- **Accent color** (Settings → Appearance): Blue, Green, Violet, Orange, Pink or Graphite recolors buttons, links,
-  the selected tab and highlights; each is checked for readable contrast in light and dark mode
+  Review), in their family's color on a round chip of the same color, softly tinted: food orange, getting around
+  violet, shopping magenta, home & bills yellow, money coming in aqua. Categories you make (or give your own emoji)
+  keep their emoji; the category picker lists names
+- **Accent color** (Settings → Appearance): Ember (burnt orange, the default), Electric, Prism, Sage, Rose or
+  Graphite colors the hero cards, charts' main line, links and highlights, and the glow behind the page; each is
+  checked for readable contrast in light and dark mode. A color picked before the rename is kept (Blue is now
+  Electric, Green Sage, Violet Prism, Pink Rose). Money in stays green and warnings red, whatever the accent
 - Everything is free. Settings → About → **Support Finance Tracker** opens a pay-what-you-want link when the app is
   built with `VITE_SUPPORT_URL` set (nothing is unlocked or checked); until then it says support is coming soon
 - Light and dark mode each have their own colors; Reduce Transparency gives solid surfaces, and Reduce Motion turns
@@ -81,8 +92,8 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   segment, the Money Health ring sweeps to its score). Numbers roll to new values when they change. The tab pill
   slides between tabs, the screen recedes behind an open sheet, sheets slide back down when closed, and cards and
   toggles respond to a press
-- Two gentle things keep moving: on Today, your spot on the pace chart pulses slowly and the dial's glow breathes;
-  the Year in Review and Money Health cards get an occasional sheen. They pause while the app is in the background
+- One thing moves on its own: on Today, your spot on the pace chart pulses slowly (it pauses while the app is in the
+  background). The Year in Review card has a still sheen across its accent gradient
 - Small celebrations for good moments: your first backup, reaching a savings goal, and finishing a month with every
   budget held (once each)
 - Accessibility: every control has a VoiceOver name, keyboard focus shows a tinted ring, and an automated check (axe)
