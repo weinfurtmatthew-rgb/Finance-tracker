@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Every pair of text and background colors the stylesheet's tokens make is readable: 4.5:1 for text, in
- * light and dark, for the default accent and each one you can pick (WCAG 2.2 AA; Apple asks the same).
+ * light and dark, for the default accent and each one you can pick (WCAG 2.2 AA; Apple asks the same). That
+ * includes where the page is lit: the accent's glow at its brightest, a card's lit corner, a pill, and the
+ * accent's gradient behind white text.
  */
 const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
@@ -38,6 +40,13 @@ function parse(c: string): RGBA {
   throw new Error(`can't read color ${c}`);
 }
 
+/** An `r, g, b` token (like --accent-glow) as a color with the given opacity. */
+const triplet = (v: string, alpha: number): RGBA => [...v.split(',').map((x) => Number(x.trim())), alpha] as RGBA;
+/** The opaque color stops of a gradient token. */
+const stops = (v: string) => [...v.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => parse(m[0]));
+/** Its see-through stops, which may only be black: shading over the opaque ones, never light. */
+const veils = (v: string) => [...v.matchAll(/rgba\([^)]+\)/g)].map((m) => parse(m[0]));
+
 const over = (top: RGBA, bottom: RGBA): RGBA => [0, 1, 2].map((i) => top[i] * top[3] + bottom[i] * (1 - top[3])).concat(1) as RGBA;
 const lum = ([r, g, b]: RGBA) =>
   [r, g, b].map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -71,15 +80,35 @@ describe('contrast of the color tokens', () => {
     it(`${name}: text, secondary text, the accent and status colors read at 4.5:1 on the page and on cards`, () => {
       const c = (k: string) => parse(t[k]);
       const misses: string[] = [];
-      for (const bg of ['--bg', '--surface', '--control']) {
-        for (const fg of ['--text', '--ink-2', '--text-2', '--tint', '--green', '--red']) {
-          const r = ratio(c(fg), c(bg));
-          if (r < 4.5) misses.push(`${fg} on ${bg}: ${r.toFixed(2)}`);
-        }
+      const check = (fg: string, fgColor: RGBA, bg: string, bgColor: RGBA) => {
+        const r = ratio(fgColor, bgColor);
+        if (r < 4.5) misses.push(`${fg} on ${bg}: ${r.toFixed(2)}`);
+      };
+      const inks = ['--text', '--ink-2', '--text-2', '--tint', '--green', '--red', '--orange'];
+      // The page where the accent's glow is brightest, and a card's lit corner (.lit: the accent at 8%).
+      const glow = over(triplet(t['--accent-glow'], Number(t['--glow-alpha'])), c('--bg'));
+      const lit = over([...c('--tint').slice(0, 3), 0.08] as RGBA, c('--surface'));
+      const grounds: [string, RGBA][] = [
+        ['--bg', c('--bg')],
+        ['--surface', c('--surface')],
+        ['--control', c('--control')],
+        ['the glow', glow],
+        ['a lit card', lit],
+      ];
+      for (const [bg, bgColor] of grounds) {
+        for (const fg of inks) check(fg, c(fg), bg, bgColor);
+        // A pill: the accent on its own wash. Pills sit in cards and sheets, below the glow's brightest corner.
+        if (bg !== 'the glow') check('--tint', c('--tint'), `a pill on ${bg}`, over(c('--tint-bg'), bgColor));
       }
       // White text on the accent's fill, and the page color on the inverted (primary) button.
       const white: RGBA = [255, 255, 255, 1];
       if (ratio(white, c('--tint-strong')) < 4.5) misses.push(`white on --tint-strong: ${ratio(white, c('--tint-strong')).toFixed(2)}`);
+      // White text on the accent's gradient (the year's teaser, a card in the accent): every stop of it, and
+      // nothing see-through in it lighter than black.
+      for (const stop of stops(t['--accent-grad'])) check('white', white, `--accent-grad stop ${stop.slice(0, 3).join(',')}`, stop);
+      for (const veil of veils(t['--accent-grad'])) if (veil.slice(0, 3).some((v) => v > 0)) misses.push(`--accent-grad has a light veil ${veil.join(',')}`);
+      const glowAlpha = Number(t['--glow-alpha']);
+      if (!(glowAlpha > 0 && glowAlpha <= 0.4)) misses.push(`--glow-alpha is ${t['--glow-alpha']}`);
       if (ratio(c('--bg'), c('--text')) < 4.5) misses.push('primary button');
       expect(misses).toEqual([]);
     });

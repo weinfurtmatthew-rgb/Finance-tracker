@@ -205,7 +205,7 @@ export function RecapTeaser(props: { onOpen: () => void }) {
   const recap = useRecap(period);
   if (!recap || recap.days < 14) return null;
   return (
-    <button type="button" class="recap-teaser shimmer" onClick={props.onOpen}>
+    <button type="button" class="recap-teaser" onClick={props.onOpen}>
       <span class="card-label">
         <Glyph name="play" /> {recap.period.label}
       </span>

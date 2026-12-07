@@ -57,6 +57,8 @@ export const test = base.extend<Options & { app: App }>({
  * waiting behind a sheet pushed inside it.
  */
 const OPEN_SHEET = '.sheet-backdrop.shown .sheet:not(.closing .sheet):not(.covered .sheet)';
+/** Sheets that have opened but not started sliding in yet (on a busy page, the next free frame can take a moment). */
+const ARRIVING_SHEET = '.sheet-backdrop:not(.shown) .sheet:not(.closing .sheet)';
 
 export class App {
   constructor(readonly page: Page) {}
@@ -141,7 +143,10 @@ export class App {
   /** Close every open sheet. */
   async closeSheets() {
     const { page } = this;
-    while (await page.locator(OPEN_SHEET).count()) {
+    for (;;) {
+      // One still arriving is closed too, once it's there to tap.
+      await expect(page.locator(ARRIVING_SHEET)).toHaveCount(0);
+      if (!(await page.locator(OPEN_SHEET).count())) break;
       // A sheet may be closing on its own (after Save): then there's nothing to click.
       await page
         .locator(OPEN_SHEET)

@@ -278,31 +278,35 @@ export function Browse() {
       </div>
       {editing && <p class="section-footer browse-hint">Tap a card to pin or unpin it.</p>}
       {pinned.length > 0 ? (
-        <div class="browse-grid">
-          {pinned.map((i) =>
-            // Year in Review keeps its own card (this year's totals), across the full width.
-            i.id === 'recap' && !editing ? (
-              <div class="browse-pin-wide">
-                <RecapTeaser onOpen={i.open} />
-              </div>
-            ) : (
-              <button type="button" class={`card browse-pin ${i.id === 'health' ? 'shimmer' : ''}`} onClick={editing ? () => togglePin(i.id) : i.open}>
-                <span class="browse-pin-top">
-                  {i.category ? <CategoryIcon category={i.category} size="sm" /> : <IconChip name={i.glyph} hue={i.hue} size="sm" />}
-                  <span class="browse-pin-title">{i.title}</span>
-                </span>
-                {i.value ? (
-                  <>
-                    <span class="browse-pin-value num">{i.value}</span>
-                    <span class="card-sub">{i.note ?? i.sub}</span>
-                  </>
-                ) : (
-                  <span class="browse-pin-empty">{i.sub}</span>
-                )}
-              </button>
-            ),
+        <>
+          {/* Pinned cards in one row you swipe through, so a third one never leaves a hole. */}
+          <div class="browse-pins scroll-x">
+            {pinned.map((i) =>
+              // Year in Review keeps its own card (this year's totals), across the full width below.
+              i.id === 'recap' && !editing ? null : (
+                <button type="button" class="card browse-pin" onClick={editing ? () => togglePin(i.id) : i.open}>
+                  <span class="browse-pin-top">
+                    {i.category ? <CategoryIcon category={i.category} size="sm" /> : <IconChip name={i.glyph} hue={i.hue} size="sm" />}
+                    <span class="browse-pin-title">{i.title}</span>
+                  </span>
+                  {i.value ? (
+                    <>
+                      <span class="browse-pin-value num">{i.value}</span>
+                      <span class="card-sub">{i.note ?? i.sub}</span>
+                    </>
+                  ) : (
+                    <span class="browse-pin-empty">{i.sub}</span>
+                  )}
+                </button>
+              ),
+            )}
+          </div>
+          {!editing && pinned.some((i) => i.id === 'recap') && (
+            <div class="browse-pin-wide">
+              <RecapTeaser onOpen={pinned.find((i) => i.id === 'recap')!.open} />
+            </div>
           )}
-        </div>
+        </>
       ) : (
         <p class="section-footer browse-hint">Nothing pinned. Tap Edit, then the cards you check most.</p>
       )}
