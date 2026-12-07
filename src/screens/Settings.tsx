@@ -8,6 +8,7 @@ import { BACKUP_INTERVALS, checkBackup, DEFAULT_BACKUP_EVERY_DAYS, restoreBackup
 import { BackupCheckSheet, BackupSheet, openBackupFile } from './Backup';
 import { AboutSheet, PrivacySheet, versionLabel } from './About';
 import { WhatsNewSheet } from './WhatsNew';
+import { AccentPicker } from './AccentPicker';
 import { ACCENTS, DEFAULT_ACCENT, SUPPORT_URL, type Accent } from '../lib/appearance';
 import { ActionSheet, Field, Row, Section, Sheet } from '../components/ui';
 import { TidyUp, useOldGuesses } from './TidyUp';
@@ -57,7 +58,7 @@ function Settings() {
   const savedName = useMeta<string>(GREET_NAME);
   const [name, setName] = useState<string | null>(null);
   const lastImport = useMeta<ImportRecord[]>(IMPORT_UNDO_KEY)?.[0];
-  const [ask, setAsk] = useState<null | 'remove-passcode' | 'erase' | 'autolock' | 'amount-mode' | 'reminder' | 'backup-every' | 'accent' | 'undo-import' | { restore: string; summary: BackupSummary }>(null);
+  const [ask, setAsk] = useState<null | 'remove-passcode' | 'erase' | 'autolock' | 'amount-mode' | 'reminder' | 'backup-every' | 'undo-import' | { restore: string; summary: BackupSummary }>(null);
   const [usage, setUsage] = useState<string>();
 
   useEffect(() => {
@@ -154,7 +155,7 @@ function Settings() {
           icon={<span class="accent-swatch" data-swatch={accent} aria-hidden="true" />}
           title="Accent Color"
           detail={ACCENTS.find((a) => a.id === accent)?.label}
-          onClick={() => setAsk('accent')}
+          onClick={() => nav.present((close) => <AccentPicker onClose={close} />)}
         />
       </Section>
       <Section footer="Used only to greet you in the morning summary.">
@@ -274,21 +275,6 @@ function Settings() {
             bold: d === reminderDays,
             onClick: async () => {
               await setMeta('reminderDays', d);
-              setAsk(null);
-            },
-          }))}
-          onCancel={() => setAsk(null)}
-        />
-      )}
-      {ask === 'accent' && (
-        <ActionSheet
-          title="Accent color"
-          message="Colors the hero cards, charts, links and highlights. Money in stays green and warnings red, whatever you pick."
-          actions={ACCENTS.map((a) => ({
-            label: a.label,
-            bold: a.id === accent,
-            onClick: async () => {
-              await setMeta('accent', a.id);
               setAsk(null);
             },
           }))}

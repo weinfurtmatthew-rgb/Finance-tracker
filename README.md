@@ -11,7 +11,8 @@ works offline, and keeps its data in the phone's local database (IndexedDB).
 3. Open it from the Home Screen icon from now on. Home Screen apps keep their own storage and are exempt from Safari's
    7-day cleanup of website data.
 
-The first launch shows a short intro (what stays private, how to bring in transactions, keeping a backup).
+The first launch shows a short intro (what stays private, how to bring in transactions, keeping a backup), opening on a
+card in your accent.
 **Settings → About** has the version and build, the **Privacy** policy in plain words, and the intro again.
 
 > Your data lives only on this phone. Deleting the Home Screen icon deletes the data too, so use
@@ -90,9 +91,10 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   Review), in their family's color on a round chip of the same color, softly tinted: food orange, getting around
   violet, shopping magenta, home & bills yellow, money coming in aqua. Categories you make (or give your own emoji)
   keep their emoji; the category picker lists names
-- **Accent color** (Settings → Appearance): Ember (burnt orange, the default), Electric, Prism, Sage, Rose or
-  Graphite colors the hero cards, charts' main line, links and highlights, and the glow behind the page; each is
-  checked for readable contrast in light and dark mode. A color picked before the rename is kept (Blue is now
+- **Accent color** (Settings → Appearance → Accent Color, six tiles with a preview of your net worth in the one you
+  pick): Ember (burnt orange, the default), Electric, Prism, Sage, Rose or Graphite colors the hero cards, charts' main
+  line, links and highlights, and the glow behind the page; each is checked for readable contrast in light and dark
+  mode. A color picked before the rename is kept (Blue is now
   Electric, Green Sage, Violet Prism, Pink Rose). Money in stays green and warnings red, whatever the accent
 - Everything is free. Settings → About → **Support Finance Tracker** opens a pay-what-you-want link when the app is
   built with `VITE_SUPPORT_URL` set (nothing is unlocked or checked); until then it says support is coming soon
@@ -114,7 +116,7 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 ### Morning summary
 
 - Opens by itself the first time you open the app on a morning (4 a.m. to noon), once a day, and any time from the
-  **sun button** on Today. There's no server, so it can't arrive as a notification; it's there when you open the app
+  **Summary** button on Today. There's no server, so it can't arrive as a notification; it's there when you open the app
 - **Where you stand:** net worth and its change this week, cash (checking & savings), what's on your cards, and
   Money Health, in a grid. Each opens where it comes from
 - **To do:** the top of Today's list as a stack of colored cards; each opens what it's about
@@ -292,6 +294,8 @@ value follows their prices (`src/lib/holdings.ts`).
 - Transactions in one list per day, with each day's total (transfers between your accounts left out), and each month
   under its own name. A transaction is two lines: the store and amount, then its category and the account it was in;
   a long store name gives way only to its amount, and the full name is a tap away
+- A transaction opens on who and what: its category's icon, the store, the category and the day, above the amount.
+  Each of its settings has an icon at the start of its row, as in Settings
 
 ### Detail pages
 

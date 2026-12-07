@@ -78,6 +78,22 @@ for (const id of accentIds) {
 }
 
 describe('contrast of the color tokens', () => {
+  it('white text reads on both colors of every Year in Review story', () => {
+    const themes = [...css.matchAll(/\.theme-(\w+) \{ --g1: (#[0-9a-f]{6}); --g2: (#[0-9a-f]{6}); \}/gi)];
+    expect(themes.length).toBe(8);
+    const white: RGBA = [255, 255, 255, 1];
+    const misses = themes.flatMap(([, name, g1, g2]) => [g1, g2].filter((g) => ratio(white, parse(g)) < 4.5).map((g) => `${name} ${g}`));
+    expect(misses).toEqual([]);
+  });
+
+  it('white text reads on every deep category color (the morning summary\'s cards, solid chips)', () => {
+    const deep = Object.keys(light).filter((k) => k.startsWith('--deep-'));
+    expect(deep.length).toBe(9);
+    const white: RGBA = [255, 255, 255, 1];
+    const misses = deep.map((k) => [k, ratio(white, parse(light[k]))] as const).filter(([, r]) => r < 4.5);
+    expect(misses).toEqual([]);
+  });
+
   it('every card finish carries its text: white, or dark ink on titanium', () => {
     const finishes = Object.keys(light).filter((k) => k.startsWith('--grad-'));
     expect(finishes).toEqual(['--grad-orange', '--grad-blue', '--grad-violet', '--grad-green', '--grad-pink', '--grad-graphite', '--grad-midnight', '--grad-titanium']);
@@ -105,17 +121,23 @@ describe('contrast of the color tokens', () => {
       // The page where the accent's glow is brightest, and a card's lit corner (.lit: the accent at 8%).
       const glow = over(triplet(t['--accent-glow'], Number(t['--glow-alpha'])), c('--bg'));
       const lit = over([...c('--tint').slice(0, 3), 0.08] as RGBA, c('--surface'));
+      // Detail pages and Browse's tiles light their card in a category's color instead, at up to 14%.
+      const hueLit = Object.keys(t)
+        .filter((k) => k.startsWith('--hue-'))
+        .map((k) => [`a card lit in ${k}`, over([...c(k).slice(0, 3), 0.14] as RGBA, c('--surface'))] as [string, RGBA]);
       const grounds: [string, RGBA][] = [
         ['--bg', c('--bg')],
         ['--surface', c('--surface')],
         ['--control', c('--control')],
         ['the glow', glow],
         ['a lit card', lit],
+        ...hueLit,
       ];
       for (const [bg, bgColor] of grounds) {
         for (const fg of inks) check(fg, c(fg), bg, bgColor);
-        // A pill: the accent on its own wash. Pills sit in cards and sheets, below the glow's brightest corner.
-        if (bg !== 'the glow') check('--tint', c('--tint'), `a pill on ${bg}`, over(c('--tint-bg'), bgColor));
+        // A pill: the accent on its own wash. Pills sit in cards and sheets (the day summary's are on an accent-lit
+        // card), never in the glow's brightest corner or on a card lit in a category's color.
+        if (bg !== 'the glow' && !bg.startsWith('a card lit in')) check('--tint', c('--tint'), `a pill on ${bg}`, over(c('--tint-bg'), bgColor));
       }
       // White text on the accent's fill, and the page color on the inverted (primary) button.
       const white: RGBA = [255, 255, 255, 1];

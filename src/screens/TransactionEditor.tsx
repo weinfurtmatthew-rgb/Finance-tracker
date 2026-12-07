@@ -5,13 +5,14 @@ import { useLoaded } from '../hooks';
 import { useNav } from '../nav';
 import type { Account, Category, Transaction } from '../types';
 import { centsToInput, formatMoney, parseUserAmount } from '../lib/money';
-import { todayISO } from '../lib/dates';
+import { formatDay, todayISO } from '../lib/dates';
 import { OWED, UNCATEGORIZED } from '../lib/categories';
 import { allTags, owedItems, splitProblem } from '../lib/lines';
 import { SplitEditor, partCents, type PartDraft } from '../components/SplitEditor';
 import { TagInput } from '../components/TagInput';
 import { SettleSheet } from './Owed';
-import { ActionSheet, BigAmount, CategorySelect, Field, Section, Segmented, Sheet, Toggle } from '../components/ui';
+import { ActionSheet, BigAmount, CategoryIcon, CategorySelect, Field, Section, Segmented, Sheet, Toggle } from '../components/ui';
+import { Glyph } from '../components/icons';
 import { ExplainPanel } from '../components/ExplainPanel';
 import { APP_NAMES, bankLineApp, isAppTransferLine } from '../lib/p2p';
 import { useChargeNames } from '../recurringModel';
@@ -53,6 +54,7 @@ function TransactionForm(props: Props & { accounts: Account[]; categories: Categ
   const shownAs = useChargeNames().get(t?.id ?? '');
   const [accountId, setAccountId] = useState(t?.accountId ?? props.accountId ?? props.defaultAccountId ?? '');
   const [categoryId, setCategoryId] = useState(t?.categoryId ?? UNCATEGORIZED);
+  const category = categories.find((c) => c.id === categoryId);
   const [notes, setNotes] = useState(t?.notes ?? '');
   const [ask, setAsk] = useState<null | 'delete'>(null);
   const [alsoOthers, setAlsoOthers] = useState(true);
@@ -160,6 +162,15 @@ function TransactionForm(props: Props & { accounts: Account[]; categories: Categ
   return (
     <Sheet title={t ? 'Transaction' : 'New Transaction'} onClose={props.onClose} onSave={save} saveDisabled={!valid}>
       <div class="amount-entry">
+        {/* Who and what, as the list shows it, above the amount. */}
+        {t && (
+          <div class="txn-head">
+            <CategoryIcon category={parts ? undefined : category} size="lg" />
+            <span class="txn-head-name">{shownAs ?? (payee.trim() || t.description)}</span>
+            <span class="txn-head-sub">{[parts ? `Split · ${parts.length} parts` : (category?.name ?? 'Uncategorized'), formatDay(date)].join(' · ')}</span>
+          </div>
+        )}
+        <BigAmount negative={direction === 'out'} value={amount} onInput={setAmount} autoFocus={!t} />
         <Segmented
           value={direction}
           onChange={setDirection}
@@ -168,7 +179,6 @@ function TransactionForm(props: Props & { accounts: Account[]; categories: Categ
             { value: 'in', label: 'Money in' },
           ]}
         />
-        <BigAmount negative={direction === 'out'} value={amount} onInput={setAmount} autoFocus={!t} />
       </div>
       {t?.p2p && t.p2p.role !== 'funding' && (
         <p class="section-footer intro">
@@ -185,17 +195,17 @@ function TransactionForm(props: Props & { accounts: Account[]; categories: Categ
         </p>
       )}
       <Section>
-        <Field label="Payee" hint={shownAs ? `Shown as “${shownAs}”, from Bills & Subscriptions` : undefined}>
+        <Field label="Payee" icon={<Glyph name="bag" />} hint={shownAs ? `Shown as “${shownAs}”, from Bills & Subscriptions` : undefined}>
           <input value={payee} placeholder="Who was it?" onInput={(e) => setPayee((e.target as HTMLInputElement).value)} />
         </Field>
         {!parts && !(forSomeone && direction === 'out') && (
-          <Field label="Category">
+          <Field label="Category" icon={<CategoryIcon category={category} size="sm" />}>
             <CategorySelect categories={categories} value={categoryId} onChange={setCategoryId} />
           </Field>
         )}
-        {!parts && direction === 'out' && <Toggle checked={forSomeone} onChange={setForSomeone} label="Paid for someone else" />}
+        {!parts && direction === 'out' && <Toggle checked={forSomeone} onChange={setForSomeone} label="Paid for someone else" icon={<Glyph name="users" />} />}
         {!parts && forSomeone && direction === 'out' && (
-          <Field label="Who owes you">
+          <Field label="Who owes you" icon={<Glyph name="person" />}>
             <input list="owed-people-main" value={owedBy} placeholder="e.g. Alex, Work" onInput={(e) => setOwedBy((e.target as HTMLInputElement).value)} />
             <datalist id="owed-people-main">
               {people.map((p) => (
@@ -206,23 +216,26 @@ function TransactionForm(props: Props & { accounts: Account[]; categories: Categ
         )}
         {!parts && (
           <button type="button" class="row link-row" onClick={startSplit}>
+            <span class="field-icon" aria-hidden="true">
+              <Glyph name="swap" />
+            </span>
             Split into parts…
           </button>
         )}
-        <Field label="Date">
+        <Field label="Date" icon={<Glyph name="calendar" />}>
           <input type="date" value={date} onInput={(e) => setDate((e.target as HTMLInputElement).value)} />
         </Field>
-        <Field label="Account">
+        <Field label="Account" icon={<Glyph name="card" />}>
           <select value={accountId} onChange={(e) => setAccountId((e.target as HTMLSelectElement).value)}>
             {accounts.map((a) => (
               <option value={a.id}>{a.name}</option>
             ))}
           </select>
         </Field>
-        <Field label="Notes">
+        <Field label="Notes" icon={<Glyph name="list" />}>
           <input value={notes} placeholder="Optional" onInput={(e) => setNotes((e.target as HTMLInputElement).value)} />
         </Field>
-        <Field label="Tags">
+        <Field label="Tags" icon={<Glyph name="tag" />}>
           <TagInput tags={tags} known={knownTags} onChange={setTags} />
         </Field>
       </Section>

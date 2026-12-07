@@ -2,6 +2,8 @@ import { useState } from 'preact/hooks';
 import { Glyph, IconChip, type GlyphName, type Hue } from '../components/icons';
 
 interface Page {
+  /** The first page shows cards in your accent instead of an icon. */
+  art?: boolean;
   glyph: GlyphName;
   hue: Exclude<Hue, 'gray'>;
   title: string;
@@ -11,6 +13,7 @@ interface Page {
 
 const PAGES: Page[] = [
   {
+    art: true,
     glyph: 'shield',
     hue: 'green',
     title: 'Your money, on your phone',
@@ -33,6 +36,22 @@ const PAGES: Page[] = [
   },
 ];
 
+/** The welcome's picture: a card and a net worth line in your accent (an illustration, not your numbers). */
+function WelcomeArt() {
+  return (
+    <div class="welcome-art" aria-hidden="true">
+      <span class="welcome-card back" />
+      <span class="welcome-card front">
+        <span class="welcome-label">Net worth</span>
+        <b class="welcome-value num">$20,330</b>
+        <svg class="welcome-line" viewBox="0 0 200 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M0,38 C30,34 40,30 60,31 S95,20 115,23 S150,10 170,12 S190,2 200,0" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
 /** A short intro on first launch: what the app is, how data gets in, and keeping it safe. */
 export function Onboarding(props: { onDone: (next: 'import' | 'explore') => void }) {
   const [index, setIndex] = useState(0);
@@ -48,7 +67,7 @@ export function Onboarding(props: { onDone: (next: 'import' | 'explore') => void
         )}
       </div>
       <div class="onboarding-page" key={index}>
-        <IconChip name={page.glyph} hue={page.hue} size="lg" />
+        {page.art ? <WelcomeArt /> : <IconChip name={page.glyph} hue={page.hue} size="lg" />}
         <h1 id="onboarding-title">{page.title}</h1>
         <p class="onboarding-body">{page.body}</p>
         <ul class="card onboarding-points">

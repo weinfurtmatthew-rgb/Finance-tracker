@@ -157,9 +157,15 @@ export function Row(props: {
   );
 }
 
-export function Field(props: { label: string; children: ComponentChildren; hint?: ComponentChildren }) {
+/** A labeled control in a form row; `icon` (a Glyph or a category's chip) leads the row, as in Settings. */
+export function Field(props: { label: string; children: ComponentChildren; hint?: ComponentChildren; icon?: ComponentChildren }) {
   return (
-    <label class="field">
+    <label class={`field${props.icon ? ' has-icon' : ''}`}>
+      {props.icon && (
+        <span class="field-icon" aria-hidden="true">
+          {props.icon}
+        </span>
+      )}
       <span class="field-label">{props.label}</span>
       <span class="field-control">{props.children}</span>
       {props.hint && <span class="field-hint">{props.hint}</span>}
@@ -292,10 +298,15 @@ export function Segmented<T extends string>(props: { value: T; options: { value:
   );
 }
 
-export function Toggle(props: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Toggle(props: { checked: boolean; onChange: (v: boolean) => void; label: string; icon?: ComponentChildren }) {
   return (
-    <label class="toggle-row">
-      <span>{props.label}</span>
+    <label class={`toggle-row${props.icon ? ' has-icon' : ''}`}>
+      {props.icon && (
+        <span class="field-icon" aria-hidden="true">
+          {props.icon}
+        </span>
+      )}
+      <span class="toggle-label">{props.label}</span>
       <input
         type="checkbox"
         role="switch"
