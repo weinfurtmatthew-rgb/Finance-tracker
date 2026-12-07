@@ -8,7 +8,7 @@ import { BACKUP_INTERVALS, checkBackup, DEFAULT_BACKUP_EVERY_DAYS, restoreBackup
 import { BackupCheckSheet, BackupSheet, openBackupFile } from './Backup';
 import { AboutSheet, PrivacySheet, versionLabel } from './About';
 import { WhatsNewSheet } from './WhatsNew';
-import { ACCENTS, SUPPORT_URL, type Accent } from '../lib/appearance';
+import { ACCENTS, DEFAULT_ACCENT, SUPPORT_URL, type Accent } from '../lib/appearance';
 import { ActionSheet, Field, Row, Section, Sheet } from '../components/ui';
 import { TidyUp, useOldGuesses } from './TidyUp';
 import { IMPORT_UNDO_KEY, undoLastImport, type ImportRecord } from '../lib/importUndo';
@@ -53,7 +53,7 @@ function Settings() {
   const reminderDays = useMeta<number>('reminderDays') ?? DEFAULT_SETTINGS.reminderDays;
   const dismissedCount = useMeta<string[]>('dismissedRecurring')?.length ?? 0;
   const backupEvery = useMeta<number>('backupEveryDays') ?? DEFAULT_BACKUP_EVERY_DAYS;
-  const accent = useMeta<Accent>('accent') ?? 'blue';
+  const accent = useMeta<Accent>('accent') ?? DEFAULT_ACCENT;
   const savedName = useMeta<string>(GREET_NAME);
   const [name, setName] = useState<string | null>(null);
   const lastImport = useMeta<ImportRecord[]>(IMPORT_UNDO_KEY)?.[0];
@@ -283,7 +283,7 @@ function Settings() {
       {ask === 'accent' && (
         <ActionSheet
           title="Accent color"
-          message="Colors buttons, links, the selected tab and highlights."
+          message="Colors the hero cards, charts, links and highlights. Money in stays green and warnings red, whatever you pick."
           actions={ACCENTS.map((a) => ({
             label: a.label,
             bold: a.id === accent,

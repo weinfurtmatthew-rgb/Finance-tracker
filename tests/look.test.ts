@@ -12,8 +12,8 @@ describe('categoryLook', () => {
       expect('glyph' in look, c.id).toBe(true);
       expect(look.background, c.id).toMatch(/^var\(--deep-[a-z]+\)$/);
     }
-    expect(categoryLook(builtIn('dining'))).toEqual({ glyph: 'dining', background: 'var(--deep-orange)' });
-    expect(categoryLook(builtIn('groceries'))).toEqual({ glyph: 'cart', background: 'var(--deep-green)' });
+    expect(categoryLook(builtIn('dining'))).toEqual({ glyph: 'dining', background: 'var(--deep-orange)', hue: 'var(--hue-orange)' });
+    expect(categoryLook(builtIn('groceries'))).toEqual({ glyph: 'cart', background: 'var(--deep-green)', hue: 'var(--hue-green)' });
   });
 
   it('keeps your own emoji, on a built-in category too', () => {
@@ -26,10 +26,12 @@ describe('categoryLook', () => {
     const look = categoryLook({ ...builtIn('dining'), color: '#5856d6' });
     expect(look).toMatchObject({ glyph: 'dining' });
     expect(look.background).toContain('#5856d6');
+    // The chip is a tint of the color itself.
+    expect('hue' in look && look.hue).toBe('#5856d6');
   });
 
   it('shows a question mark without a category', () => {
-    expect(categoryLook(undefined)).toEqual({ glyph: 'help', background: 'var(--deep-gray)' });
+    expect(categoryLook(undefined)).toEqual({ glyph: 'help', background: 'var(--deep-gray)', hue: 'var(--deep-gray)' });
   });
 });
 

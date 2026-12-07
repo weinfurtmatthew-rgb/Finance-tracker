@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-07',
+    date: 'December 7, 2026',
+    title: 'A new look, part one',
+    items: [
+      'Dark and premium: deep black behind solid cards, bigger and finer numbers, and a new typeface, Inter.',
+      'Your accent is one of six now: Ember (the new default), Electric, Prism, Sage, Rose or Graphite, in Settings → Appearance. A color you picked before is kept.',
+      'Easier to read: every text color is checked against what’s behind it, nothing is smaller than 12 points, and tapping a filter no longer zooms the screen.',
+    ],
+  },
+  {
     id: '2026-11-27',
     date: 'November 27, 2026',
     title: 'Selling everything sells everything',

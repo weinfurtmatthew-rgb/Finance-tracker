@@ -55,8 +55,8 @@ interface SheetEntry {
   closing?: boolean;
 }
 
-/** How long a sheet takes to slide away (matches the .sheet transition). */
-const SHEET_EXIT_MS = 280;
+/** How long a sheet takes to slide away (matches --dur-exit on .sheet-layer.closing). */
+const SHEET_EXIT_MS = 340;
 
 export function App() {
   const lockState = useLiveQuery(async () => ({

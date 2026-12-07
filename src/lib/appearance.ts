@@ -1,20 +1,26 @@
-/** The app's accent color: buttons, links, the selected tab and highlights. Blue unless you pick another. */
+/**
+ * The app's accent color: hero cards, charts, links and highlights. Ember unless you pick another. The ids
+ * are the ones stored since before the colors were renamed, so a color someone picked then is kept.
+ */
 export const ACCENTS = [
-  { id: 'blue', label: 'Blue' },
-  { id: 'green', label: 'Green' },
-  { id: 'violet', label: 'Violet' },
-  { id: 'orange', label: 'Orange' },
-  { id: 'pink', label: 'Pink' },
+  { id: 'orange', label: 'Ember' },
+  { id: 'blue', label: 'Electric' },
+  { id: 'violet', label: 'Prism' },
+  { id: 'green', label: 'Sage' },
+  { id: 'pink', label: 'Rose' },
   { id: 'graphite', label: 'Graphite' },
 ] as const;
 
 export type Accent = (typeof ACCENTS)[number]['id'];
 
+/** The accent when none has been picked (its colors are the stylesheet's own; the others are set by data-accent). */
+export const DEFAULT_ACCENT: Accent = 'orange';
+
 const KEY = 'accent';
 
 /** Colors the app. Also remembered outside the database so the first frame already has the right color. */
 export function applyAccent(accent: Accent | undefined) {
-  const a = accent && accent !== 'blue' ? accent : '';
+  const a = accent && accent !== DEFAULT_ACCENT ? accent : '';
   if (a) document.documentElement.dataset.accent = a;
   else delete document.documentElement.dataset.accent;
   try {

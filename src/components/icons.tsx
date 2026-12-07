@@ -230,13 +230,13 @@ export function Glyph(props: { name: GlyphName; class?: string }) {
   );
 }
 
-/** The colors of the category chips (each hue has a deep variant that white icons read well on). */
+/** The colors of the category chips (each hue also has a deep variant, for solid fills behind white). */
 export type Hue = 'blue' | 'orange' | 'aqua' | 'yellow' | 'magenta' | 'green' | 'violet' | 'red' | 'gray';
 
-/** A line icon in white on a colored, rounded-square chip. */
+/** A line icon in its color on a round chip, a soft tint of the same color. */
 export function IconChip(props: { name: GlyphName; hue: Hue; size?: 'sm' | 'md' | 'lg' }) {
   return (
-    <span class={`cat-icon icon-chip ${props.size ?? 'md'}`} style={{ background: `var(--deep-${props.hue})` }} aria-hidden="true">
+    <span class={`cat-icon icon-chip ${props.size ?? 'md'}`} style={{ '--chip': props.hue === 'gray' ? 'var(--deep-gray)' : `var(--hue-${props.hue})` }} aria-hidden="true">
       <Glyph name={props.name} />
     </span>
   );

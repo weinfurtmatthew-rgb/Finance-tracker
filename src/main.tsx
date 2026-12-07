@@ -2,6 +2,8 @@ import { render } from 'preact';
 import { App } from './app';
 import { DataProvider } from './store';
 import { initAi } from './ai/client';
+// Inter (free, OFL), bundled so it works offline; its display cut takes over at large sizes.
+import '@fontsource-variable/inter/opsz.css';
 import './styles.css';
 import { applySavedAccent } from './lib/appearance';
 

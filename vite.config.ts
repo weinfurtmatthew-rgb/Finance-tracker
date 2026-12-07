@@ -65,8 +65,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#eceef3',
-        theme_color: '#eceef3',
+        background_color: '#050506',
+        theme_color: '#050506',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -74,7 +74,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // Inter's Latin letters are kept for offline use (73 KB); other scripts load only if a name needs them.
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', '**/inter-latin-opsz-normal-*.woff2'],
         // AI files are big and optional; they're cached separately once downloaded.
         globIgnores: ['ort/**', 'models/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,

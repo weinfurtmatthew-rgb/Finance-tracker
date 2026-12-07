@@ -49,21 +49,25 @@ const BUILT_IN: Record<string, [GlyphName, Hue]> = {
 const DEFAULTS = new Map(DEFAULT_CATEGORIES.map((c) => [c.id, c]));
 
 export type Look =
-  /** A line icon on a chip: `background` is a CSS color. */
-  | { glyph: GlyphName; background: string }
+  /** A line icon on a chip: `background` is a deep shade of its color, `hue` the color itself (the chip is a soft tint of it). */
+  | { glyph: GlyphName; background: string; hue: string }
   /** An emoji on a soft tint of the category's color. */
   | { emoji: string; background: string };
+
+/** A category color's variable (gray has no bright version, so its deep one). */
+const hueVar = (hue: Hue) => (hue === 'gray' ? 'var(--deep-gray)' : `var(--hue-${hue})`);
 
 /** A deeper shade of any color, for a chip that white icons read well on. */
 const deepen = (color: string) => `color-mix(in oklab, ${color} 74%, #000)`;
 
 export function categoryLook(c: Category | undefined): Look {
-  if (!c) return { glyph: 'help', background: 'var(--deep-gray)' };
+  if (!c) return { glyph: 'help', background: 'var(--deep-gray)', hue: 'var(--deep-gray)' };
   const builtIn = BUILT_IN[c.id];
   const original = DEFAULTS.get(c.id);
   if (builtIn && original && original.emoji === c.emoji) {
     // A recolored built-in keeps its icon in the chosen color.
-    return { glyph: builtIn[0], background: original.color === c.color ? `var(--deep-${builtIn[1]})` : deepen(c.color) };
+    const own = original.color === c.color;
+    return { glyph: builtIn[0], background: own ? `var(--deep-${builtIn[1]})` : deepen(c.color), hue: own ? hueVar(builtIn[1]) : c.color };
   }
   return { emoji: c.emoji || '❔', background: `color-mix(in srgb, ${c.color || '#8e8e93'} 22%, transparent)` };
 }
@@ -79,5 +83,5 @@ const KIND_LOOK: Record<RecurringKind, [GlyphName, Hue]> = {
 
 export function kindLook(kind: RecurringKind): Look {
   const [glyph, hue] = KIND_LOOK[kind];
-  return { glyph, background: `var(--deep-${hue})` };
+  return { glyph, background: `var(--deep-${hue})`, hue: hueVar(hue) };
 }
