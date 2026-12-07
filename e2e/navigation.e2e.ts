@@ -143,13 +143,16 @@ test('getting around: pages push and remember, a swipe goes back, one sheet at a
   await app.tab('Browse');
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const scrolled = await page.evaluate(() => window.scrollY);
+  // Where Browse was at the moment of the tap (clicking may scroll a little to reach the card first).
+  await page.evaluate(() => document.addEventListener('pointerdown', () => ((window as unknown as { tapY: number }).tapY = window.scrollY), { capture: true, once: true }));
   await app.browseCard('Net Worth').click();
   await expect(heading('Net Worth')).toBeVisible();
+  const scrolled = await page.evaluate(() => (window as unknown as { tapY: number }).tapY);
+  expect(scrolled).toBeGreaterThan(0);
   await page.locator('.back-pill').click();
   await expect(heading('Browse')).toBeVisible();
-  // Back where you were (the browser may shift it by a row to keep the same things in view as cards finish loading).
-  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThan(60);
+  // Back exactly where you were.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled);
   // Browse remembers the page you left it on; tapped again, it goes back to its start.
   await app.browseCard('Spending').click();
   await page.locator('.tabbar button', { hasText: 'Today' }).click();

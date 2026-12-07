@@ -12,16 +12,18 @@
   --fill: rgba(12, 12, 24, 0.07);
   --track: rgba(12, 12, 24, 0.09);
   /* The accent (Ember unless you pick another in Settings): text and icons, fills behind white text, washes */
-  --tint: #c2410c;
+  --tint: #b33800;
   --tint-strong: #c2410c; /* behind white text */
-  --tint-bg: rgba(194, 65, 12, 0.1);
-  /* Its gradient (hero cards, the year in review) and the light it casts behind the page */
-  --accent-grad: radial-gradient(110% 90% at 100% 0%, #ffc58f 0%, rgba(255, 197, 143, 0) 52%), linear-gradient(155deg, #ff7d40 0%, #e2471c 48%, #7c230b 100%);
+  --tint-bg: rgba(179, 56, 0, 0.1);
+  /* Its gradient, deep enough to carry white text everywhere (the year's teaser, a card in the accent), and the
+     light it casts behind the top of the page, at its brightest (text over it still reads at 4.5:1) */
+  --accent-grad: linear-gradient(155deg, #c84b17 0%, #a8340c 52%, #5a1805 100%);
   --accent-glow: 255, 106, 61;
+  --glow-alpha: 0.16;
   /* Text that carries meaning: money in, something that needs you, a heads-up */
-  --green: #0b7a49;
-  --red: #c4303a;
-  --orange: #8a5b00;
+  --green: #007041;
+  --red: #b92934;
+  --orange: #875800;
   /* Cards are solid, so text never sits on see-through color (the names are from when they were glass) */
   --glass-top: #ffffff;
   --glass-bottom: #ffffff;
@@ -95,6 +97,7 @@
     --tint: #ff7a45;
     --tint-strong: #c2410c;
     --tint-bg: rgba(255, 122, 69, 0.16);
+    --glow-alpha: 0.3;
     --green: #43dd9c;
     --red: #ff7070;
     --orange: #fbbf24;
@@ -262,7 +265,7 @@ button.card:active,
   height: 520px;
   border-radius: 50%;
   filter: blur(30px);
-  background: radial-gradient(closest-side, rgba(var(--accent-glow), 0.3), rgba(var(--accent-glow), 0));
+  background: radial-gradient(closest-side, rgba(var(--accent-glow), var(--glow-alpha)), rgba(var(--accent-glow), 0));
   animation: glow-in var(--dur-slow) ease-out both;
 }
 @keyframes glow-in {
@@ -488,6 +491,29 @@ label.row:active,
   color: var(--text-2);
   flex: none;
   font-variant-numeric: tabular-nums;
+}
+/* A transaction's lines: payee and amount, then category and account. */
+.txn-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.txn-line > .row-title,
+.txn-line > .row-subtitle {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.row-detail-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .txn-row .row-title {
   font-size: 16px;
@@ -1093,10 +1119,8 @@ label.row:active,
 .sheet {
   position: absolute;
   inset: calc(var(--safe-top) + 10px) 0 0;
-  background:
-    radial-gradient(440px 340px at 88% -60px, color-mix(in oklab, var(--hue-blue) 20%, transparent), transparent 70%),
-    radial-gradient(400px 320px at -40px 62%, color-mix(in oklab, var(--hue-violet) 10%, transparent), transparent 70%),
-    var(--bg);
+  /* Solid, like the cards: nothing in a sheet sits on a wash of color. */
+  background: var(--bg);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   box-shadow: 0 -1px 0 var(--glass-edge), 0 -10px 40px rgba(0, 0, 0, 0.12);
   display: flex;
@@ -1706,7 +1730,8 @@ details.help p {
 a.row {
   text-decoration: none;
 }
-.intro {
+/* A sheet's opening line (only on these: a screen's first view each visit is .screen.intro). */
+.section-footer.intro {
   margin: 16px 4px 4px;
 }
 .suggestion {
@@ -2771,7 +2796,7 @@ button.hero-card {
   background: var(--accent-grad);
 }
 .recap-teaser .card-label,
-.recap-teaser .card-sub { color: rgba(255, 255, 255, 0.85); }
+.recap-teaser .card-sub { color: #fff; }
 .recap-teaser-main { font-size: 20px; }
 
 /* Payment apps & people */
@@ -3226,9 +3251,27 @@ button.hero-card {
   gap: 8px;
   padding: 14px;
 }
+.browse-pins {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 0 -16px;
+  padding: 2px 16px 8px;
+  scroll-padding-left: 16px;
+  scrollbar-width: none;
+}
+.browse-pins::-webkit-scrollbar {
+  display: none;
+}
+.browse-pins .browse-pin {
+  flex: 0 0 156px;
+  scroll-snap-align: start;
+}
 .browse-pin-wide {
   grid-column: 1 / -1;
   display: grid;
+  margin-top: 12px;
 }
 .browse-pin-wide:empty {
   display: none;
@@ -3433,16 +3476,110 @@ button.hero-card {
 .day-summary-actions .pill {
   font-size: 14px;
 }
-.today-tiles {
+/* Today's hero: the month's one number, large and light, with the Spend Readiness dial beside it. */
+.today-hero {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-.tile-head {
-  display: flex;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+.today-hero .left-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 4px 0;
+  text-align: left;
+}
+.today-hero .left-tile .card-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.today-hero .left-value {
+  margin-top: 2px;
+  font-size: 58px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.today-hero .left-bar {
+  height: 8px;
+  margin-top: 10px;
+}
+.today-hero .left-fill {
+  background: linear-gradient(90deg, var(--tint-strong), var(--tint));
+}
+.today-hero .left-foot {
+  font-size: 13px;
+}
+.today-hero .readiness-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--control);
+  border: 1px solid var(--control-edge);
+}
+.today-hero .gauge-wrap {
+  width: 96px;
+  height: 84px;
+  margin: 0;
+}
+.today-hero .gauge-score {
+  font-size: 32px;
+}
+.today-hero .gauge-of {
+  font-size: 12px;
+}
+.today-hero .readiness-verdict.small {
+  font-size: 13px;
+  margin-top: -2px;
+}
+.today-hero .verdict-dot {
+  width: 8px;
+  height: 8px;
+}
+/* The four things you do most, as round buttons with their names. */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 16px;
+}
+.quick-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.qa-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--control-edge);
+  transition: transform var(--dur-press) ease-out;
+}
+.qa-icon.primary {
+  color: var(--bg);
+  background: var(--text);
+  border-color: transparent;
+}
+.qa-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.quick-actions button:active .qa-icon {
+  transform: scale(0.94);
 }
 .readiness-tile {
   align-items: stretch;
@@ -3697,27 +3834,7 @@ button.hero-card {
   font-size: 17px;
 }
 
-/* Today: money on hand, and the To do list */
-.on-hand {
-  gap: 8px;
-  padding: 14px 16px;
-  margin-top: 12px;
-  width: 100%;
-}
-.on-hand-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-}
-.on-hand-stat {
-  display: flex;
-  flex-direction: column;
-}
-.on-hand-value {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-}
+/* Today: the To do list */
 .todo-row {
   padding: 0;
   gap: 0;
@@ -3909,6 +4026,45 @@ button.hero-card {
   margin-bottom: 12px;
   padding: 14px 16px;
 }
+/* The month at the top of Activity is a hero, not a card: the spending large, what came in and the count beside. */
+.card.month-card {
+  padding: 2px 2px 8px;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.month-card-stats > div:first-child {
+  grid-column: 1 / -1;
+  flex-direction: column-reverse;
+}
+.month-card-stats > div:first-child .month-stat {
+  margin-top: 2px;
+  font-size: 54px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+}
+.month-card-stats > div:first-child .card-sub {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.month-card-stats > div:not(:first-child) {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+}
+.month-card-stats > div:not(:first-child) .month-stat {
+  font-size: 17px;
+  font-weight: 650;
+}
+/* Every month in the list under its own name (Activity shows them all, newest first). */
+.month-divider {
+  margin: 30px 4px -6px;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
 .month-card-nav {
   display: flex;
   align-items: center;
@@ -3935,8 +4091,8 @@ button.hero-card {
 }
 .month-card-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 6px 18px;
 }
 .month-card-stats > div {
   display: flex;
@@ -4569,22 +4725,6 @@ html[data-nav='pop-swipe']::view-transition-old(root) {
   animation: fade-in var(--dur-slow) ease-out 0.6s both;
 }
 /* A still sheen across the accent cards (the Year in Review); it no longer sweeps across on a loop. */
-.shimmer {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.14) 47%, transparent 60%);
-  pointer-events: none;
-}
-.browse-pin.shimmer::after {
-  content: none;
-}
 /* Nothing loops while the app is in the background. */
 html.app-hidden *,
 html.app-hidden *::after {
@@ -4731,37 +4871,37 @@ html.app-hidden *::after {
   --tint: #2450d8;
   --tint-strong: #2450d8;
   --tint-bg: rgba(36, 80, 216, 0.1);
-  --accent-grad: radial-gradient(110% 90% at 100% 0%, #b3cbff 0%, rgba(179, 203, 255, 0) 52%), linear-gradient(155deg, #5f80ff 0%, #3443de 48%, #14156a 100%);
+  --accent-grad: linear-gradient(155deg, #4766e8 0%, #3443de 48%, #14156a 100%);
   --accent-glow: 84, 120, 255;
   --chart-2: var(--hue-orange);
   --chart-3: var(--hue-aqua);
 }
 :root[data-accent='violet'] {
   /* Prism */
-  --tint: #6a45e6;
+  --tint: #6742e1;
   --tint-strong: #6a45e6;
-  --tint-bg: rgba(106, 69, 230, 0.1);
-  --accent-grad: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.28) 100%), linear-gradient(125deg, #ff9346 0%, #ff4f8f 30%, #8b5cf6 64%, #1cc4e0 100%);
+  --tint-bg: rgba(103, 66, 225, 0.1);
+  --accent-grad: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.28) 100%), linear-gradient(125deg, #c2410c 0%, #be185d 32%, #6d28d9 66%, #0e7490 100%);
   --accent-glow: 150, 110, 255;
   --chart-2: var(--hue-orange);
   --chart-3: var(--hue-aqua);
 }
 :root[data-accent='green'] {
   /* Sage */
-  --tint: #2c7650;
+  --tint: #28714c;
   --tint-strong: #2c7650;
-  --tint-bg: rgba(44, 118, 80, 0.1);
-  --accent-grad: radial-gradient(110% 90% at 100% 0%, #d3f1e0 0%, rgba(211, 241, 224, 0) 50%), linear-gradient(155deg, #6daa87 0%, #3d7759 48%, #143526 100%);
+  --tint-bg: rgba(40, 113, 76, 0.1);
+  --accent-grad: linear-gradient(155deg, #457d60 0%, #2f6b4d 48%, #12301f 100%);
   --accent-glow: 120, 205, 160;
   --chart-2: var(--hue-blue);
   --chart-3: var(--hue-violet);
 }
 :root[data-accent='pink'] {
   /* Rose */
-  --tint: #c02c66;
+  --tint: #b6265f;
   --tint-strong: #c02c66;
-  --tint-bg: rgba(192, 44, 102, 0.1);
-  --accent-grad: radial-gradient(110% 90% at 100% 0%, #ffcadb 0%, rgba(255, 202, 219, 0) 52%), linear-gradient(155deg, #ff6f9f 0%, #d63c74 48%, #5a0f2e 100%);
+  --tint-bg: rgba(182, 38, 95, 0.1);
+  --accent-grad: linear-gradient(155deg, #c93a6e 0%, #a8245a 48%, #4f0d29 100%);
   --accent-glow: 255, 111, 159;
   --chart-2: var(--hue-blue);
   --chart-3: var(--hue-aqua);
@@ -4771,7 +4911,7 @@ html.app-hidden *::after {
   --tint: #18181b;
   --tint-strong: #3a3a42;
   --tint-bg: rgba(24, 24, 27, 0.1);
-  --accent-grad: radial-gradient(110% 90% at 100% 0%, #9b9ba6 0%, rgba(155, 155, 166, 0) 55%), linear-gradient(155deg, #4b4b54 0%, #26262b 50%, #0b0b0d 100%);
+  --accent-grad: linear-gradient(155deg, #4b4b54 0%, #26262b 50%, #0b0b0d 100%);
   --accent-glow: 200, 200, 214;
   --chart-2: var(--hue-orange);
   --chart-3: var(--hue-aqua);
@@ -4791,6 +4931,7 @@ html.app-hidden *::after {
     --tint: #97d9b3;
     --tint-strong: #2c7650;
     --tint-bg: rgba(151, 217, 179, 0.16);
+    --glow-alpha: 0.24;
   }
   :root[data-accent='pink'] {
     --tint: #ff8db6;
@@ -4801,6 +4942,7 @@ html.app-hidden *::after {
     --tint: #ededf1;
     --tint-strong: #55555f;
     --tint-bg: rgba(237, 237, 241, 0.16);
+    --glow-alpha: 0.22;
   }
 }
 .accent-swatch {
@@ -4808,25 +4950,25 @@ html.app-hidden *::after {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(110% 90% at 100% 0%, #ffc58f 0%, rgba(255, 197, 143, 0) 52%), linear-gradient(155deg, #ff7d40 0%, #e2471c 48%, #7c230b 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #c84b17 0%, #a8340c 52%, #5a1805 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.25),
     0 1px 3px rgba(16, 24, 40, 0.18);
 }
 .accent-swatch[data-swatch='blue'] {
-  background: radial-gradient(110% 90% at 100% 0%, #b3cbff 0%, rgba(179, 203, 255, 0) 52%), linear-gradient(155deg, #5f80ff 0%, #3443de 48%, #14156a 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #4766e8 0%, #3443de 48%, #14156a 100%);
 }
 .accent-swatch[data-swatch='violet'] {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.28) 100%), linear-gradient(125deg, #ff9346 0%, #ff4f8f 30%, #8b5cf6 64%, #1cc4e0 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(125deg, #c2410c 0%, #be185d 32%, #6d28d9 66%, #0e7490 100%);
 }
 .accent-swatch[data-swatch='green'] {
-  background: radial-gradient(110% 90% at 100% 0%, #d3f1e0 0%, rgba(211, 241, 224, 0) 50%), linear-gradient(155deg, #6daa87 0%, #3d7759 48%, #143526 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #457d60 0%, #2f6b4d 48%, #12301f 100%);
 }
 .accent-swatch[data-swatch='pink'] {
-  background: radial-gradient(110% 90% at 100% 0%, #ffcadb 0%, rgba(255, 202, 219, 0) 52%), linear-gradient(155deg, #ff6f9f 0%, #d63c74 48%, #5a0f2e 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #c93a6e 0%, #a8245a 48%, #4f0d29 100%);
 }
 .accent-swatch[data-swatch='graphite'] {
-  background: radial-gradient(110% 90% at 100% 0%, #9b9ba6 0%, rgba(155, 155, 166, 0) 55%), linear-gradient(155deg, #4b4b54 0%, #26262b 50%, #0b0b0d 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #5a5a64 0%, #26262b 50%, #0b0b0d 100%);
 }
 
 /* Holdings in an investment account */

@@ -14,7 +14,7 @@ import { billsShown, isBillCategory } from '../lib/spend';
 import { categoryChanges, pace, paceTarget, spendReadiness, todayFacts, todaySummary, type Phrase } from '../lib/today';
 import { Dotted, Empty, Section } from '../components/ui';
 import { Glyph, IconChip, Icons } from '../components/icons';
-import { TransactionRow } from '../components/TransactionRow';
+import { TransactionEditor } from './TransactionEditor';
 import { Gauge, verdictColor } from '../components/Gauge';
 import { PaceChart } from '../components/PaceChart';
 import { ProfileButton } from '../components/ProfileButton';
@@ -186,26 +186,7 @@ export function Home() {
   const addAccount = () => nav.present((close) => <AccountEditor onClose={close} />);
   const importFile = () => nav.present((close) => <ImportFlow onClose={close} />);
   const editBudgets = () => nav.present((close) => <BudgetsEditor onClose={close} />);
-
-  // ---- Money on hand: cash you can spend, savings, and what's on your cards.
-  const accountsById = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
-  const onHand = useMemo(() => {
-    const sum = (types: string[]) => {
-      const list = open.filter((a) => types.includes(a.type));
-      return list.length ? list.reduce((s, a) => s + accountBalance(a, txns), 0) : null;
-    };
-    const cash = sum(['checking', 'cash', 'wallet']);
-    const savings = sum(['savings']);
-    const cards = sum(['credit']);
-    return [
-      cash != null && { label: 'checking & cash', amount: cash },
-      savings != null && { label: 'savings', amount: savings },
-      cards != null && { label: 'on cards', amount: -cards, owed: true },
-    ].filter((h): h is { label: string; amount: number; owed?: boolean } => !!h);
-  }, [open, txns]);
-
-  // ---- The latest few transactions (not ones dated in the future).
-  const recent = useMemo(() => txns.filter((t) => t.date <= today).slice(0, 3), [txns, today]);
+  const addTxn = () => nav.present((close) => <TransactionEditor onClose={close} />);
 
   // ---- To do: everything that wants a minute of your time (todoModel.tsx).
   const todos = useTodos();
@@ -220,16 +201,6 @@ export function Home() {
           <h1>Today</h1>
         </div>
         <div class="header-actions">
-          {open.length > 0 && (
-            <>
-              <button type="button" class="icon-button" aria-label="Morning summary" onClick={() => nav.present((close) => <MorningSheet onClose={close} />)}>
-                <Glyph name="sun" />
-              </button>
-              <button type="button" class="icon-button" aria-label="Ask a question" onClick={() => nav.setTab('search')}>
-                {Icons.sparkle()}
-              </button>
-            </>
-          )}
           <ProfileButton />
         </div>
       </header>
@@ -259,6 +230,85 @@ export function Home() {
               <p>The same month came in from two kinds of file (like CSV and QFX). Tap to review and remove the copies.</p>
             </button>
           )}
+
+          {/* The month's one number first, with how ready you are to spend beside it. */}
+          <div class="today-hero">
+            {target && p ? (
+              <button type="button" class="left-tile" onClick={budgets.length ? () => nav.setTab('spending') : editBudgets}>
+                <span class="card-label">{p.left >= 0 ? `Left to spend in ${monthName}` : `Over by, in ${monthName}`}</span>
+                <CountUp class={`left-value num ${p.left < 0 ? 'neg-text' : ''}`} value={Math.abs(p.left)} format={whole} />
+                <span class="left-sub">
+                  <Dotted
+                    parts={[
+                      `${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'} left`,
+                      p.left > 0 && (
+                        <>
+                          about <strong>{whole(p.left / p.daysLeft)} a day</strong>
+                        </>
+                      ),
+                    ]}
+                  />
+                </span>
+                <span class="left-bar" aria-hidden="true">
+                  <span class="left-fill" style={{ width: `${Math.min(100, (facts.spent / target.amount) * 100)}%` }} />
+                  <span class="left-pace" style={{ left: `${Math.min(100, (p.expected / target.amount) * 100)}%` }} />
+                </span>
+                <span class="left-foot">
+                  <span>
+                    {whole(facts.spent)} of {whole(target.amount)}
+                  </span>
+                  <span>{target.kind === 'budget' ? 'budget' : 'usual'}</span>
+                </span>
+              </button>
+            ) : (
+              <button type="button" class="left-tile" onClick={editBudgets}>
+                <span class="card-label">Spent in {monthName}</span>
+                <CountUp class="left-value num" value={facts.spent} format={whole} />
+                <span class="left-sub">everyday spending so far</span>
+                <span class="pill left-cta">Set budgets</span>
+              </button>
+            )}
+            <button
+              type="button"
+              class="readiness-tile"
+              aria-label={`Spend Readiness ${readiness.score} out of 10, ${readiness.verdict}. Open details.`}
+              onClick={() => nav.present((close) => <ReadinessSheet readiness={readiness} onClose={close} />)}
+            >
+              <span class="gauge-wrap">
+                <Gauge score={readiness.score} verdict={readiness.verdict} size={96} stroke={8} live />
+                <span class="gauge-center">
+                  <CountUp class="gauge-score num" value={readiness.score} format={String} />
+                  <span class="gauge-of">of 10</span>
+                </span>
+              </span>
+              <span class="readiness-verdict small">
+                <span class="verdict-dot" style={{ background: verdictColor(readiness.verdict) }} aria-hidden="true" />
+                {readiness.verdict}
+              </span>
+            </button>
+          </div>
+
+          {/* What you do most, under your thumb. */}
+          <div class="quick-actions">
+            <button type="button" aria-label="Add transaction" onClick={addTxn}>
+              <span class="qa-icon primary">{Icons.plus()}</span>
+              Add
+            </button>
+            <button type="button" aria-label="Import a file" onClick={importFile}>
+              <span class="qa-icon">{Icons.import()}</span>
+              Import
+            </button>
+            <button type="button" aria-label="Ask a question" onClick={() => nav.setTab('search')}>
+              <span class="qa-icon">{Icons.sparkle()}</span>
+              Ask
+            </button>
+            <button type="button" aria-label="Morning summary" onClick={() => nav.present((close) => <MorningSheet onClose={close} />)}>
+              <span class="qa-icon">
+                <Glyph name="sun" />
+              </span>
+              Summary
+            </button>
+          </div>
 
           {summary.length > 0 && (
             <section class="card lit day-summary" aria-labelledby="day-h">
@@ -292,74 +342,9 @@ export function Home() {
             </section>
           )}
 
-          <div class="today-tiles">
-            <button
-              type="button"
-              class="card lit readiness-tile"
-              style={{ '--lit': `color-mix(in oklab, ${verdictColor(readiness.verdict)} 16%, transparent)` }}
-              aria-label={`Spend Readiness ${readiness.score} out of 10, ${readiness.verdict}. Open details.`}
-              onClick={() => nav.present((close) => <ReadinessSheet readiness={readiness} onClose={close} />)}
-            >
-              <span class="tile-head">
-                <span class="card-label">Spend Readiness</span>
-                <span class="chevron" aria-hidden="true">
-                  ›
-                </span>
-              </span>
-              <span class="gauge-wrap">
-                <Gauge score={readiness.score} verdict={readiness.verdict} size={124} stroke={11} live />
-                <span class="gauge-center">
-                  <CountUp class="gauge-score num" value={readiness.score} format={String} />
-                  <span class="gauge-of">of 10</span>
-                </span>
-              </span>
-              <span class="readiness-verdict small">
-                <span class="verdict-dot" style={{ background: verdictColor(readiness.verdict) }} aria-hidden="true" />
-                {readiness.verdict}
-              </span>
-            </button>
-
-            {target && p ? (
-              <button type="button" class="card left-tile" onClick={budgets.length ? () => nav.setTab('spending') : editBudgets}>
-                <span class="card-label">{p.left >= 0 ? 'Left to spend' : 'Over by'}</span>
-                <CountUp class={`left-value num ${p.left < 0 ? 'neg-text' : ''}`} value={Math.abs(p.left)} format={whole} />
-                <span class="left-sub">
-                  <Dotted
-                    parts={[
-                      `${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'} left`,
-                      p.left > 0 && (
-                        <>
-                          about <strong>{whole(p.left / p.daysLeft)} a day</strong>
-                        </>
-                      ),
-                    ]}
-                  />
-                </span>
-                <span class="left-bar" aria-hidden="true">
-                  <span class="left-fill" style={{ width: `${Math.min(100, (facts.spent / target.amount) * 100)}%` }} />
-                  <span class="left-pace" style={{ left: `${Math.min(100, (p.expected / target.amount) * 100)}%` }} />
-                </span>
-                <span class="left-foot">
-                  <span>
-                    {whole(facts.spent)} of {whole(target.amount)}
-                  </span>
-                  <span>{target.kind === 'budget' ? 'budget' : 'usual'}</span>
-                </span>
-              </button>
-            ) : (
-              <button type="button" class="card left-tile" onClick={editBudgets}>
-                <span class="card-label">This month</span>
-                <CountUp class="left-value num" value={facts.spent} format={whole} />
-                <span class="left-sub">everyday spending so far</span>
-                <span class="pill left-cta">Set budgets</span>
-              </button>
-            )}
-          </div>
-
           {target && p && facts.curve.length > 0 && (
-            <section class="card lit pace-card" style={{ '--lit': 'color-mix(in oklab, var(--hue-blue) 12%, transparent)' }} aria-labelledby="pace-h">
+            <section class="card pace-card" aria-labelledby="pace-h">
               <div class="pace-head">
-                <IconChip name="trend" hue="blue" size="sm" />
                 <h2 id="pace-h">{monthName} everyday spending</h2>
               </div>
               <PaceChart
@@ -403,47 +388,6 @@ export function Home() {
                 ))}
               </Section>
             </div>
-          )}
-
-          {onHand.length > 0 && (
-            <button
-              type="button"
-              class="card on-hand"
-              onClick={() => nav.setTab('accounts')}
-              aria-label={`Money on hand: ${onHand.map((h) => `${h.label} ${whole(h.amount)}`).join(', ')}. Open Net Worth.`}
-            >
-              <span class="tile-head">
-                <span class="card-label">Money on hand</span>
-                <span class="chevron" aria-hidden="true">
-                  ›
-                </span>
-              </span>
-              <span class="on-hand-stats">
-                {onHand.map((h) => (
-                  <span class="on-hand-stat">
-                    <span class={`on-hand-value num ${h.owed && h.amount > 0 ? 'neg-text' : ''}`}>{whole(h.amount)}</span>
-                    <span class="card-sub">{h.label}</span>
-                  </span>
-                ))}
-              </span>
-            </button>
-          )}
-
-          {recent.length > 0 && (
-            <Section
-              title={
-                <>
-                  <span>Recent</span>
-                  <button type="button" class="link" onClick={() => nav.setTab('activity')}>
-                    All activity
-                  </button>
-                </>
-              }
-            >
-              {recent.map((t) => (
-                <TransactionRow txn={t} category={cats.get(t.categoryId)} account={accountsById.get(t.accountId)} showDate />
-              ))}
-            </Section>
           )}
 
           <TodoList items={todos} />

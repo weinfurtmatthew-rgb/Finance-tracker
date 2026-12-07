@@ -1,6 +1,6 @@
 import { expect, test } from './helpers';
 
-test('numbers count up to the right value, and Today has its live marker and shimmer', async ({ app, page }) => {
+test('numbers count up to the right value, and Today has its live marker', async ({ app, page }) => {
   await app.importAll();
   await app.closeSheets();
   await page.reload();
@@ -17,8 +17,6 @@ test('numbers count up to the right value, and Today has its live marker and shi
   expect(label).toContain(`Spend Readiness ${await score.textContent()} out of 10`);
   await expect(page.locator('.pace-svg .live-ring')).toHaveCount(1);
   await expect(page.locator('.gauge .live-glow')).toHaveCount(1);
-  await app.tab('Browse');
-  await expect(page.locator('.recap-teaser.shimmer, .browse-pin.shimmer')).not.toHaveCount(0);
 });
 
 test('the selected tab is a pill with its name; the others are icons', async ({ app, page }) => {

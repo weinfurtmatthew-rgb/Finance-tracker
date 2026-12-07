@@ -146,11 +146,7 @@ export function Activity() {
               <span class="card-sub">transactions</span>
             </div>
           </div>
-          {!f.month ? (
-            <span class="month-card-note">Totals are for this month{narrowed ? ' and your filters' : ''}. The list below shows every month; use the arrows to see one.</span>
-          ) : (
-            narrowed && <span class="month-card-note">Totals are for what matches your filters.</span>
-          )}
+          {narrowed && <span class="month-card-note">{f.month ? 'Totals are for what matches your filters.' : 'Totals are for this month and your filters.'}</span>}
         </section>
       )}
 
@@ -259,18 +255,24 @@ export function Activity() {
         <Empty icon="search" title="Nothing matches" />
       ) : (
         <>
-          {groups.map((g) => (
-            <section class="section">
-              <h3 class="section-title">
-                <span>{formatDay(g.date)}</span>
-                {dayTotal(g.items) != null && <Money cents={dayTotal(g.items)!} colored class="day-total" />}
-              </h3>
-              <div class="group">
-                {g.items.map((t) => (
-                  <TransactionRow txn={t} category={cats.get(t.categoryId)} account={f.accountId ? undefined : accts.get(t.accountId)} />
-                ))}
-              </div>
-            </section>
+          {groups.map((g, i) => (
+            <>
+              {/* Every month, newest first, each under its own name (the totals above are for the month you pick). */}
+              {!f.month && (i === 0 ? monthKey(g.date) !== shownMonth : monthKey(groups[i - 1].date) !== monthKey(g.date)) && (
+                <h2 class="month-divider">{monthLabel(monthKey(g.date))}</h2>
+              )}
+              <section class="section">
+                <h3 class="section-title">
+                  <span>{formatDay(g.date)}</span>
+                  {dayTotal(g.items) != null && <Money cents={dayTotal(g.items)!} colored class="day-total" />}
+                </h3>
+                <div class="group">
+                  {g.items.map((t) => (
+                    <TransactionRow txn={t} category={cats.get(t.categoryId)} account={f.accountId ? undefined : accts.get(t.accountId)} />
+                  ))}
+                </div>
+              </section>
+            </>
           ))}
           {filtered.length > limit && (
             <button type="button" class="button wide" ref={more} onClick={() => setLimit((l) => l + PAGE)}>

@@ -1,13 +1,20 @@
 import { expect, test } from './helpers';
 
-test('Today: recent transactions, money on hand, and one short To do list', async ({ app, page }) => {
+test('Today: what is left, four quick actions, and one short To do list', async ({ app, page }) => {
   await app.importAll();
   await app.tab('Today');
-  await expect(page.locator('.on-hand')).toContainText('checking & cash');
-  await expect(page.locator('.on-hand')).toContainText('on cards');
-  const recent = page.locator('.section', { hasText: 'Recent' }).locator('.txn-row');
-  await expect(recent).toHaveCount(3);
-  // Three at a time, the rest a tap away.
+  // Short: the month's number and readiness first, then what you do most.
+  await expect(page.locator('.today-hero .left-tile')).toContainText(/Left to spend in|Over by, in/);
+  await expect(page.locator('.today-hero .readiness-tile')).toContainText('of 10');
+  await expect(page.locator('.quick-actions button')).toHaveCount(4);
+  for (const name of ['Add transaction', 'Import a file', 'Ask a question', 'Morning summary']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Morning summary', exact: true }).click();
+  await expect(app.sheet()).toBeVisible();
+  await app.closeSheets();
+  // Money on hand is on Net Worth and recent transactions on Activity.
+  await expect(page.locator('.on-hand')).toHaveCount(0);
+  await expect(page.locator('.section', { hasText: 'Recent' })).toHaveCount(0);
+  // Three to-dos at a time, the rest a tap away.
   const todos = page.locator('.todo-row');
   await expect(todos).toHaveCount(3);
   await expect(todos.first()).toContainText('Back up your data');

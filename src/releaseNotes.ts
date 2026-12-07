@@ -13,6 +13,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-07c',
+    date: 'December 7, 2026',
+    title: 'A new look, part three: Today, Activity and Browse',
+    items: [
+      'Today is shorter: what’s left to spend and your Spend Readiness side by side, then round buttons to add, import, ask a question or open your morning summary. What’s on hand is on Net Worth, and recent transactions are in Activity.',
+      'Activity is one list per day, with each month under its name. Each transaction shows its account under the amount, so long store names have room.',
+      'Browse’s pinned cards are a row you can swipe, with this year so far just below.',
+      'Easier to read: accent links, pills and money colors stay clear where the accent’s glow is brightest, and the year’s card is a deeper shade so its white text reads.',
+    ],
+  },
+  {
     id: '2026-12-07b',
     date: 'December 7, 2026',
     title: 'A new look, part two: getting around',

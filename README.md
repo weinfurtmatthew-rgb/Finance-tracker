@@ -57,9 +57,11 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 
 ### Look & feel
 
-- Dark and premium: deep black (or soft gray in light mode) behind solid cards with a hairline edge, and one soft
-  glow of your accent color in the top corner. Text never sits on see-through color, so its contrast is what the
-  tokens say (`tests/contrast.test.ts` checks every text and background pair, both modes, every accent)
+- Dark and premium: deep black (or soft gray in light mode) behind solid cards and sheets with a hairline edge, and
+  one soft glow of your accent color in the top corner (softer in light mode). Text never sits on see-through color,
+  so its contrast is what the tokens say: `tests/contrast.test.ts` checks every text and background pair in both
+  modes and every accent, including where the glow is brightest, a card's lit corner, a pill, and white on the
+  accent's gradient (deep enough to carry it, with no light veil over it)
 - Inter, bundled so it works offline (`@fontsource-variable/inter`; its Latin letters are cached, 73 KB): its display
   cut takes over at large sizes, so big numbers are drawn fine and light (300) and titles are 650. Nothing is
   smaller than 12 pt, and form fields are 16 pt so iPhone doesn't zoom in when you tap one
@@ -102,7 +104,7 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   morphs between tabs, the screen recedes behind an open sheet, sheets slide back down when closed, and cards and
   toggles respond to a press
 - One thing moves on its own: on Today, your spot on the pace chart pulses slowly (it pauses while the app is in the
-  background). The Year in Review card has a still sheen across its accent gradient
+  background)
 - Small celebrations for good moments: your first backup, reaching a savings goal, and finishing a month with every
   budget held (once each)
 - Accessibility: every control has a VoiceOver name, keyboard focus shows a tinted ring, and an automated check (axe)
@@ -145,6 +147,9 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 
 ### Today
 
+- **At the top:** what's left to spend this month, big, beside your **Spend Readiness** dial, then four round
+  buttons for what you do most: **Add** a transaction, **Import** a file, **Ask** a question and the morning
+  **Summary**
 - **Your day in money:** a few plain sentences: how the month is pacing, which category is running hot (or
   cool), and the bills landing before your next paycheck
 - **Spend Readiness (0–10):** how comfortable today is for spending. Pace this month (40%), bills before payday
@@ -153,8 +158,8 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 - **Left to spend** and a day-by-day **pace chart**, against your budgets, or your usual month when you have none.
   Everyday spending leaves out rent, bills and subscriptions
 - The summary offers the category running hottest and coolest against your usual, a tap away
-- **Coming up:** bills before payday (or this week), **Money on hand** (checking & cash, savings, what's on your cards)
-  and your three most **Recent** transactions
+- **Coming up:** bills before payday (or this week). What's on hand is on **Net Worth**, and recent transactions are in
+  **Activity**
 - **To do:** one list for everything that wants a minute (back up, categorize, review bills, set budgets, paybacks,
   shares about to turn long-term, AI picks…), most important first, three at a time. The month-by-month dashboard and charts are in **Browse → Spending**
 
@@ -284,7 +289,9 @@ value follows their prices (`src/lib/holdings.ts`).
   list's filters and search
 - Quick filters: All · Spending · Income · Needs review (no category yet, or an AI guess), plus account, category
   and tag filters and search
-- Transactions grouped by day, with each day's total (transfers between your accounts left out)
+- Transactions in one list per day, with each day's total (transfers between your accounts left out), and each month
+  under its own name. A transaction is two lines: the store and amount, then its category and the account it was in;
+  a long store name gives way only to its amount, and the full name is a tap away
 
 ### Detail pages
 
@@ -302,9 +309,10 @@ value follows their prices (`src/lib/holdings.ts`).
 - **Browse** has every feature once, grouped: **Money** (Spending, Budgets, Bills & Subscriptions, Net Worth, Money
   Health), **Plan & Look Back** (Plan, Year in Review) and **People & Trips** (People, with money owed to you, and
   Trips & Tags). Show it as a list or as tiles (the button at the top; remembered). **Edit** pins your favorites to
-  the top with their number (Net Worth, Spending, Money Health and Year in Review to start)
+  a row of tiles at the top, each with its number, that scrolls sideways (Net Worth, Spending and Money Health to
+  start), with this year so far on a wide card under it
 - Each feature has one home: what you look at is in Browse, setup (categories, rules, duplicates, backup) is in
-  Settings, and importing is in Activity
+  Settings, and importing is in Activity (and Today's Import button)
 - **Search** puts its box at the bottom, by your thumb. Before you type it shows your recent searches, the places you go
   most and example questions; as you type, a **top hit** (the category or store you most likely mean), then categories,
   places, #tags and transactions (by store, note, amount or category). Type a question ("how much did I spend on
