@@ -4,14 +4,13 @@ import { ACCENTS, DEFAULT_ACCENT, type Accent } from '../lib/appearance';
 import { addMonths, dayInMonth, formatShortDate, monthKey, todayISO } from '../lib/dates';
 import { balanceOn, changeSince } from '../lib/networth';
 import { formatMoney } from '../lib/money';
-import { Sheet } from '../components/ui';
 import { Glyph } from '../components/icons';
 
 /**
- * Settings → Accent Color: the six accents as tiles, with a preview in the one you pick (your own net worth on
+ * Settings → Appearance: the six accents as tiles, with a preview in the one you pick (your own net worth on
  * it). Picking one recolors the whole app at once; nothing else changes with it.
  */
-export function AccentPicker(props: { onClose: () => void }) {
+export function AccentChooser() {
   const accent = useMeta<Accent>('accent') ?? DEFAULT_ACCENT;
   const book = useBook();
   const today = todayISO();
@@ -19,7 +18,10 @@ export function AccentPicker(props: { onClose: () => void }) {
   const lastMonthEnd = dayInMonth(`${addMonths(monthKey(today), -1)}-01`, 0, 31);
   const change = changeSince(book, lastMonthEnd).total;
   return (
-    <Sheet title="Accent Color" onClose={props.onClose} closeLabel="Done">
+    <section class="section" aria-labelledby="accent-h">
+      <h3 class="section-title" id="accent-h">
+        Accent Color
+      </h3>
       <div class="accent-preview" aria-hidden="true">
         <span class="accent-preview-label">Net worth</span>
         <span class="accent-preview-value num">{formatMoney(net, { whole: true })}</span>
@@ -54,6 +56,6 @@ export function AccentPicker(props: { onClose: () => void }) {
         It colors the hero cards, charts, links and highlights, and the light behind the page. Money in stays green and anything that needs you red, whatever
         you pick.
       </p>
-    </Sheet>
+    </section>
   );
 }

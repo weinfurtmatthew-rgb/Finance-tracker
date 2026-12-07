@@ -105,7 +105,7 @@ test('the sun button on Today opens it any time, greeting you by the name in Set
   await page.waitForTimeout(600);
   await expect(page.getByRole('dialog', { name: 'Morning Summary' })).toHaveCount(0);
 
-  await app.tab('Settings');
+  await app.settings('Appearance');
   await app.field('Your Name').locator('input').fill('Sam');
   await app.field('Your Name').locator('input').blur();
   await app.closeSheets();
@@ -169,7 +169,7 @@ test.describe('A Tuesday morning with stocks, a goal and a credit score', () => 
     await app.importAll();
 
     // Stock prices on, and $1,000 of a stock that jumped this week.
-    await app.tab('Settings');
+    await app.settings('Stocks & AI');
     await app.sheet().locator('.row', { hasText: 'Twelve Data' }).click();
     await app.field('API key').locator('input').fill(MOCK_KEY);
     await app.sheet().getByRole('button', { name: 'Save' }).click();
@@ -296,7 +296,7 @@ const ARTICLES: MockArticle[] = [
 /** Prices on, and $1,000 of Northwind bought on Jun 1. */
 async function holdNorthwind(app: App) {
   const { page } = app;
-  await app.tab('Settings');
+  await app.settings('Stocks & AI');
   await app.sheet().locator('.row', { hasText: 'Twelve Data' }).click();
   await app.field('API key').locator('input').fill(MOCK_KEY);
   await app.sheet().getByRole('button', { name: 'Save' }).click();
@@ -388,7 +388,7 @@ test.describe('Stock news', () => {
     await page.reload();
     await app.importAll();
     await holdNorthwind(app);
-    await app.tab('Settings');
+    await app.settings('Stocks & AI');
     await app.sheet().locator('.row', { hasText: 'Alpha Vantage' }).click();
     await app.field('API key').locator('input').fill(MOCK_NEWS_KEY);
     await app.sheet().getByRole('button', { name: 'Save' }).click();
@@ -399,7 +399,7 @@ test.describe('Stock news', () => {
       'Alpha Vantage’s free requests for today are used up. Headlines come back tomorrow.',
     );
     await app.closeSheets();
-    await app.tab('Settings');
+    await app.settings('Stocks & AI');
     await expect(app.sheet().locator('.row', { hasText: 'Alpha Vantage' })).toContainText('free requests for today are used up');
   });
 });

@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-07f',
+    date: 'December 7, 2026',
+    title: 'Activity and Settings, made over',
+    items: [
+      'Activity’s top is in your accent: the month’s spending, how it compares with last month, and your cards stacked underneath. Tap a card to see only its transactions.',
+      'Round buttons to add, import, filter and review, with how many transactions need a look.',
+      'Settings is a short list: each part opens its own page, and Erase All Data sits apart at the end.',
+    ],
+  },
+  {
     id: '2026-12-07e',
     date: 'December 7, 2026',
     title: 'A new look, part five: the rest of the app',

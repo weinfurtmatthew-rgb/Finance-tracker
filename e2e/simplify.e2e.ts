@@ -43,10 +43,23 @@ test('Browse: grouped, as a list or as tiles, and it remembers', async ({ app, p
   await expect(app.sheet().locator('.row', { hasText: 'Owed to You' })).toBeVisible();
 });
 
-test('Settings: setup only, Backup first', async ({ app, page }) => {
+test('Settings: setup only, a short list with Backup first', async ({ app }) => {
   await app.tab('Settings');
-  await expect(app.sheet().locator('.section-title').first()).toHaveText('Backup');
+  // Each part opens its own page; erasing everything is apart, at the end.
+  await expect(app.sheet().locator('.settings-link')).toHaveText([
+    'Backup & Restore',
+    'Security',
+    'Appearance',
+    'Bills & Subscriptions',
+    'Categories & Rules',
+    'Imports',
+    'Stocks & AI',
+    'About',
+    'Erase All Data',
+  ]);
+  for (const gone of ['Trips & Tags', 'People', 'Owed to You']) await expect(app.sheet().getByText(gone, { exact: true })).toHaveCount(0);
+  await app.sheet().getByRole('button', { name: 'Backup & Restore', exact: true }).click();
   await expect(app.sheet().getByRole('button', { name: 'Backup Reminder' })).toBeVisible();
-  for (const gone of ['Trips & Tags', 'People', 'Owed to You']) await expect(app.sheet().locator('.row-title', { hasText: new RegExp(`^${gone}$`) })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Categories/ }).first()).toBeVisible();
+  await app.sheet().getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(app.sheet().getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 });

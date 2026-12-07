@@ -24,7 +24,8 @@ test('Today, Spending and Activity agree on what September cost', async ({ app, 
   await app.tab('Activity');
   const card = page.locator('.month-card');
   await expect(card).toContainText('September 2026');
-  await expect.poll(async () => dollars(await card.locator('.month-stat').first().innerText())).toBe(dollars(totalText));
+  // To the cent there, so rounded to the dollar like the others.
+  await expect.poll(async () => Math.round(dollars(await card.locator('.month-stat').first().innerText()))).toBe(dollars(totalText));
 });
 
 test('the Activity month card adds up what the list shows', async ({ app, page }) => {
@@ -37,5 +38,5 @@ test('the Activity month card adds up what the list shows', async ({ app, page }
   await page.getByRole('button', { name: 'Income', exact: true }).click();
   await expect(card).toContainText('Totals are for this month and your filters');
   await expect.poll(async () => Number(await count.innerText())).toBeLessThan(all);
-  await expect(card.locator('.month-stat').first()).toHaveText('$0');
+  await expect(card.locator('.month-stat').first()).toHaveText('$0.00');
 });

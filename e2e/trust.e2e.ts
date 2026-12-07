@@ -16,7 +16,7 @@ test('an import can be undone right away, or later from Settings', async ({ app,
   await app.closeSheets();
   await app.tab('Activity');
   await expect.poll(() => app.txnRows().count()).toBeGreaterThan(checking);
-  await app.tab('Settings');
+  await app.settings('Imports');
   await app.sheet().getByRole('button', { name: /Undo Last Import/ }).click();
   await page.getByRole('button', { name: 'Undo Import' }).click();
   await expect(page.locator('.toast')).toHaveText('Import undone');
@@ -50,7 +50,7 @@ test("what's new shows once after an update, and any time from Settings", async 
   await page.waitForTimeout(500);
   await expect(page.locator('.sheet')).toHaveCount(0);
 
-  await app.tab('Settings');
+  await app.settings('About');
   await app.sheet().getByRole('button', { name: 'What’s New' }).click();
   await expect(app.sheet()).toContainText('A livelier app');
 });

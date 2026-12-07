@@ -87,6 +87,13 @@ export class App {
     else await this.browseCard(name === 'Recurring' ? 'Bills & Subscriptions' : name).click();
   }
 
+  /** Settings → one of its pages (Backup & Restore, Security, Appearance, Stocks & AI, About, …). */
+  async settings(name: string) {
+    await this.tab('Settings');
+    await this.sheet().getByRole('button', { name, exact: true }).click();
+    await expect(this.sheet().getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+
   /** Browse at its start: it comes back to the page you left it on, and tapped again goes to its start. */
   async browseStart() {
     const { page } = this;

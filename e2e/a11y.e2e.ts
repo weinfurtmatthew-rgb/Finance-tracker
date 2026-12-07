@@ -63,6 +63,8 @@ test('every main screen has accessible names and roles, and fits the phone @smok
   await check('Transaction editor');
   await app.tab('Settings');
   await check('Settings');
+  await app.sheet().getByRole('button', { name: 'About', exact: true }).click();
+  await check('Settings → About');
   await app.sheet().getByRole('button', { name: /About Finance Tracker/ }).click();
   await check('About');
   await app.sheet().getByRole('button', { name: 'Privacy' }).click();
@@ -158,7 +160,7 @@ test('the stock sheets are accessible too', async ({ app, page }) => {
   await app.sheet().getByRole('button', { name: 'Set Target' }).click();
   await check('Target Mix');
   await app.closeSheets();
-  await app.tab('Settings');
+  await app.settings('Stocks & AI');
   await app.sheet().locator('.row', { hasText: 'Alpha Vantage' }).click();
   await check('Stock News');
   await app.closeSheets();

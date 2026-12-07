@@ -22,8 +22,8 @@ test('new built-ins are used at import, and merging moves everything', async ({ 
   await app.closeSheets();
   await app.tab('Activity');
   await expect(app.txnRows('Starbucks').first()).toContainText('Coffee');
-  await app.tab('Settings');
-  await page.locator('.row', { hasText: 'Categories' }).first().click();
+  await app.settings('Categories & Rules');
+  await app.sheet().locator('.row', { hasText: 'Categories' }).first().click();
   await app.sheet().locator('.row', { hasText: 'Coffee' }).click();
   await app.field('Merge into').locator('select').selectOption('dining');
   await app.sheet().getByRole('button', { name: 'Merge', exact: true }).click();
@@ -34,11 +34,11 @@ test('new built-ins are used at import, and merging moves everything', async ({ 
   await expect(app.txnRows('Starbucks').first()).toContainText('Dining');
 });
 
-test('hidden categories leave the pickers', async ({ app, page }) => {
+test('hidden categories leave the pickers', async ({ app }) => {
   await app.importFile('checking.csv', { type: 'checking' });
   await app.closeSheets();
-  await app.tab('Settings');
-  await page.locator('.row', { hasText: 'Categories' }).first().click();
+  await app.settings('Categories & Rules');
+  await app.sheet().locator('.row', { hasText: 'Categories' }).first().click();
   await app.sheet().locator('.row', { hasText: 'Kids' }).click();
   await app.sheet().locator('.toggle-row', { hasText: 'Hide from pickers' }).locator('input').check();
   await app.sheet().getByRole('button', { name: 'Save', exact: true }).click();

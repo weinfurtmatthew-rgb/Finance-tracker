@@ -16,7 +16,7 @@ card in your accent.
 **Settings → About** has the version and build, the **Privacy** policy in plain words, and the intro again.
 
 > Your data lives only on this phone. Deleting the Home Screen icon deletes the data too, so use
-> **Settings → Back Up Now…** regularly and keep the file in iCloud Drive (Today reminds you; choose how often in Settings).
+> **Settings → Backup & Restore → Back Up Now…** regularly and keep the file in iCloud Drive (Today reminds you; choose how often in Settings).
 
 ## Getting transactions in
 
@@ -47,10 +47,10 @@ Any other bank's CSV works through the column mapper, which is remembered per fi
 skips transactions you already have, even from a different kind of file (a CSV month, then the same month as a QFX statement):
 rows are matched one to one by amount, store name and date (a few days apart for posting dates), and listed on the review
 screen with an "Import these anyway" switch. A QFX file finds the account an earlier CSV went into and remembers its number.
-Settings → Duplicate Imports (and a card on Today) finds and removes copies from before this, keeping your edits and the
+Settings → Imports → Duplicate Imports (and a card on Today) finds and removes copies from before this, keeping your edits and the
 balance your bank confirmed.
 
-**Undo an import** from its summary screen (Undo This Import), or later from Settings → Backup → Undo Last Import (the
+**Undo an import** from its summary screen (Undo This Import), or later from Settings → Imports → Undo Last Import (the
 last 5, newest first). It removes what the import added and puts back anything it changed: a new account, a balance it
 set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.ts`).
 
@@ -91,8 +91,7 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   Review), in their family's color on a round chip of the same color, softly tinted: food orange, getting around
   violet, shopping magenta, home & bills yellow, money coming in aqua. Categories you make (or give your own emoji)
   keep their emoji; the category picker lists names
-- **Accent color** (Settings → Appearance → Accent Color, six tiles with a preview of your net worth in the one you
-  pick): Ember (burnt orange, the default), Electric, Prism, Sage, Rose or Graphite colors the hero cards, charts' main
+- **Accent color** (Settings → Appearance: six tiles with a preview of your net worth in the one you pick): Ember (burnt orange, the default), Electric, Prism, Sage, Rose or Graphite colors the hero cards, charts' main
   line, links and highlights, and the glow behind the page; each is checked for readable contrast in light and dark
   mode. A color picked before the rename is kept (Blue is now
   Electric, Green Sage, Violet Prism, Pink Rose). Money in stays green and warnings red, whatever the accent
@@ -137,7 +136,7 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 - **Milestones:** each savings goal (and a quarter mark passed this week), net worth at a new high, $100 or more less
   owed on cards and loans than a month ago, and a credit score that moved
 - **Stock news:** the last week's headlines about your 6 biggest stock holdings (not funds), from
-  [Alpha Vantage](https://www.alphavantage.co) with a free key of your own (Settings → Stock News; 25 requests a day,
+  [Alpha Vantage](https://www.alphavantage.co) with a free key of your own (Settings → Stocks & AI → Stock News; 25 requests a day,
   so 1 a company each morning), and the companies' own announcements (press releases) from Twelve Data with the price
   key. Each company is asked about once a day and what comes back is kept in the browser for the day
   (`src/newsSync.ts`). Only ticker symbols are sent; the key stays on the phone. Everything is shown as plain text
@@ -210,7 +209,7 @@ bank or card app, Credit Karma, Experian), and it stays on this phone (`src/lib/
 Add what's in an investment account, IRA or 401(k) on its page in Net Worth (**Add a Stock, ETF or Fund**), and its
 value follows their prices (`src/lib/holdings.ts`).
 
-- **Prices with your own free key:** Settings → Stock Prices takes a free [Twelve Data](https://twelvedata.com) key
+- **Prices with your own free key:** Settings → Stocks & AI → Stock Prices takes a free [Twelve Data](https://twelvedata.com) key
   (US stocks, ETFs and mutual funds; 800 requests a day, 8 a minute). Prices are downloaded straight from Twelve Data
   on the phone, by ticker symbol only: amounts, shares and accounts never leave it, and the key isn't in backups.
   A holding's first prices take 3 requests and each update after that 1, at most every 4 hours while the market is
@@ -287,10 +286,14 @@ value follows their prices (`src/lib/holdings.ts`).
 
 ### Activity
 
-- A month card (spent, came in, number of transactions) with arrows to step through months. Its totals follow the
-  list's filters and search
-- Quick filters: All · Spending · Income · Needs review (no category yet, or an AI guess), plus account, category
-  and tag filters and search
+- The top is in your accent: the month's spending, large (cents a little lighter), with arrows to step through
+  months, how it compares with the month before (at this point in it, for the current month), and what came in and
+  how many transactions. Its totals follow the list's filters and search
+- Your cards are stacked under it, credit first: tap the front one to show only its transactions (again for every
+  account), or the edge of one behind to bring it forward. The rest of the page rides up over them
+- Four round buttons: **Add**, **Import**, **Filter** (All · Spending · Income · Needs review) and **Review** (with
+  how many need a look)
+- Account, category and tag filters and search under them (Needs review: no category yet, or an AI guess)
 - Transactions in one list per day, with each day's total (transfers between your accounts left out), and each month
   under its own name. A transaction is two lines: the store and amount, then its category and the account it was in;
   a long store name gives way only to its amount, and the full name is a tap away
@@ -322,7 +325,9 @@ value follows their prices (`src/lib/holdings.ts`).
   most and example questions; as you type, a **top hit** (the category or store you most likely mean), then categories,
   places, #tags and transactions (by store, note, amount or category). Type a question ("how much did I spend on
   dining last month?") and press return to get the answer right there
-- **Settings** opens from the profile button, top right on every tab
+- **Settings** opens from the profile button, top right on every tab: a short list, a line icon and a name for each
+  part (Backup & Restore, Security, Appearance, Bills & Subscriptions, Categories & Rules, Imports, Stocks & AI,
+  About), each opening its own page, with Erase All Data apart at the end, in red
 
 ### Venmo, Cash App & Apple Cash
 
@@ -359,7 +364,7 @@ value follows their prices (`src/lib/holdings.ts`).
 - After a CSV import, type what your bank shows; OFX/QFX files are checked automatically. Differences are explained
   (possible duplicates, a missing date range, pending charges, a never-set starting balance) with a fix for each.
   Accounts show when they last matched.
-- **Tidy Up Old Categories** (Settings → Categories & Rules): a one-time review of older guessed categories, with confident AI
+- **Tidy Up Old Categories** (Settings → Imports): a one-time review of older guessed categories, with confident AI
   picks filled in.
 
 ### Year in review
@@ -407,7 +412,7 @@ them to try a what-if. Results are estimates, not advice.
 
 ### On-device AI (Phase 5, optional)
 
-Turned on in **Settings → On-device AI**: a one-time 24 MB download from this app's own site, then it works offline.
+Turned on in **Settings → Stocks & AI → On-device AI**: a one-time 24 MB download from this app's own site, then it works offline.
 It uses a small embedding model (all-MiniLM-L6-v2) running in the browser with
 [Transformers.js](https://github.com/huggingface/transformers.js).
 

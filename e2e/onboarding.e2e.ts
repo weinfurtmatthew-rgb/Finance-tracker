@@ -22,7 +22,7 @@ base('a fresh app shows the intro once, ending in Import or a look around @smoke
 });
 
 test('About shows the version, the privacy policy and the intro again', async ({ app, page }) => {
-  await app.tab('Settings');
+  await app.settings('About');
   await app.sheet().getByRole('button', { name: /About Finance Tracker/ }).click();
   await expect(app.sheet().locator('.row', { hasText: 'Version' })).toContainText(/\d+\.\d+\.\d+/);
   await app.sheet().getByRole('button', { name: 'Privacy' }).click();
