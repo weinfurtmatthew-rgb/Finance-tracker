@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { db, newId, setMeta } from '../db';
 import { useLoaded } from '../hooks';
 import { useNav } from '../nav';
-import type { Account, AccountType, Transaction, Valuation } from '../types';
+import type { Account, AccountType, CardNetwork, Transaction, Valuation } from '../types';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { isValued } from '../lib/networth';
 import { isIra } from '../lib/ira';
@@ -10,6 +10,7 @@ import { is401k, k401Limit, k401Year, missedMatch } from '../lib/k401';
 import { useBirthYear, usePay } from '../retirementModel';
 import { useTrades } from '../portfolioModel';
 import { canHoldStocks } from '../lib/holdings';
+import { NETWORKS, guessNetwork, hasCard } from '../lib/cards';
 import { formatDate, formatShortDate, todayISO } from '../lib/dates';
 import { CD_TERMS, cdValueOn, maturityDate, termLabel, termMonths } from '../lib/cd';
 import { BalanceCheckSheet } from '../components/BalanceCheck';
@@ -71,6 +72,9 @@ function AccountForm(props: Props & { txns: Transaction[]; values: Valuation[] }
   const [type, setType] = useState<AccountType>(a?.type ?? 'checking');
   const [institution, setInstitution] = useState(a?.institution ?? '');
   const [last4, setLast4] = useState(a?.last4 ?? '');
+  const [network, setNetwork] = useState<CardNetwork | ''>(a?.cardNetwork ?? '');
+  // With none picked, the card shows the bank's own network (Discover, American Express), if it is one.
+  const guessed = guessNetwork(institution, name);
   // Liabilities are entered as "amount owed" (positive) and stored negative.
   const [balance, setBalance] = useState(a ? ((isLiability(a) ? -current : current) / 100).toFixed(2) : '');
   const [apr, setApr] = useState(a?.apr != null ? String(Math.round(a.apr * 10000) / 100) : '');
@@ -141,6 +145,9 @@ function AccountForm(props: Props & { txns: Transaction[]; values: Valuation[] }
       ...(a?.closedOn ? { closedOn: a.closedOn } : {}),
       ...(a?.cash ? { cash: a.cash } : {}),
       ...(a?.cashDividends ? { cashDividends: a.cashDividends } : {}),
+      // A card keeps its network and color (picked on its page).
+      ...(hasCard({ type }) && network ? { cardNetwork: network } : {}),
+      ...(hasCard({ type }) && a?.cardFinish ? { cardFinish: a.cardFinish } : {}),
     };
     // Rates for the Plan calculators: APR & minimum on cards and loans, APY on bank accounts.
     if (cdTerms) {
@@ -241,6 +248,16 @@ function AccountForm(props: Props & { txns: Transaction[]; values: Valuation[] }
         <Field label="Last 4 digits">
           <input inputMode="numeric" maxLength={4} value={last4} placeholder="Optional" onInput={(e) => setLast4((e.target as HTMLInputElement).value)} />
         </Field>
+        {hasCard({ type }) && (
+          <Field label="Network">
+            <select value={network} onChange={(e) => setNetwork((e.target as HTMLSelectElement).value as CardNetwork | '')}>
+              <option value="">{guessed ? `${NETWORKS.find((n) => n.value === guessed)!.label} (from the bank)` : 'Not shown'}</option>
+              {NETWORKS.map((n) => (
+                <option value={n.value}>{n.label}</option>
+              ))}
+            </select>
+          </Field>
+        )}
       </Section>
       {isCd ? (
         <Section

@@ -131,8 +131,9 @@ test('detail pages: a category, a store and an account', async ({ app, page }) =
   await expect(page.locator('.browse-pin', { hasText: 'Coffee' })).toContainText('this month');
   // An account page from Net Worth.
   await app.tab('Net Worth');
-  await page.locator('button.row', { hasText: 'Checking' }).first().click();
-  await expect(app.sheet().locator('.detail-hero-card')).toContainText('Balance');
+  await page.locator('.pay-card', { hasText: 'Checking' }).first().click();
+  await expect(app.sheet().locator('.pay-card.big')).toContainText('balance');
+  await expect(app.sheet().locator('.detail-hero-card')).toContainText('checked against the bank');
   await expect(app.sheet().getByRole('button', { name: /All .* transactions/ })).toBeVisible();
 });
 

@@ -20,7 +20,7 @@ test('a Citizens CSV, then the same month as a QFX statement: nothing doubles @s
   await expect(app.txnRows('Shaws')).toHaveCount(2);
   await expect(app.txnRows("Trader Joe's")).toHaveCount(1);
   await app.tab('Net Worth');
-  await expect(page.locator('button.row', { hasText: 'Citizens Checking' })).toContainText('$1,445.87');
+  await expect(page.locator('.pay-card', { hasText: 'Citizens Checking' })).toContainText('$1,445.87');
   // Importing either file again adds nothing.
   await app.tab('Today');
   await app.openImport();
@@ -62,7 +62,7 @@ test('copies from before the fix are found and removed, keeping the bank balance
   await expect(app.txnRows('Eversource')).toHaveCount(1);
   await expect(app.txnRows('Eversource')).toContainText('Bills');
   await app.tab('Net Worth');
-  await expect(page.locator('button.row', { hasText: 'Citizens Checking' })).toContainText('$1,445.87');
+  await expect(page.locator('.pay-card', { hasText: 'Citizens Checking' })).toContainText('$1,445.87');
 });
 
 test('a Rocket Money export imported the old way is repaired, then the Citizens QFX adds nothing twice', async ({ app, page }) => {
@@ -102,8 +102,8 @@ test('a Rocket Money export imported the old way is repaired, then the Citizens 
   await expect(app.txnRows('Target')).toHaveCount(1);
   await expect(app.txnRows('Target')).toContainText('−$43.10');
   await app.tab('Net Worth');
-  await expect(page.locator('button.row', { hasText: 'Citizens Checking' })).toContainText('$1,445.87');
-  await expect(page.locator('button.row', { hasText: 'Discover it' })).toBeVisible();
+  await expect(page.locator('.pay-card', { hasText: 'Citizens Checking' })).toContainText('$1,445.87');
+  await expect(page.locator('.pay-card', { hasText: 'Discover it' })).toBeVisible();
 });
 
 test('a fresh Rocket Money export imports every account at once, each into its own', async ({ app, page }) => {

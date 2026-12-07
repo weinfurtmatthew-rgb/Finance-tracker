@@ -17,7 +17,7 @@
   --tint-bg: rgba(179, 56, 0, 0.1);
   /* Its gradient, deep enough to carry white text everywhere (the year's teaser, a card in the accent), and the
      light it casts behind the top of the page, at its brightest (text over it still reads at 4.5:1) */
-  --accent-grad: linear-gradient(155deg, #c84b17 0%, #a8340c 52%, #5a1805 100%);
+  --accent-grad: var(--grad-orange);
   --accent-glow: 255, 106, 61;
   --glow-alpha: 0.16;
   /* Text that carries meaning: money in, something that needs you, a heads-up */
@@ -43,6 +43,18 @@
   --grain-opacity: 0;
   --grain-blend: multiply;
   /* Category colors (checked for color-blind separation and contrast), and deeper ones for icon chips */
+  /* Every accent's gradient, for the accent itself, its swatch and a card in that color; black and titanium are
+     card finishes (titanium carries dark text). All are checked behind their text (tests/contrast.test.ts). */
+  --grad-orange: linear-gradient(155deg, #c84b17 0%, #a8340c 52%, #5a1805 100%);
+  --grad-blue: linear-gradient(155deg, #4766e8 0%, #3443de 48%, #14156a 100%);
+  --grad-violet: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.28) 100%), linear-gradient(125deg, #c2410c 0%, #be185d 32%, #6d28d9 66%, #0e7490 100%);
+  --grad-green: linear-gradient(155deg, #457d60 0%, #2f6b4d 48%, #12301f 100%);
+  --grad-pink: linear-gradient(155deg, #c93a6e 0%, #a8245a 48%, #4f0d29 100%);
+  --grad-graphite: linear-gradient(155deg, #4b4b54 0%, #26262b 50%, #0b0b0d 100%);
+  --grad-midnight: radial-gradient(90% 90% at 100% 0%, #3b3b45 0%, rgba(59, 59, 69, 0) 55%), linear-gradient(150deg, #232329 0%, #0f0f12 55%, #050506 100%);
+  --grad-titanium: linear-gradient(135deg, #ececf1 0%, #b4b4be 42%, #e3e3e9 62%, #a2a2ad 100%);
+  --titanium-ink: #16161a;
+  --card-shadow: 0 18px 32px -20px rgba(20, 20, 40, 0.45);
   --hue-blue: #2a78d6;
   --hue-orange: #eb6834;
   --hue-aqua: #1baf7a;
@@ -113,6 +125,7 @@
     --bar-shadow: rgba(0, 0, 0, 0.6);
     --tab-on: #ffffff;
     --tab-on-ink: #0a0a0b;
+    --card-shadow: 0 22px 40px -22px rgba(0, 0, 0, 0.8);
     --glow-mix: #000000;
     --grain-opacity: 0;
     --grain-blend: soft-light;
@@ -4871,7 +4884,7 @@ html.app-hidden *::after {
   --tint: #2450d8;
   --tint-strong: #2450d8;
   --tint-bg: rgba(36, 80, 216, 0.1);
-  --accent-grad: linear-gradient(155deg, #4766e8 0%, #3443de 48%, #14156a 100%);
+  --accent-grad: var(--grad-blue);
   --accent-glow: 84, 120, 255;
   --chart-2: var(--hue-orange);
   --chart-3: var(--hue-aqua);
@@ -4881,7 +4894,7 @@ html.app-hidden *::after {
   --tint: #6742e1;
   --tint-strong: #6a45e6;
   --tint-bg: rgba(103, 66, 225, 0.1);
-  --accent-grad: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.28) 100%), linear-gradient(125deg, #c2410c 0%, #be185d 32%, #6d28d9 66%, #0e7490 100%);
+  --accent-grad: var(--grad-violet);
   --accent-glow: 150, 110, 255;
   --chart-2: var(--hue-orange);
   --chart-3: var(--hue-aqua);
@@ -4891,7 +4904,7 @@ html.app-hidden *::after {
   --tint: #28714c;
   --tint-strong: #2c7650;
   --tint-bg: rgba(40, 113, 76, 0.1);
-  --accent-grad: linear-gradient(155deg, #457d60 0%, #2f6b4d 48%, #12301f 100%);
+  --accent-grad: var(--grad-green);
   --accent-glow: 120, 205, 160;
   --chart-2: var(--hue-blue);
   --chart-3: var(--hue-violet);
@@ -4901,7 +4914,7 @@ html.app-hidden *::after {
   --tint: #b6265f;
   --tint-strong: #c02c66;
   --tint-bg: rgba(182, 38, 95, 0.1);
-  --accent-grad: linear-gradient(155deg, #c93a6e 0%, #a8245a 48%, #4f0d29 100%);
+  --accent-grad: var(--grad-pink);
   --accent-glow: 255, 111, 159;
   --chart-2: var(--hue-blue);
   --chart-3: var(--hue-aqua);
@@ -4911,7 +4924,7 @@ html.app-hidden *::after {
   --tint: #18181b;
   --tint-strong: #3a3a42;
   --tint-bg: rgba(24, 24, 27, 0.1);
-  --accent-grad: linear-gradient(155deg, #4b4b54 0%, #26262b 50%, #0b0b0d 100%);
+  --accent-grad: var(--grad-graphite);
   --accent-glow: 200, 200, 214;
   --chart-2: var(--hue-orange);
   --chart-3: var(--hue-aqua);
@@ -4950,25 +4963,282 @@ html.app-hidden *::after {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #c84b17 0%, #a8340c 52%, #5a1805 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), var(--grad-orange);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.25),
     0 1px 3px rgba(16, 24, 40, 0.18);
 }
 .accent-swatch[data-swatch='blue'] {
-  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #4766e8 0%, #3443de 48%, #14156a 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), var(--grad-blue);
 }
 .accent-swatch[data-swatch='violet'] {
-  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(125deg, #c2410c 0%, #be185d 32%, #6d28d9 66%, #0e7490 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), var(--grad-violet);
 }
 .accent-swatch[data-swatch='green'] {
-  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #457d60 0%, #2f6b4d 48%, #12301f 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), var(--grad-green);
 }
 .accent-swatch[data-swatch='pink'] {
-  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #c93a6e 0%, #a8245a 48%, #4f0d29 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), var(--grad-pink);
 }
 .accent-swatch[data-swatch='graphite'] {
-  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(155deg, #5a5a64 0%, #26262b 50%, #0b0b0d 100%);
+  background: radial-gradient(80% 70% at 30% 22%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 62%), var(--grad-graphite);
+}
+
+/* ---- Cards (lib/cards.ts, PaymentCard.tsx): credit cards and checking accounts' debit cards, drawn as cards.
+   Text on them is solid white (dark ink on titanium), never faded, and every finish is checked behind it. ---- */
+.pay-cards {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* To the screen's edges, lined up with the content */
+  margin: 0 -16px;
+  padding: 2px 16px 12px;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+}
+.pay-cards::-webkit-scrollbar {
+  display: none;
+}
+.pay-card {
+  flex: 0 0 min(320px, calc(100% - 44px));
+  aspect-ratio: 1.586;
+  scroll-snap-align: start;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-width: 0;
+  padding: 16px 18px 15px;
+  border-radius: 20px;
+  color: #fff;
+  text-align: left;
+  background: var(--accent-grad);
+  box-shadow:
+    var(--card-shadow),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.pay-cards > .pay-card:only-child {
+  flex-basis: 100%;
+}
+.pay-card.big {
+  width: 100%;
+  padding: 20px 22px 18px;
+  border-radius: var(--r-lg);
+}
+button.pay-card {
+  transition: transform var(--dur-press) ease-out;
+}
+button.pay-card:active {
+  transform: scale(0.97);
+}
+/* A faint engraved pattern: 1px rings, too faint to change what the text reads against. */
+.pay-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(circle at 108% -18%, rgba(255, 255, 255, 0.05) 0 1px, rgba(255, 255, 255, 0) 1px 13px);
+}
+.pay-card[data-finish='midnight'] {
+  background: var(--grad-midnight);
+}
+.pay-card[data-finish='titanium'] {
+  background: var(--grad-titanium);
+  color: var(--titanium-ink);
+}
+.pay-card[data-finish='titanium']::before {
+  background: repeating-radial-gradient(circle at 108% -18%, rgba(0, 0, 0, 0.05) 0 1px, rgba(0, 0, 0, 0) 1px 13px);
+}
+.pay-card[data-finish='orange'],
+.finish-swatch[data-finish='orange'] {
+  background: var(--grad-orange);
+}
+.pay-card[data-finish='blue'],
+.finish-swatch[data-finish='blue'] {
+  background: var(--grad-blue);
+}
+.pay-card[data-finish='violet'],
+.finish-swatch[data-finish='violet'] {
+  background: var(--grad-violet);
+}
+.pay-card[data-finish='green'],
+.finish-swatch[data-finish='green'] {
+  background: var(--grad-green);
+}
+.pay-card[data-finish='pink'],
+.finish-swatch[data-finish='pink'] {
+  background: var(--grad-pink);
+}
+.pay-card[data-finish='graphite'],
+.finish-swatch[data-finish='graphite'] {
+  background: var(--grad-graphite);
+}
+.pc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.pc-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pc-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pc-name small {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pc-amount {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.pc-amount .money {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.pc-amount small {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pc-mid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pc-chip {
+  display: block;
+  width: 40px;
+  height: 31px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f7e7b4 0%, #c79c48 48%, #f0d68c 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+.pc-chip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pc-nfc {
+  width: 22px;
+  height: 22px;
+}
+.pc-num {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.pay-card.big .pc-num {
+  gap: 16px;
+  font-size: 20px;
+}
+.pc-bot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pc-net {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.net-visa {
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.net-discover,
+.net-amex {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.net-mastercard {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+/* Which card the row is showing */
+.pay-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.pay-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 9px;
+  background: var(--text-3);
+  transition:
+    width var(--dur-morph) var(--ease-spring),
+    background var(--dur-fade);
+}
+.pay-dots i.on {
+  width: 18px;
+  background: var(--text);
+}
+.section-count {
+  color: var(--text-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* An account's page: the card, then its color */
+.account-card {
+  margin: 4px 0 14px;
+}
+.finish-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 44px);
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.finish-swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.finish-swatch[data-finish='midnight'] {
+  background: var(--grad-midnight);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+.finish-swatch[data-finish='titanium'] {
+  background: var(--grad-titanium);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.finish-swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--text);
 }
 
 /* Holdings in an investment account */
