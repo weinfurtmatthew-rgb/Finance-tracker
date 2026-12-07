@@ -1,11 +1,21 @@
-import { render, type ComponentChildren, type JSX } from 'preact';
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { createContext, render, type ComponentChildren, type JSX } from 'preact';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Category, Cents, RecurringKind } from '../types';
 import { formatMoney } from '../lib/money';
 import { useNav } from '../nav';
 import { IntroContext } from './motion';
 import { Glyph, isGlyph } from './icons';
 import { categoryLook, kindLook, type Look } from './look';
+
+/**
+ * Where a sheet sits: on its own over the screen (depth 0), or pushed inside the sheet below it (a drill-down,
+ * depth 1), and how to close the whole stack at once (a swipe down).
+ */
+export const SheetLayerContext = createContext<{ depth: number; dismissAll: () => void }>({ depth: 0, dismissAll: () => {} });
+
+/** How far a sheet has to be pulled down, or how fast, before letting go closes it. */
+const DISMISS_DISTANCE = 110;
+const DISMISS_SPEED = 0.6;
 
 export function Sheet(props: {
   title: string;
@@ -18,7 +28,11 @@ export function Sheet(props: {
   readable?: boolean;
   children: ComponentChildren;
 }) {
+  const layer = useContext(SheetLayerContext);
+  const pushed = layer.depth > 0;
   const [shown, setShown] = useState(false);
+  const sheet = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; t: number; dy: number; id: number } | null>(null);
   useEffect(() => {
     const id = requestAnimationFrame(() => setShown(true));
     const prev = document.body.style.overflow;
@@ -28,22 +42,71 @@ export function Sheet(props: {
       document.body.style.overflow = prev;
     };
   }, []);
+
+  // Pulled down by the grabber or the header, it follows your finger; let go far or fast enough and it closes.
+  // A sheet with Save only gives a little (closing it would lose what you typed), and springs back.
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0 || (e.target as Element).closest('button, a, input, select, textarea')) return;
+    drag.current = { y: e.clientY, t: e.timeStamp, dy: 0, id: e.pointerId };
+    try {
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    } catch {
+      // A pointer the browser no longer tracks: the drag just follows events on the header.
+    }
+    if (sheet.current) sheet.current.style.transition = 'none';
+  };
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId || !sheet.current) return;
+    const raw = Math.max(0, e.clientY - d.y);
+    d.dy = props.onSave ? Math.min(60, raw * 0.35) : raw;
+    sheet.current.style.transform = `translateY(${d.dy}px)`;
+  };
+  const onUp = (e: PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || !sheet.current) return;
+    sheet.current.style.transition = '';
+    sheet.current.style.transform = '';
+    const speed = d.dy / Math.max(1, e.timeStamp - d.t);
+    if (!props.onSave && (d.dy > DISMISS_DISTANCE || (d.dy > 24 && speed > DISMISS_SPEED))) {
+      if (pushed) layer.dismissAll();
+      else props.onClose();
+    }
+  };
+
+  const closeLabel = props.closeLabel ?? (props.onSave ? 'Cancel' : 'Done');
+  const saveLabel = props.saveLabel ?? 'Save';
+  const close = (
+    <button type="button" class={`sheet-button${pushed && !props.onSave ? ' back' : ''}`} aria-label={closeLabel} onClick={props.onClose}>
+      <Glyph name={pushed && !props.onSave ? 'chevronLeft' : 'close'} />
+    </button>
+  );
   return (
     <div class={`sheet-backdrop ${shown ? 'shown' : ''}`}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label={props.title}>
-        <header class="sheet-header">
-          <button type="button" class="link" onClick={props.onClose}>
-            {props.closeLabel ?? (props.onSave ? 'Cancel' : 'Done')}
-          </button>
-          <h2>{props.title}</h2>
-          {props.onSave ? (
-            <button type="button" class="link strong" disabled={props.saveDisabled} onClick={props.onSave}>
-              {props.saveLabel ?? 'Save'}
-            </button>
-          ) : (
-            <span class="spacer" />
-          )}
-        </header>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label={props.title} ref={sheet}>
+        <div class="sheet-top" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <span class="sheet-grabber" aria-hidden="true" />
+          <header class="sheet-header">
+            {props.onSave || pushed ? close : <span class="spacer" />}
+            <h2>{props.title}</h2>
+            {props.onSave ? (
+              saveLabel === 'Save' ? (
+                <button type="button" class="sheet-button confirm" aria-label="Save" disabled={props.saveDisabled} onClick={props.onSave}>
+                  <Glyph name="check" />
+                </button>
+              ) : (
+                <button type="button" class="sheet-pill" disabled={props.saveDisabled} onClick={props.onSave}>
+                  {saveLabel}
+                </button>
+              )
+            ) : pushed ? (
+              <span class="spacer" />
+            ) : (
+              close
+            )}
+          </header>
+        </div>
         <div class="sheet-body" tabIndex={props.readable ? 0 : undefined}>
           {/* Everything in a sheet builds in as it opens. */}
           <IntroContext.Provider value={true}>{props.children}</IntroContext.Provider>

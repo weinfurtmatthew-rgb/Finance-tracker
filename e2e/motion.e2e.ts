@@ -21,14 +21,16 @@ test('numbers count up to the right value, and Today has its live marker and shi
   await expect(page.locator('.recap-teaser.shimmer, .browse-pin.shimmer')).not.toHaveCount(0);
 });
 
-test('the tab pill slides to the selected tab', async ({ app, page }) => {
-  const pill = page.locator('.tab-pill');
-  await expect(pill).toHaveAttribute('style', /translateX\(0%\)/);
+test('the selected tab is a pill with its name; the others are icons', async ({ app, page }) => {
+  const active = page.locator('.tabbar button.active');
+  await expect(active).toHaveText('Today');
+  await expect(active.locator('.tab-label')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.tabbar button:not(.active) .tab-label').first()).toHaveCSS('opacity', '0');
   await app.tab('Browse');
-  await expect(pill).toHaveAttribute('style', /translateX\(200%\)/);
+  await expect(active).toHaveText('Browse');
   // Pages opened from Browse keep Browse selected.
   await app.browseCard('Spending').click();
-  await expect(pill).toHaveAttribute('style', /translateX\(200%\)/);
+  await expect(active).toHaveText('Browse');
 });
 
 test('with Reduce Motion, numbers show their final value straight away', async ({ app, page }) => {

@@ -52,10 +52,11 @@ export const test = base.extend<Options & { app: App }>({
 });
 
 /**
- * Open sheets: ones that have started sliding up (before that a new sheet sits still off-screen for a
- * frame, and a tap there would miss), leaving out one that's sliding away after being closed.
+ * Open sheets: ones that have started sliding in (before that a new sheet sits still off-screen for a
+ * frame, and a tap there would miss), leaving out one that's sliding away after being closed and one
+ * waiting behind a sheet pushed inside it.
  */
-const OPEN_SHEET = '.sheet-backdrop.shown .sheet:not(.closing .sheet)';
+const OPEN_SHEET = '.sheet-backdrop.shown .sheet:not(.closing .sheet):not(.covered .sheet)';
 
 export class App {
   constructor(readonly page: Page) {}
@@ -74,13 +75,25 @@ export class App {
     if (await page.locator(OPEN_SHEET).count()) await this.closeSheets();
     // Search swaps the tab bar for its box and a back button.
     if (await page.locator('.search-mode').count()) await page.locator('.tab-back').click();
-    if (name === 'Today' || name === 'Activity' || name === 'Browse') {
+    if (name === 'Today' || name === 'Activity') {
       await page.locator('.tabbar button', { hasText: name }).click();
       return;
     }
-    await page.locator('.tabbar button', { hasText: 'Browse' }).click();
+    await this.browseStart();
+    if (name === 'Browse') return;
     if (name === 'Settings') await page.getByRole('button', { name: 'Settings', exact: true }).click();
     else await this.browseCard(name === 'Recurring' ? 'Bills & Subscriptions' : name).click();
+  }
+
+  /** Browse at its start: it comes back to the page you left it on, and tapped again goes to its start. */
+  async browseStart() {
+    const { page } = this;
+    const browse = page.locator('.tabbar button', { hasText: 'Browse' });
+    const start = page.getByRole('heading', { name: 'Browse', level: 1 });
+    await browse.click();
+    await expect(page.locator('.back-pill').or(start)).toBeVisible();
+    if (await page.locator('.back-pill').isVisible()) await browse.click();
+    await expect(start).toBeVisible();
   }
 
   /** Opens Import: it lives in Activity (and on the first-run screen). */
