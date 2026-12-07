@@ -44,8 +44,13 @@ function parse(c: string): RGBA {
 const triplet = (v: string, alpha: number): RGBA => [...v.split(',').map((x) => Number(x.trim())), alpha] as RGBA;
 /** The opaque color stops of a gradient token. */
 const stops = (v: string) => [...v.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => parse(m[0]));
-/** Its see-through stops, which may only be black: shading over the opaque ones, never light. */
-const veils = (v: string) => [...v.matchAll(/rgba\([^)]+\)/g)].map((m) => parse(m[0]));
+/** Its see-through stops that show (more than 0 opacity), which may only be black: shading over the opaque ones, never light. */
+const veils = (v: string) => [...v.matchAll(/rgba\([^)]+\)/g)].map((m) => parse(m[0])).filter((c) => c[3] > 0);
+/** A token's value, following `var(--other)` to the other token's. */
+const resolve = (t: Record<string, string>, v: string): string => {
+  const ref = v.match(/^var\((--[\w-]+)\)$/);
+  return ref ? resolve(t, t[ref[1]]) : v;
+};
 
 const over = (top: RGBA, bottom: RGBA): RGBA => [0, 1, 2].map((i) => top[i] * top[3] + bottom[i] * (1 - top[3])).concat(1) as RGBA;
 const lum = ([r, g, b]: RGBA) =>
@@ -73,6 +78,18 @@ for (const id of accentIds) {
 }
 
 describe('contrast of the color tokens', () => {
+  it('every card finish carries its text: white, or dark ink on titanium', () => {
+    const finishes = Object.keys(light).filter((k) => k.startsWith('--grad-'));
+    expect(finishes).toEqual(['--grad-orange', '--grad-blue', '--grad-violet', '--grad-green', '--grad-pink', '--grad-graphite', '--grad-midnight', '--grad-titanium']);
+    const misses: string[] = [];
+    for (const f of finishes) {
+      const ink = f === '--grad-titanium' ? parse(light['--titanium-ink']) : ([255, 255, 255, 1] as RGBA);
+      for (const stop of stops(light[f])) if (ratio(ink, stop) < 4.5) misses.push(`${f} stop ${stop.join(',')}: ${ratio(ink, stop).toFixed(2)}`);
+      for (const veil of veils(light[f])) if (veil.slice(0, 3).some((v) => v > 0)) misses.push(`${f} has a light veil ${veil.join(',')}`);
+    }
+    expect(misses).toEqual([]);
+  });
+
   it('finds the themes', () => {
     expect(accentIds).toEqual(['blue', 'violet', 'green', 'pink', 'graphite']);
   });
@@ -105,8 +122,9 @@ describe('contrast of the color tokens', () => {
       if (ratio(white, c('--tint-strong')) < 4.5) misses.push(`white on --tint-strong: ${ratio(white, c('--tint-strong')).toFixed(2)}`);
       // White text on the accent's gradient (the year's teaser, a card in the accent): every stop of it, and
       // nothing see-through in it lighter than black.
-      for (const stop of stops(t['--accent-grad'])) check('white', white, `--accent-grad stop ${stop.slice(0, 3).join(',')}`, stop);
-      for (const veil of veils(t['--accent-grad'])) if (veil.slice(0, 3).some((v) => v > 0)) misses.push(`--accent-grad has a light veil ${veil.join(',')}`);
+      const grad = resolve(t, t['--accent-grad']);
+      for (const stop of stops(grad)) check('white', white, `--accent-grad stop ${stop.slice(0, 3).join(',')}`, stop);
+      for (const veil of veils(grad)) if (veil.slice(0, 3).some((v) => v > 0)) misses.push(`--accent-grad has a light veil ${veil.join(',')}`);
       const glowAlpha = Number(t['--glow-alpha']);
       if (!(glowAlpha > 0 && glowAlpha <= 0.4)) misses.push(`--glow-alpha is ${t['--glow-alpha']}`);
       if (ratio(c('--bg'), c('--text')) < 4.5) misses.push('primary button');

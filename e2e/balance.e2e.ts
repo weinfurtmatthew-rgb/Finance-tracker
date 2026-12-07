@@ -9,9 +9,11 @@ test('after a CSV import, the balance check sets the starting balance @smoke', a
   await app.sheet().getByRole('button', { name: 'Match my bank' }).click();
   await app.closeSheets();
   await app.tab('Net Worth');
-  const row = page.locator('button.row', { hasText: 'Checking' }).first();
-  await expect(row).toContainText('$5,000.00');
-  await expect(row).toContainText('✓ Sep 29');
+  // Its debit card shows the balance, and its page when it was checked.
+  const card = page.locator('.pay-card', { hasText: 'Checking' }).first();
+  await expect(card).toContainText('$5,000.00');
+  await card.click();
+  await expect(app.sheet().locator('.detail-hero-card')).toContainText('checked against the bank Sep 29');
 });
 
 test('a purchase entered twice is found, and removing it makes the balance match', async ({ app, page }) => {
@@ -28,7 +30,7 @@ test('a purchase entered twice is found, and removing it makes the balance match
   await page.locator('.sheet input[type=date]').fill('2026-04-12');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await app.tab('Net Worth');
-  await page.locator('button.row', { hasText: 'Checking' }).first().click();
+  await page.locator('.pay-card', { hasText: 'Checking' }).first().click();
   await app.sheet().getByRole('button', { name: 'Edit', exact: true }).click();
   await app.sheet().getByRole('button', { name: /Check balance against my bank/ }).click();
   await app.field('Bank shows').locator('input').fill('5000');

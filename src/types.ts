@@ -42,6 +42,11 @@ export interface TxnP2P {
   appImportId?: string;
 }
 
+/** The network on a card (see lib/cards.ts). */
+export type CardNetwork = 'visa' | 'mastercard' | 'amex' | 'discover';
+/** How a card looks: your accent, black, titanium, or one of the six accent colors by its id. */
+export type CardFinish = 'accent' | 'midnight' | 'titanium' | 'orange' | 'blue' | 'violet' | 'green' | 'pink' | 'graphite';
+
 export interface Account {
   id: string;
   name: string;
@@ -83,6 +88,9 @@ export interface Account {
   cashDividends?: string[];
   /** A hidden account that still counts in net worth history before this day (a CD you cashed out). */
   closedOn?: ISODate;
+  /** Credit cards and checking (its debit card): the network printed on the card, and how the card looks. */
+  cardNetwork?: CardNetwork;
+  cardFinish?: CardFinish;
   /**
    * Investment accounts: the day of the last positions file imported into it (Import Positions). Its
    * bank file lines up to then are counted in those positions already (see lib/bankTrades.ts).

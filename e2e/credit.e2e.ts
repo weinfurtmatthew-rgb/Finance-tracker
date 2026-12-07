@@ -7,8 +7,8 @@ test('credit: card limits and the statement nudge, the score log, a goal, and wh
 
   // The Discover card ($503 owed): a $2,000 limit, and a statement that closes Oct 2.
   await app.tab('Net Worth');
-  const cards = page.locator('.section', { hasText: 'Credit cards' });
-  await cards.locator('.row', { hasText: 'Discover' }).click();
+  const cards = page.locator('.cards-section');
+  await cards.locator('.pay-card', { hasText: 'Discover' }).click();
   await app.sheet().getByRole('button', { name: 'Edit', exact: true }).click();
   await app.field('Credit limit').locator('input').fill('2000');
   await app.field('Statement day').locator('input').fill('2');

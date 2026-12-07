@@ -301,7 +301,8 @@ value follows their prices (`src/lib/holdings.ts`).
 - **Store:** this year's total and visits, average visit, a monthly chart, and every visit (from a category's top
   places or Search → Places)
 - **Account:** balance (or amount owed) with a chart over 6 months, a year or all time, when it was last checked
-  against the bank, and recent activity; **Edit** opens the account settings
+  against the bank, and recent activity; **Edit** opens the account settings. A card's page starts with the card
+  itself, and its color is picked right there
 
 ### Getting around
 
@@ -430,6 +431,12 @@ published site and runs `tests/ai-smoke.test.ts` against it.
 
 - **Net Worth tab** (formerly Accounts): net worth with change since last month (per account), and a chart over
   6 months / 1 year / all time, as net worth or **assets vs debts**, with a crosshair readout and table view
+- **Cards:** your credit cards and your checking accounts' debit cards, drawn as cards in a row you swipe: the name,
+  what's on it (owed, or the balance), the last 4 digits and the network, with how much of your card limits you're
+  using under them. Credit cards are in your accent and debit cards black; change a card's color on its page (your
+  accent, black, titanium or any of the six colors). Only the last 4 digits are ever kept: from your bank's file
+  when it has them, or typed in the account's settings, with the network (Visa, Mastercard, American Express,
+  Discover; a Discover or American Express card knows its own). `src/lib/cards.ts`, `src/components/PaymentCard.tsx`
 - History is rebuilt from your transactions for cash accounts, cards and loans; **investments and vehicles** keep a
   history of the values you enter (Update Values), with a reminder when a value is over 30 days old
 - **Vehicle** account type (resale value), alongside auto loans as regular loan accounts

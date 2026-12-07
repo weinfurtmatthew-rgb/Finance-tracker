@@ -53,7 +53,8 @@ test('a Fidelity file with every account goes into the right ones, and next time
 
   // Each row in its account.
   await app.tab('Net Worth');
-  await expect(page.locator('button.row', { hasText: 'Fidelity Cash Management' })).toBeVisible();
+  // Cash Management is a checking account: a debit card with its last 4 digits.
+  await expect(page.locator('.pay-card', { hasText: 'Fidelity Cash Management' })).toContainText('5432');
   await expect(page.locator('button.row', { hasText: 'Roth IRA' })).toHaveCount(0);
   await app.tab('Activity');
   await expect(app.txnRows(/Wholefds/i)).toContainText('Fidelity Cash Management');

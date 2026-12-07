@@ -30,7 +30,7 @@ test('an OFX/QFX file sets the balance too', async ({ app, page }) => {
   await expect(page.getByText(/Imported 3 transactions/)).toBeVisible();
   await app.closeSheets();
   await app.tab('Net Worth');
-  await expect(page.locator('button.row', { hasText: 'Citizens' })).toContainText('$5,321.40');
+  await expect(page.locator('.pay-card', { hasText: 'Citizens' })).toContainText('$5,321.40');
 });
 
 test('fixing a category updates the same payee and teaches future imports', async ({ app, page }) => {

@@ -22,6 +22,9 @@ import { K401Section } from './K401';
 import { HoldingsSection, holdingsSummary } from './Holdings';
 import { BankLinesSection } from './BankLines';
 import { canHoldStocks } from '../lib/holdings';
+import { FINISHES, cardFinish, hasCard } from '../lib/cards';
+import { PaymentCard } from '../components/PaymentCard';
+import { db } from '../db';
 
 /** An account up close: its balance over time, when it was last checked, and recent activity. */
 export function AccountDetail(props: { account: Account; onClose: () => void }) {
@@ -51,11 +54,23 @@ export function AccountDetail(props: { account: Account; onClose: () => void }) 
   // An investment account with holdings: its value comes from them.
   const hs = book.holdings.get(a.id);
 
+  const finish = hasCard(a) ? cardFinish(a) : null;
+
   return (
     <Sheet title={a.name} onClose={props.onClose} onSave={edit} saveLabel="Edit" closeLabel="Done">
+      {hasCard(a) && (
+        <div class="account-card">
+          <PaymentCard account={a} balance={now} big />
+        </div>
+      )}
       <section class="card lit detail-hero-card account-hero" style={{ '--lit': 'color-mix(in oklab, var(--hue-blue) 14%, transparent)' }}>
-        <span class="card-label">{owed ? 'Owed' : cd || isValued(a) ? 'Value' : 'Balance'}</span>
-        <CountUp class="detail-big num" value={owed ? Math.abs(now) : now} format={(c) => formatMoney(c)} />
+        {/* A card shows what's on it on its face, above. */}
+        {!finish && (
+          <>
+            <span class="card-label">{owed ? 'Owed' : cd || isValued(a) ? 'Value' : 'Balance'}</span>
+            <CountUp class="detail-big num" value={owed ? Math.abs(now) : now} format={(c) => formatMoney(c)} />
+          </>
+        )}
         <span class="card-sub">
           {(cd
             ? [
@@ -140,6 +155,27 @@ export function AccountDetail(props: { account: Account; onClose: () => void }) 
           </button>
         )}
       </div>
+      {finish && (
+        <section class="section">
+          <h3 class="section-title">
+            <span>Card color</span>
+            <span class="section-count">{FINISHES.find((f) => f.value === finish)?.label}</span>
+          </h3>
+          <div class="group finish-swatches" role="radiogroup" aria-label="Card color">
+            {FINISHES.map((f) => (
+              <button
+                type="button"
+                role="radio"
+                class="finish-swatch"
+                data-finish={f.value}
+                aria-checked={finish === f.value}
+                aria-label={f.label}
+                onClick={() => void db.accounts.update(a.id, { cardFinish: f.value })}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       {canHoldStocks(a) && <HoldingsSection account={a} />}
       {canHoldStocks(a) && <BankLinesSection account={a} />}
       {isIra(a) && <IraSection account={a} />}

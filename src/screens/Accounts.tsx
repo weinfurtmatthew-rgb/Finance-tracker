@@ -12,6 +12,8 @@ import { apyLabel, cdStage } from '../lib/cd';
 import { iraRoom, isIra, taxYearsFor } from '../lib/ira';
 import { is401k, k401Totals } from '../lib/k401';
 import { utilization } from '../lib/credit';
+import { hasCard } from '../lib/cards';
+import { PaymentCard } from '../components/PaymentCard';
 import { useBirthYear, usePay } from '../retirementModel';
 import { formatMoney } from '../lib/money';
 import { nextOnSchedule, occurrences } from '../lib/recurring';
@@ -31,15 +33,41 @@ import { GoalEditor } from './GoalEditor';
 /** How a retirement account is described in its row. */
 const RETIREMENT_KIND: Partial<Record<AccountType, string>> = { 'roth-ira': 'Roth', ira: 'Traditional', '401k': '401(k)', 'roth-401k': 'Roth 401(k)' };
 
+/** Accounts that aren't cards, as rows (checking and credit cards are in Cards). */
 const GROUPS: { title: string; types: AccountType[]; icon: GlyphName }[] = [
-  { title: 'Cash', types: ['checking', 'savings', 'cash', 'wallet'], icon: 'bank' },
+  { title: 'Cash', types: ['savings', 'cash', 'wallet'], icon: 'bank' },
   { title: 'Investments', types: ['brokerage', 'cd'], icon: 'trend' },
   { title: 'Retirement', types: ['roth-ira', 'ira', '401k', 'roth-401k'], icon: 'sun' },
   { title: 'Vehicles', types: ['vehicle'], icon: 'car' },
-  { title: 'Credit cards', types: ['credit'], icon: 'card' },
   { title: 'Loans', types: ['loan'], icon: 'receipt' },
   { title: 'Other', types: ['other'], icon: 'box' },
 ];
+
+/** Your cards in a row you swipe, with a dot for each. */
+function PayCards(props: { accounts: Account[]; balances: Map<string, number>; onOpen: (a: Account) => void }) {
+  const [at, setAt] = useState(0);
+  const onScroll = (e: Event) => {
+    const row = e.currentTarget as HTMLElement;
+    const first = row.firstElementChild as HTMLElement | null;
+    if (first) setAt(Math.round(row.scrollLeft / (first.offsetWidth + 12)));
+  };
+  return (
+    <>
+      <div class="pay-cards scroll-x" onScroll={onScroll}>
+        {props.accounts.map((a) => (
+          <PaymentCard account={a} balance={props.balances.get(a.id) ?? 0} onClick={() => props.onOpen(a)} />
+        ))}
+      </div>
+      {props.accounts.length > 1 && (
+        <div class="pay-dots" aria-hidden="true">
+          {props.accounts.map((a, i) => (
+            <i key={a.id} class={i === at ? 'on' : ''} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 const pctText = (p: number | null) => (p == null ? '' : ` (${p >= 0 ? '+' : ''}${p.toFixed(1)}%)`);
 
@@ -100,6 +128,8 @@ export function Accounts() {
 
   const accounts = book.accounts;
   const open = accounts.filter((a) => !a.archived);
+  // Credit cards first, then checking accounts' debit cards.
+  const cardAccounts = open.filter(hasCard).sort((x, y) => Number(y.type === 'credit') - Number(x.type === 'credit'));
   const hidden = accounts.filter((a) => a.archived);
   const counts = useMemo(() => {
     const m = new Map<string, number>();
@@ -150,7 +180,7 @@ export function Accounts() {
   ]
     .filter(Boolean)
     .join(' · ');
-  // Under Credit cards: how much of your limits you're using (cards with a limit entered).
+  // Under Cards: how much of your limits you're using (credit cards with a limit entered).
   const cards = utilization(open, book);
   const cardsFooter =
     cards.use != null ? `Using ${Math.round(cards.use * 100)}% of your ${formatMoney(cards.limit, { whole: true })} in card limits` : undefined;
@@ -269,6 +299,19 @@ export function Accounts() {
             <p class="section-footer">Investment and vehicle values before your first update are shown at that first value.</p>
           )}
 
+          {cardAccounts.length > 0 && (
+            <section class="section cards-section">
+              <h3 class="section-title">
+                <span>
+                  <Glyph name="card" /> Cards
+                </span>
+                <span class="section-count">{cardAccounts.length}</span>
+              </h3>
+              <PayCards accounts={cardAccounts} balances={balances} onOpen={(a) => nav.present((close) => <AccountDetail account={a} onClose={close} />)} />
+              {cardsFooter && <p class="section-footer">{cardsFooter}</p>}
+            </section>
+          )}
+
           {change.accounts.length > 0 && (
             <Section title={`Change since ${formatShortDate(lastMonthEnd)}`}>
               {change.accounts.slice(0, 6).map((c) => (
@@ -321,7 +364,7 @@ export function Accounts() {
                     <Money cents={owed ? -total : total} />
                   </>
                 }
-                footer={g.title === 'Retirement' ? retirementFooter : g.title === 'Credit cards' ? cardsFooter : undefined}
+                footer={g.title === 'Retirement' ? retirementFooter : undefined}
               >
                 {items.map(row)}
               </Section>

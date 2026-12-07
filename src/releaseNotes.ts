@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-07d',
+    date: 'December 7, 2026',
+    title: 'A new look, part four: your cards',
+    items: [
+      'Net Worth shows your credit cards and debit cards as real cards you can swipe through: what’s on each, the last 4 digits and the network.',
+      'Credit cards are in your accent and debit cards black. Pick another color on a card’s page: black, titanium or any of the six accents.',
+      'Only the last 4 digits are ever kept. Add them and the network in the account’s settings; Discover and American Express cards know their own.',
+    ],
+  },
+  {
     id: '2026-12-07c',
     date: 'December 7, 2026',
     title: 'A new look, part three: Today, Activity and Browse',
