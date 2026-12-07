@@ -23,6 +23,7 @@ import { Glyph, type GlyphName } from './components/icons';
 import { Ambient } from './components/Ambient';
 import { IntroContext, reducedMotion } from './components/motion';
 import { SheetLayerContext } from './components/ui';
+import { NumberPad } from './components/NumberPad';
 import { applyAccent, type Accent } from './lib/appearance';
 import { Celebration } from './components/Celebration';
 import { usePriceUpdates } from './priceSync';
@@ -409,6 +410,8 @@ export function App() {
           {toastMsg}
         </div>
       )}
+      {/* The app's own keypad, wherever a number is typed (touch screens). */}
+      <NumberPad />
     </NavContext.Provider>
   );
 }

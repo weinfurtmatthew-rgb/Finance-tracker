@@ -23,7 +23,7 @@ test('a free trial shows a reminder before it turns paid', async ({ app, page })
   await app.tab('Recurring');
   await page.getByRole('button', { name: 'Track a Free Trial' }).click();
   await page.getByPlaceholder('e.g. Netflix').fill('Max');
-  await page.locator('.sheet input[inputmode=decimal]').first().fill('16.99');
+  await page.locator('.sheet input:is([inputmode=decimal], [data-keypad=decimal])').first().fill('16.99');
   await page.locator('.sheet input[type=date]').fill('2026-09-30');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.callout strong', { hasText: 'Max' }).first()).toBeVisible();
@@ -59,7 +59,7 @@ test('adding a subscription by hand counts only its own charges', async ({ app, 
   await app.tab('Recurring');
   await page.getByRole('button', { name: 'Add recurring' }).click();
   await page.getByPlaceholder('e.g. Netflix').fill('Apple Music');
-  await page.locator('.sheet input[inputmode=decimal]').first().fill('10.99');
+  await page.locator('.sheet input:is([inputmode=decimal], [data-keypad=decimal])').first().fill('10.99');
   // Named "Apple Music", nothing matches yet: the tip says how Apple charges come in.
   await expect(app.sheet().getByText(/Apple subscriptions come in as “Apple”/)).toBeVisible();
   await app.field('Contains').locator('input').fill('apple');
