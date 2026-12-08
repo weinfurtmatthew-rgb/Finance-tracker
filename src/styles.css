@@ -4437,6 +4437,12 @@ button.hero-card {
 html:has(.activity-hero) .top-fade {
   display: none;
 }
+/* No scroll anchoring on Activity. Chrome keeps what's on screen in place when something above it changes size; with
+   the cards fanning out further down the page, it pushed back against the scroll to the top and left the page short
+   of it. Safari has no scroll anchoring, so this makes Chrome do the same. */
+html:has(.activity-hero) {
+  overflow-anchor: none;
+}
 .activity-hero > :last-child:not(.card-stack) {
   margin-bottom: 52px;
 }
