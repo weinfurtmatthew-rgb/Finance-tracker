@@ -308,7 +308,8 @@ value follows their prices (`src/lib/holdings.ts`).
   rest (and you push the panel up from there). Viewing one card, swipe it left or right (or use the arrow keys) for
   the next card or the one before; it stops at the first and last with a little bounce
 - Scrolling down the list, the colored top stays where it is and dims as the panel slides up over it; once it's
-  covered, a slim bar of it (Activity and the month) stays at the top, and tapping it goes back up
+  covered, a slim bar of it (Activity and the month) stays at the top, and tapping it goes back up (so does reaching
+  the colored top by keyboard)
 - Four round buttons: **Add**, **Import**, **Filter** (All · Spending · Income · Needs review) and **Review** (with
   how many need a look)
 - Account, category and tag filters and search under them (Needs review: no category yet, or an AI guess)

@@ -4484,6 +4484,12 @@ html:has(.activity-hero) {
 .stack-card.front:active {
   scale: 0.985;
 }
+/* Brought into view (by the browser, a screen reader or a test) while the colored top is pinned, a card brings the
+   page back to the top: its scroll margin reaches past the top of the page. Otherwise the page would scroll under
+   the pinned top, and the list would slide up over the card. */
+.activity-hero:not(.loose) .stack-card {
+  scroll-margin-top: 100vh;
+}
 /* What's on a card behind shows as it fans out; the front card trades its network for its balance. */
 .stack-card.behind .sc-row {
   opacity: var(--fan);

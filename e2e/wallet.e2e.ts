@@ -156,4 +156,16 @@ test('Activity: scrolling, the list slides up over the colored top, and a slim b
   await bar.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(bar).toHaveCSS('opacity', '0');
+  // Brought into view, a card in the pinned top keeps the page at the top, rather than the list sliding over it.
+  for (const block of ['start', 'center', 'end'] as const) {
+    await page.locator('.stack-card.front').evaluate((card, b) => card.scrollIntoView({ block: b }), block);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+  // Reached by keyboard while the list covers it, the colored top comes back into view.
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect(bar).toHaveCSS('opacity', '1');
+  await bar.focus();
+  await page.keyboard.press('Tab');
+  await expect(hero.getByRole('button', { name: 'Settings' })).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });

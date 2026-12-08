@@ -146,6 +146,12 @@ export function Activity() {
         ref={wallet.hero}
         class={`activity-hero month-card${wallet.fanned ? ' fanned' : ''}${wallet.loose ? ' loose' : ''}`}
         aria-label={`${monthLabel(shownMonth)} at a glance`}
+        // Reached by keyboard while the list covers it (Tab on from the slim bar, say), the colored top comes back
+        // into view: it's pinned, so the browser sees it on screen and wouldn't scroll to it.
+        onFocusIn={(e) => {
+          if (window.scrollY > 0 && !wallet.loose && (e.target as Element).matches(':focus-visible'))
+            window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+        }}
       >
         <header class="large-title">
           <h1>Activity</h1>
