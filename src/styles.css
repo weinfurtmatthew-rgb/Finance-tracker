@@ -301,7 +301,6 @@ button.card:active,
 .callout,
 .chart,
 .ranked,
-.summary-card,
 .suggestion,
 .cal-grid {
   background: var(--glass-top);
@@ -769,9 +768,10 @@ label.row:active,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* One quiet tone for every icon, not a rainbow: color is for what a number means. */
 .icon-chip {
-  background: color-mix(in oklab, var(--chip) 17%, transparent);
-  color: color-mix(in oklab, var(--chip) 80%, var(--text));
+  background: var(--fill);
+  color: var(--text);
 }
 .icon-chip .glyph {
   width: 60%;
@@ -814,8 +814,8 @@ label.row:active,
   text-overflow: ellipsis;
 }
 .hero {
-  text-align: center;
-  padding: 8px 0 4px;
+  text-align: left;
+  padding: 8px 4px 4px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2320,10 +2320,10 @@ a.row {
 }
 /* A calculator opens on its answer the way a page opens on its figure: on the page, centered and large. */
 .hero-card.plan-answer {
-  align-items: center;
+  align-items: flex-start;
   margin-top: 4px;
-  padding: 6px 0 2px;
-  text-align: center;
+  padding: 6px 4px 2px;
+  text-align: left;
   background: none;
   border: 0;
   box-shadow: none;
@@ -2447,17 +2447,24 @@ button.hero-card {
 }
 
 /* ---- On-device AI ---- */
+/* The month in a few sentences, on the page itself (no box), like Today's "Your day". */
 .summary-card {
-  padding: 16px 18px;
-  margin-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+  margin: 26px 4px 0;
+}
+.summary-card .card-label {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
 }
 .summary-card p {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 17px;
+  line-height: 1.5;
 }
 .callout .pill {
   margin-top: 10px;
@@ -2969,24 +2976,41 @@ button.hero-card {
 .recap-big { font-size: 28px; font-weight: 550; letter-spacing: -0.025em; line-height: 1.15; overflow-wrap: anywhere; }
 .recap-sub { font-size: 15px; }
 .recap-line { font-size: 14px; }
+/* Browse's teaser for the year so far: a tile like the others (the accent is for the tops of pages). */
 .recap-teaser {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   width: 100%;
   text-align: left;
   margin-top: 12px;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 18px 40px -18px rgba(var(--accent-glow), 0.7);
-  color: #fff;
-  background: var(--accent-grad);
+  padding: 14px 16px 15px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
-.recap-teaser .card-label,
-.recap-teaser .card-sub { color: #fff; }
-.recap-teaser-main { font-size: 20px; }
+.recap-teaser .card-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+.recap-teaser .card-label .glyph {
+  color: var(--tint);
+}
+.recap-teaser-main {
+  font-size: 16px;
+  color: var(--text-2);
+}
+.recap-teaser-main strong {
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.recap-teaser:active {
+  scale: 0.985;
+}
 
 /* Payment apps & people */
 .row-actions {
@@ -3631,29 +3655,25 @@ button.hero-card {
 }
 
 /* ---- Today ---- */
+/* Your day: the month's story in a few sentences, on the page itself (no box), like the Daily Brief. */
 .day-summary {
-  margin-top: 4px;
-  padding: 18px 18px 16px;
-  gap: 12px;
-}
-.day-summary-head h2 {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--tint);
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 4px 0;
 }
-.day-summary-head svg {
-  width: 18px;
-  height: 18px;
+.day-summary-head {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .day-summary-text {
   margin: 0;
   font-size: 19px;
-  line-height: 1.38;
-  font-weight: 600;
+  line-height: 1.45;
+  font-weight: 500;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -3665,26 +3685,53 @@ button.hero-card {
 .day-summary-actions .pill {
   font-size: 14px;
 }
-/* Today's hero: the month's one number, large and light, with the Spend Readiness dial beside it. */
+/* Today's top, in your accent like Activity's: the month's one number with the Spend Readiness dial beside it,
+   then each day so far as a bar. It reaches up under the status bar and rounds off below. */
 .today-hero {
+  margin: calc(-1 * (var(--safe-top) + 8px)) -16px 0;
+  padding: calc(var(--safe-top) + 8px) 16px 18px;
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.34) 100%),
+    var(--accent-grad);
+}
+.today-hero .large-title h1,
+.today-hero .title-date {
+  color: #fff;
+}
+.today-hero .title-date {
+  opacity: 0.8;
+}
+.today-hero .icon-button,
+.today-hero .round-button {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.today-hero .top-callout {
+  margin: 8px 0 0;
+}
+.today-figure {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  margin-top: 4px;
+  margin-top: 10px;
 }
 .today-hero .left-tile {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 6px;
-  padding: 4px 0;
+  gap: 4px;
+  padding: 0;
   text-align: left;
+  color: #fff;
 }
 .today-hero .left-tile .card-label {
   font-size: 15px;
   font-weight: 500;
-  color: var(--text-2);
+  color: rgba(255, 255, 255, 0.85);
 }
 .today-hero .left-value {
   margin-top: 2px;
@@ -3692,36 +3739,52 @@ button.hero-card {
   line-height: 1;
   letter-spacing: -0.05em;
 }
-.today-hero .left-bar {
-  height: 8px;
-  margin-top: 10px;
+.today-hero .left-value.neg-text {
+  color: #fff;
 }
-.today-hero .left-fill {
-  background: linear-gradient(90deg, var(--tint-strong), var(--tint));
+.today-hero .left-sub,
+.today-hero .left-sub strong {
+  color: #fff;
 }
 .today-hero .left-foot {
+  justify-content: flex-start;
+  gap: 4px;
   font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
 }
+.today-hero .left-cta {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+}
+/* The dial in white on the accent (its color is for the page; here the verdict's dot says it). */
 .today-hero .readiness-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 10px 10px 12px;
-  border-radius: var(--r-lg);
-  background: var(--control);
-  border: 1px solid var(--control-edge);
+  padding: 0;
+  color: #fff;
+}
+.today-hero .gauge path {
+  stroke: rgba(255, 255, 255, 0.24);
+}
+.today-hero .gauge .seg-on {
+  stroke: #fff;
+}
+.today-hero .gauge-glow {
+  display: none;
 }
 .today-hero .gauge-wrap {
-  width: 96px;
-  height: 84px;
+  width: 92px;
+  height: 80px;
   margin: 0;
 }
 .today-hero .gauge-score {
-  font-size: 32px;
+  font-size: 34px;
 }
 .today-hero .gauge-of {
   font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
 }
 .today-hero .readiness-verdict.small {
   font-size: 13px;
@@ -3730,6 +3793,80 @@ button.hero-card {
 .today-hero .verdict-dot {
   width: 8px;
   height: 8px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+.today-hero .pace-foot {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.8);
+}
+/* Each day so far as a thin bar (today's solid, with its amount), the days to come as stubs. */
+.day-bars {
+  margin: 18px 0 0;
+}
+.db-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 104px;
+  touch-action: pan-y;
+}
+.db-bar {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: max(3px, calc(var(--h) * 100%));
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.14));
+}
+.db-bar.ahead {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.db-bar.on {
+  background: #fff;
+}
+.db-tip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.db-tip-day {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.db-live {
+  position: absolute;
+  inset: -3px;
+  border-radius: 4px;
+  background: #fff;
+  animation: live-pulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+.db-axis {
+  position: relative;
+  height: 16px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.db-axis span {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.db-axis span:first-child {
+  translate: -25% 0;
 }
 /* The four things you do most, as round buttons with their names. */
 .quick-actions {
@@ -3918,25 +4055,7 @@ button.hero-card {
   margin-top: auto;
   font-size: 14px;
 }
-.pace-card {
-  margin-top: 12px;
-  padding: 16px;
-  gap: 10px;
-}
-.pace-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.pace-head h2 {
-  flex: 1;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-}
-.pace-chart {
-  margin: 0;
-}
+/* Under Today's bars: what bills add to the month's everyday spending. */
 .pace-foot {
   align-self: flex-start;
   padding: 0;
@@ -3946,83 +4065,6 @@ button.hero-card {
   font: inherit;
   font-size: 13px;
   text-align: left;
-}
-.pace-readout {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text-2);
-  min-height: 18px;
-}
-.pace-readout strong {
-  color: var(--text);
-}
-.pace-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-  touch-action: pan-y;
-}
-.pace-svg .grid {
-  stroke: var(--chart-grid);
-}
-.pace-svg .axis-base {
-  stroke: var(--chart-axis);
-}
-.pace-svg .tick {
-  font-size: 12px;
-  fill: var(--chart-ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-.pace-svg .tick-strong {
-  fill: var(--text);
-  font-weight: 700;
-}
-.pace-line {
-  stroke: var(--text-2);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 5;
-}
-.pace-area {
-  fill: var(--chart-1);
-  opacity: 0.12;
-}
-.pace-glow,
-.pace-you {
-  fill: none;
-  stroke: var(--chart-1);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.pace-glow {
-  stroke-width: 6;
-  opacity: 0.3;
-  filter: blur(3px);
-}
-.pace-you {
-  stroke-width: 2.5;
-}
-.pace-dot {
-  fill: var(--chart-1);
-  stroke: var(--surface);
-  stroke-width: 3;
-}
-.pace-dot-pace {
-  fill: var(--surface);
-  stroke: var(--text-2);
-  stroke-width: 2;
-}
-.pace-svg .crosshair {
-  stroke: var(--text-2);
-  stroke-width: 1;
-}
-.key-dash {
-  display: inline-block;
-  width: 14px;
-  border-top: 2px dashed var(--text-2);
-  vertical-align: middle;
 }
 #bills {
   scroll-margin-top: 16px;
@@ -4282,7 +4324,7 @@ button.hero-card {
   margin: calc(-1 * (var(--safe-top) + 8px)) -16px 0;
   padding: calc(var(--safe-top) + 8px) 16px 0;
   color: #fff;
-  text-align: center;
+  text-align: left;
   /* Deeper toward the bottom, so a card in your accent stands out against it (shading only adds contrast). */
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.34) 100%),
@@ -4325,8 +4367,8 @@ button.hero-card {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 .activity-hero .month-card-nav {
-  justify-content: center;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: 6px;
   margin-top: 2px;
 }
 .activity-hero .month-card-nav strong {
@@ -4662,10 +4704,10 @@ select.chip {
    the way Net Worth does: on the page itself, centered and large, its change in color under it, and its chart in a
    card of its own below. An account's page keeps its card (it's part of Net Worth). */
 .detail-hero-card:not(.account-hero) {
-  align-items: center;
+  align-items: flex-start;
   margin-top: 4px;
-  padding: 2px 0 0;
-  text-align: center;
+  padding: 2px 4px 0;
+  text-align: left;
   background: none;
   border: 0;
   box-shadow: none;
@@ -4683,7 +4725,7 @@ select.chip {
 }
 .detail-hero-card:not(.account-hero) > :is(.card-sub, .change-line) {
   max-width: 36ch;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .detail-hero-card:not(.account-hero) > .segmented {
   align-self: stretch;
@@ -5238,14 +5280,7 @@ html[data-nav='pop-swipe']::view-transition-old(root) {
 }
 
 /* ---- Persistent, and gentle ---- */
-/* Today: your spot on the pace chart pulses slowly: the one thing that moves on its own. */
-.live-ring {
-  fill: var(--chart-1);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: live-pulse 2.6s ease-out infinite;
-  pointer-events: none;
-}
+/* Today: today's bar in the colored top pulses slowly (.db-live): the one thing that moves on its own. */
 @keyframes live-pulse {
   0% {
     opacity: 0.45;
@@ -6102,62 +6137,100 @@ html.has-keypad body {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * The morning summary (screens/Morning.tsx): a big greeting, small colored tags for its parts, a grid of
- * numbers with hairlines between them, and the To do list as a stack of colored cards.
+ * The Daily Brief (screens/Morning.tsx), like a morning paper: the top of the sheet in your accent with
+ * the date, a greeting and the day in one line, then a panel that scrolls up over it (like
+ * Activity's colored top) with the brief in a few sentences, tiles for where you stand, Top priorities
+ * side by side, and the next 7 days day by day.
  * ------------------------------------------------------------------------------------------- */
-.morning {
-  padding-bottom: 8px;
+.sheet.brief,
+.sheet.brief .sheet-top {
+  /* The same accent behind the header and the top of the body, so they read as one. */
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.3) 100%) top / 100% 480px no-repeat,
+    var(--accent-grad) top / 100% 480px no-repeat,
+    var(--bg);
 }
-.m-hero {
-  padding: 14px 4px 2px;
+.sheet.brief .sheet-top {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
 }
-/* A part's name: a small tag tinted with its color (ink mixed toward the text so it reads in both modes). */
-.m-tag {
-  display: inline-block;
+.sheet.brief .sheet-header h2 {
+  color: #fff;
+}
+.sheet.brief .sheet-grabber {
+  background: rgba(255, 255, 255, 0.5);
+}
+.sheet.brief .sheet-button {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.brief-hero {
+  padding: 6px 4px 30px;
+  color: #fff;
+}
+.brief-date {
   margin: 0;
-  padding: 4px 8px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--tag, var(--tint)) 72%, var(--text));
-  background: color-mix(in oklab, var(--tag, var(--tint)) 15%, transparent);
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
 }
-.m-hello {
-  margin: 12px 0 8px;
-  font-family: var(--rounded);
+.brief-hello {
+  margin: 6px 0 10px;
   font-size: clamp(30px, 8.6vw, 38px);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.025em;
 }
-.m-asof {
+.brief-headline {
   margin: 0;
-  font-size: 14px;
-  color: var(--text-2);
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+}
+.brief-panel {
+  /* Edge to edge, rounded at the top, and on to the bottom of the sheet. */
+  margin: 0 -16px calc(-1 * (var(--safe-bottom) + 32px));
+  padding: 4px 16px calc(var(--safe-bottom) + 40px);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--bg);
+}
+.brief-text {
+  margin: 0 4px;
+  font-size: 17px;
+  line-height: 1.55;
 }
 .m-behind {
-  margin-top: 14px;
+  margin-top: 18px;
 }
 .m-behind .pill {
   margin-top: 10px;
 }
 .m-part {
-  margin-top: 24px;
+  margin-top: 30px;
 }
 .m-part-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 4px 10px;
+  margin: 0 4px 12px;
 }
 .m-part-head .link {
   font-size: 15px;
 }
+/* A part's name. */
+.m-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
 .m-sub {
-  margin: 16px 6px 8px;
+  margin: 18px 6px 8px;
   font-size: 15px;
   font-weight: 600;
   color: var(--text-2);
@@ -6168,47 +6241,43 @@ html.has-keypad body {
   color: var(--text-2);
 }
 
-/* Where you stand: two numbers a row, hairlines between them. */
-.card.m-grid {
+/* Where you stand: tiles, the name at the top and the number at the bottom. */
+.m-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0;
-  padding: 0;
-  overflow: hidden;
+  gap: 10px;
+}
+.m-grid.single {
+  grid-template-columns: 1fr;
 }
 .m-stat {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  justify-content: flex-end;
+  gap: 2px;
   min-width: 0;
-  padding: 14px 16px;
+  min-height: 118px;
+  padding: 14px 16px 15px;
+  border-radius: 22px;
   text-align: left;
-}
-.card.m-grid.single {
-  grid-template-columns: 1fr;
-}
-.m-stat:nth-child(n + 3) {
-  border-top: 0.5px solid var(--separator);
-}
-.m-stat:nth-child(even) {
-  border-left: 0.5px solid var(--separator);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 .m-stat:active {
-  background: var(--fill);
+  scale: 0.98;
 }
 .m-stat-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-2);
+  margin-bottom: auto;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
 }
 .m-stat-value {
   font-family: var(--rounded);
-  font-size: 26px;
-  font-weight: 550;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6218,154 +6287,115 @@ html.has-keypad body {
   color: var(--text-2);
 }
 
-/* To do: colored cards stacked like a deck, each tucked under the one above it. */
-.m-stack {
+/* Top priorities: To do and Worth a look side by side, each a column of short items. */
+.m-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.m-cols.single {
+  grid-template-columns: 1fr;
+}
+.m-col {
   display: flex;
   flex-direction: column;
-}
-.m-todo {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 16px;
-  border-radius: var(--r-lg);
-  color: #fff;
-  text-align: left;
-  /* From the deep color to a darker shade of it, never lighter, so the white text reads (tests/contrast.test.ts). */
-  background: linear-gradient(150deg, var(--c), color-mix(in oklab, var(--c) 78%, #000));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 10px 26px color-mix(in oklab, var(--c) 30%, transparent);
-}
-.m-todo + .m-todo {
-  margin-top: -22px;
-  padding-top: 38px;
-}
-.m-todo:nth-child(1) {
-  z-index: 3;
-}
-.m-todo:nth-child(2) {
-  z-index: 2;
-}
-.m-todo:nth-child(3) {
-  z-index: 1;
-}
-button.m-todo:active {
-  filter: brightness(0.94);
-}
-.m-todo-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-}
-.m-todo-icon svg {
-  width: 20px;
-  height: 20px;
-}
-.m-todo-text {
-  flex: 1;
   min-width: 0;
+  padding: 12px 14px 6px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.m-col-head {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.m-todo-title {
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.m-todo-sub {
-  font-size: 14px;
-  line-height: 1.3;
-}
-.m-todo-go {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--c);
-}
-.m-todo-go svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* The next 7 days: a strip of days, with a dot where something is due or money comes in. */
-.card.m-days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0;
-  padding: 10px 6px 12px;
-  margin-bottom: 12px;
-}
-.m-day {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-}
-.m-day-name {
-  font-size: 12px;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-3);
-  text-transform: uppercase;
-}
-.m-day-num {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-family: var(--rounded);
-  font-size: 17px;
-  font-weight: 700;
-}
-.m-day.today .m-day-num {
-  background: var(--tint);
-  color: #fff;
-}
-.m-day-dots {
-  display: flex;
-  gap: 3px;
-  height: 6px;
-}
-.m-day-dots i,
-.m-key i {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.m-day-dots .due,
-.m-key .due {
-  background: var(--hue-orange);
-}
-.m-day-dots .pay,
-.m-key .pay {
-  background: var(--hue-green);
-}
-.m-key {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 10px;
-  font-size: 12px;
   color: var(--text-2);
 }
-.m-key span {
-  display: inline-flex;
+.m-col-head svg {
+  width: 15px;
+  height: 15px;
+}
+.m-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 0;
+  text-align: left;
+}
+.m-item + .m-item {
+  border-top: 0.5px solid var(--separator);
+}
+button.m-item:active {
+  opacity: 0.6;
+}
+.m-item-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.m-item-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.m-col-more {
+  align-self: flex-start;
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+/* The next 7 days, day by day: the day on the left (today in your accent), what's due and what comes in. */
+.m-events {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-event {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.m-when {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
+  padding-top: 8px;
+}
+.m-when-day {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.m-when-num {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.m-event.today :is(.m-when-day, .m-when-num),
+.m-event.late .m-when-day {
+  color: var(--tint);
+}
+.m-what {
+  min-width: 0;
+}
+/* The day says when; the names get the room an icon would take. */
+.m-what .cat-icon {
+  display: none;
 }
 .m-nudge {
   width: 100%;
@@ -6495,15 +6525,20 @@ details.m-announce > summary::after {
   font-weight: 600;
 }
 
-/* ---- Pages opened from Browse (components/Page.tsx), in the language Activity and Net Worth set: the key figure
-   big and centered with its cents faded, a pill that says how it compares, round buttons for what you do there,
-   and one strip of supporting numbers instead of a grid of boxed tiles. ---- */
+/* ---- Pages opened from Browse (components/Page.tsx): the key figure big and light, set left like a page of a
+   magazine (centered only around a picture, like Money Health's ring), a pill that says how it compares, round
+   buttons for what you do there, and the numbers that support it as tiles: the name at the top, the number at
+   the bottom. ---- */
 .page-hero {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 2px 4px;
+}
+.page-hero.art {
   align-items: center;
   text-align: center;
-  padding: 2px 0;
 }
 .page-hero .hero-label {
   margin-top: 12px;
@@ -6551,24 +6586,31 @@ details.m-announce > summary::after {
 }
 .page-hero-sub {
   display: block;
-  max-width: 34ch;
+  max-width: 36ch;
   margin-top: 10px;
   font-size: 14px;
   color: var(--text-2);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .page-month {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: 6px;
   margin-top: 2px;
 }
 .page-month strong {
-  min-width: 150px;
+  min-width: 132px;
   text-align: center;
   font-size: 16px;
   font-weight: 600;
+}
+/* Three tiles a row: a smaller figure so a number like $20.3K fits. */
+.stat-strip.three .stat {
+  padding: 12px 12px 13px;
+}
+.stat-strip.three .stat-value {
+  font-size: 25px;
 }
 .page-month .round-button:disabled {
   opacity: 0.35;
@@ -6583,42 +6625,31 @@ details.m-announce > summary::after {
 }
 .stat-strip {
   display: grid;
-  grid-template-columns: repeat(var(--stats), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 10px;
   margin-top: 4px;
-  overflow: hidden;
-  background: var(--glass-top);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--r-lg);
-  box-shadow:
-    inset 0 1px 0 var(--glass-shine),
-    0 1px 2px var(--glass-shadow),
-    0 14px 32px -18px var(--glass-shadow);
 }
 .stat {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  justify-content: flex-end;
   gap: 2px;
   min-width: 0;
-  padding: 12px 8px 13px;
-  text-align: center;
-}
-.stat + .stat::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  border-left: 0.5px solid var(--separator);
+  min-height: 108px;
+  padding: 13px 14px 14px;
+  border-radius: 20px;
+  text-align: left;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
 }
 button.stat:active {
-  background: var(--fill);
+  scale: 0.98;
 }
 .stat-label {
-  font-size: 12px;
+  margin-bottom: auto;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 .stat-value {
   max-width: 100%;
@@ -6626,8 +6657,10 @@ button.stat:active {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--rounded);
-  font-size: 19px;
-  font-weight: 650;
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
 }
 /* A line about the page, centered under its round buttons. */
 .page-note {
@@ -6681,3 +6714,4 @@ button.stat:active {
     animation: none !important;
   }
 }
+

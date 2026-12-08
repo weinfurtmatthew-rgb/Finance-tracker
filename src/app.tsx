@@ -263,7 +263,7 @@ export function App() {
     celebrate: (title, sub) => setParty({ id: nextId.current++, title, sub }),
   };
 
-  // The morning summary opens by itself the first time the app opens on a morning, or comes back to the
+  // The Daily Brief opens by itself the first time the app opens on a morning, or comes back to the
   // front on one (an app left open overnight). Never during the intro.
   const morningChecking = useRef(false);
   const showMorning = async () => {

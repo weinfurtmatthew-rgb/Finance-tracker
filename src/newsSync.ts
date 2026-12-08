@@ -1,7 +1,7 @@
 /**
- * Today's news about your biggest stock holdings, for the morning summary (lib/news.ts): headlines from
+ * Today's news about your biggest stock holdings, for the Daily Brief (lib/news.ts): headlines from
  * Alpha Vantage with your own free key, and company announcements from Twelve Data with your price key.
- * Each company is asked about once a day, when the summary opens, and what comes back is kept in this
+ * Each company is asked about once a day, when the brief opens, and what comes back is kept in this
  * browser for the rest of the day. Only ticker symbols are sent.
  *
  * Alpha Vantage's free plan allows 25 requests a day: news for up to 6 companies leaves room. Its requests

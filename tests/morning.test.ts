@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../src/lib/dates';
 import {
+  briefHeadline,
   burstLayout,
   dayPart,
   debtPaidDown,
@@ -14,9 +15,11 @@ import {
   opensNow,
   standing,
   weekAhead,
+  weekSentences,
   weekStart,
   worthALook,
 } from '../src/lib/morning';
+import type { Phrase } from '../src/lib/today';
 import { makeBook } from '../src/lib/networth';
 import { DEFAULT_CATEGORIES } from '../src/lib/categories';
 import type { RecurringStatus, UpcomingItem } from '../src/lib/recurring';
@@ -290,5 +293,43 @@ describe('the burst', () => {
     expect(one.bubbles[0].x).toBeCloseTo(170, 5);
     expect(one.height).toBeCloseTo(128 + 8, 5);
     expect(burstLayout([], 340).bubbles).toEqual([]);
+  });
+});
+
+describe('the brief', () => {
+  const text = (sentences: Phrase[][]) => sentences.map((s) => s.map((p) => p.text).join('')).join(' ');
+  const change = (id: string, type: Account['type'], cents: number) => ({ account: acct(id, type), from: 0, to: cents, change: cents });
+
+  it('one line: the bills before payday, how spending is going, and what that means', () => {
+    expect(briefHeadline({ under: 68_00, bills: { count: 1, covered: true, payday: 'Friday' } })).toBe(
+      'One bill before Friday’s paycheck, and spending’s under pace. You’re ahead of it.',
+    );
+    expect(briefHeadline({ under: -40_00, bills: { count: 2, covered: true } })).toBe('Two bills this week, and spending’s running ahead. An easy few days would help.');
+    expect(briefHeadline({ under: 5_00, bills: { count: 0, covered: true } })).toBe('No bills this week, and spending’s right on pace. You’re ahead of it.');
+    expect(briefHeadline({ under: null, bills: { count: 1, covered: true } })).toBe('One bill this week.');
+    expect(briefHeadline({ under: 0, bills: { count: 12, covered: true } })).toMatch(/^12 bills this week/);
+  });
+
+  it('bills checking can’t cover come first, whatever the pace', () => {
+    expect(briefHeadline({ under: 90_00, bills: { count: 3, covered: false, payday: 'Thursday' } })).toBe(
+      'Three bills before Thursday’s paycheck, more than checking holds right now. Worth a look.',
+    );
+  });
+
+  it('the week: net worth and the account that moved it most, then what came in and went out', () => {
+    const week = { total: -116_00, pct: -0.6, accounts: [change('Discover', 'credit', -119_00), change('Checking', 'checking', 3_00)] };
+    const sentences = weekSentences({ week, income: 4_10, spent: { total: 89_00, usual: 553_00 } });
+    expect(text(sentences)).toBe('Net worth is down $116 this week, mostly Discover. $4 came in, and you spent $89, $464 less than a usual week.');
+    // The numbers that matter carry their tone.
+    expect(sentences[0][1]).toEqual({ text: 'down $116', tone: 'bad' });
+    expect(sentences[1]).toContainEqual({ text: '$464 less', tone: 'good' });
+    expect(text(weekSentences({ week, income: 0, spent: { total: 500_00, usual: 480_00 } }))).toContain('You spent $500, about a usual week.');
+  });
+
+  it('no "mostly" when no one account made most of the move; nothing on spending on Mondays', () => {
+    const split = { total: 100_00, pct: 1, accounts: [change('A', 'checking', 40_00), change('B', 'savings', 40_00), change('C', 'cash', 20_00)] };
+    expect(text(weekSentences({ week: split, income: 2400_00, spent: null }))).toBe('Net worth is up $100 this week. $2,400 came in.');
+    expect(text(weekSentences({ week: { total: 0, pct: 0, accounts: [] }, income: 0, spent: null }))).toBe('Net worth held steady this week.');
+    expect(weekSentences({ week: null, income: 0, spent: null })).toEqual([]);
   });
 });

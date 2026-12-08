@@ -1,6 +1,6 @@
 /**
  * Everything that wants a minute of your time, most important first, in one list: Today's To do list
- * and the morning summary's (screens/Morning.tsx) are the same items.
+ * and the Daily Brief's (screens/Morning.tsx) are the same items.
  */
 import { useMemo } from 'preact/hooks';
 import { useAccounts, useBook, useMeta, useTransactions } from './hooks';

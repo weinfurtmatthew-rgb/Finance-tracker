@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-08d',
+    date: 'December 8, 2026',
+    title: 'Your Daily Brief',
+    items: [
+      'The morning summary is now the Daily Brief, like a morning paper: the date, a greeting and your day in one line, then a few plain sentences on how things are going, where you stand, your To do list and what’s worth a look side by side, and the next 7 days day by day. Open it any time from Brief on Today.',
+      'Today opens in your accent: what’s left to spend with your Spend Readiness beside it, and a bar for each day of the month. Touch the bars to see what you spent on a day.',
+      'Pages read more simply: the key number set to the left, the numbers behind it as tiles, and icons in one quiet tone, so color means something.',
+    ],
+  },
+  {
     id: '2026-12-08c',
     date: 'December 8, 2026',
     title: 'Your cards, like a wallet',

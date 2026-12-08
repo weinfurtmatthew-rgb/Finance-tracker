@@ -1,5 +1,5 @@
 /**
- * Settings → Stock News: headlines about the companies you hold, in the morning summary, from Alpha
+ * Settings → Stock News: headlines about the companies you hold, in the Daily Brief, from Alpha
  * Vantage with a free key of your own; and company announcements from Twelve Data with the price key.
  */
 import { useState } from 'preact/hooks';
@@ -31,7 +31,7 @@ export function StockNewsRow() {
   return (
     <Section
       title="Stock News"
-      footer="Headlines about the companies you hold, in the morning summary, from Alpha Vantage with a free key of your own. Only ticker symbols are sent."
+      footer="Headlines about the companies you hold, in the Daily Brief, from Alpha Vantage with a free key of your own. Only ticker symbols are sent."
     >
       <Row
         icon={<Glyph name="news" />}
@@ -71,7 +71,7 @@ export function StockNewsSheet(props: { onClose: () => void }) {
       <div class="prose">
         <p class="prose-lead">Headlines about the companies you hold come from Alpha Vantage, free with a key of your own.</p>
         <p>
-          Each morning, the summary asks Alpha Vantage for the last week’s news about your {NEWS_TICKERS} biggest stock holdings, by ticker symbol (like AAPL).
+          Each morning, the Daily Brief asks Alpha Vantage for the last week’s news about your {NEWS_TICKERS} biggest stock holdings, by ticker symbol (like AAPL).
           Your amounts, shares and accounts never leave this phone, and the key stays on it too (it isn’t in backups). Headlines open the article on its own
           website.
         </p>
@@ -101,7 +101,7 @@ export function StockNewsSheet(props: { onClose: () => void }) {
             <Row title="2. Copy the key it shows you" chevron={false} />
             <Row title="3. Paste it below and tap Save" chevron={false} />
           </Section>
-          <Section footer="Saving doesn’t use a request: if Alpha Vantage doesn’t take the key, the morning summary says so.">
+          <Section footer="Saving doesn’t use a request: if Alpha Vantage doesn’t take the key, the Daily Brief says so.">
             <Field label="API key">
               <input
                 value={text}
@@ -122,7 +122,7 @@ export function StockNewsSheet(props: { onClose: () => void }) {
       )}
       {confirmRemove && (
         <ActionSheet
-          message="Turn stock news off? The summary stops showing headlines."
+          message="Turn stock news off? The Daily Brief stops showing headlines."
           actions={[{ label: 'Remove Key', destructive: true, onClick: remove }]}
           onCancel={() => setConfirmRemove(false)}
         />

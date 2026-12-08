@@ -7,8 +7,8 @@ test('Today: what is left, four quick actions, and one short To do list', async 
   await expect(page.locator('.today-hero .left-tile')).toContainText(/Left to spend in|Over by, in/);
   await expect(page.locator('.today-hero .readiness-tile')).toContainText('of 10');
   await expect(page.locator('.quick-actions button')).toHaveCount(4);
-  for (const name of ['Add transaction', 'Import a file', 'Ask a question', 'Morning summary']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Morning summary', exact: true }).click();
+  for (const name of ['Add transaction', 'Import a file', 'Ask a question', 'Daily brief']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Daily brief', exact: true }).click();
   await expect(app.sheet()).toBeVisible();
   await app.closeSheets();
   // Money on hand is on Net Worth and recent transactions on Activity.
