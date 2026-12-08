@@ -88,6 +88,40 @@ test('Money Health scores seven parts, pinned in Browse @smoke', async ({ app, p
   await expect(app.browseCard('Money Health')).toContainText(/\d+ · (Great|Good|Fair|Needs work)/);
 });
 
+test('a page from Browse opens at once, even where frames wait for the slide to start', async ({ app, page }) => {
+  await app.importAll();
+  // Like Safari: while a view transition's update runs, the page isn't drawn and no animation frames
+  // come. Pages from Browse once waited on two frames there, so they hung until the transition gave up.
+  await page.evaluate(() => {
+    const doc = document as unknown as { startViewTransition?: (cb: () => Promise<void>) => { updateCallbackDone: Promise<void> } };
+    const start = doc.startViewTransition?.bind(doc);
+    if (!start) return;
+    const w = window as unknown as { updated?: Promise<number> };
+    doc.startViewTransition = (cb) => {
+      const raf = window.requestAnimationFrame;
+      const held: FrameRequestCallback[] = [];
+      window.requestAnimationFrame = (f) => (held.push(f), 0);
+      const t0 = performance.now();
+      const vt = start(async () => {
+        try {
+          await cb();
+        } finally {
+          window.requestAnimationFrame = raf;
+          held.forEach((f) => raf(f));
+        }
+      });
+      w.updated = vt.updateCallbackDone.then(() => performance.now() - t0);
+      return vt;
+    };
+  });
+  await app.tab('Browse');
+  await app.browseCard('Net Worth').click();
+  await expect(page.getByRole('heading', { name: 'Net Worth', level: 1 })).toBeVisible();
+  const took = await page.evaluate(() => (window as unknown as { updated?: Promise<number> }).updated);
+  expect(took, 'the update finished').toBeDefined();
+  expect(took!).toBeLessThan(500);
+});
+
 test('Activity: month card, quick filters and day totals', async ({ app, page }) => {
   await app.importAll();
   await app.tab('Activity');

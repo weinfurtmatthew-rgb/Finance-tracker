@@ -13,6 +13,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-08f',
+    date: 'December 8, 2026',
+    title: 'Faster pages',
+    items: ['Net Worth, Bills & Subscriptions and the other pages in Browse open right away on iPhone, instead of freezing for a moment first.'],
+  },
+  {
     id: '2026-12-08e',
     date: 'December 8, 2026',
     title: 'More at the top of Today',
