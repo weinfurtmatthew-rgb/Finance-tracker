@@ -87,6 +87,12 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   against bank data (merchant names in `src/lib/categorize.ts`, payee names in `src/lib/payee.ts`)
 - Lists that open (`<details>`) show a chevron that turns as they open instead of the browser's triangle, and the
   amount at the top of a transaction is as wide as what's typed, so it stays centered (`BigAmount`)
+- **Numbers are typed on the app's own keypad**, docked at the bottom, instead of the phone's keyboard: amounts,
+  rates, days, the last 4 digits, everywhere (`NumberPad.tsx`, `src/lib/numpad.ts`). Every number field gets it from
+  how it's marked (`inputmode` decimal or numeric, which it turns to `none` so the phone's keyboard stays down), the
+  keys edit the field like typing does, a field for whole numbers has no point, and nothing goes past a field's
+  length. A new transaction opens with it up. A hardware keyboard still types, and on a computer the keyboard is the
+  way in
 - Line icons for the built-in categories wherever they appear (transactions, Spending's bars, budgets, Year in
   Review), in their family's color on a round chip of the same color, softly tinted: food orange, getting around
   violet, shopping magenta, home & bills yellow, money coming in aqua. Categories you make (or give your own emoji)

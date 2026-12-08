@@ -245,17 +245,25 @@ export function Dotted(props: { parts: (ComponentChildren | false | null | undef
  * the whole amount sits centered.
  */
 export function BigAmount(props: { negative: boolean; value: string; onInput: (value: string) => void; autoFocus?: boolean }) {
+  // A new one starts in the amount, with the keypad up (the attribute alone is skipped while the tapped button
+  // still has the focus).
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!props.autoFocus || !input.current) return;
+    input.current.dataset.keypadAuto = '1';
+    input.current.focus({ preventScroll: true });
+  }, []);
   return (
     <label class="big-amount">
       <span aria-hidden="true">{props.negative ? '−$' : '+$'}</span>
       <span class="amount-fit" data-value={props.value || '0.00'}>
         <input
+          ref={input}
           inputMode="decimal"
           placeholder="0.00"
           aria-label="Amount"
           value={props.value}
           onInput={(e) => props.onInput((e.target as HTMLInputElement).value)}
-          autoFocus={props.autoFocus}
         />
       </span>
     </label>

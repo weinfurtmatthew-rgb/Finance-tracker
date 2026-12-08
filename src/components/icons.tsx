@@ -43,6 +43,12 @@ const SHAPES = {
   plus: () => <path d="M12 5v14M5 12h14" />,
   minus: () => <path d="M6 12h12" />,
   close: () => <path d="M6 6l12 12M18 6L6 18" />,
+  backspace: () => (
+    <>
+      <path d="M9.2 5.5h10.3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.2L3 12z" />
+      <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" />
+    </>
+  ),
   check: () => <path d="M5 12.5l4.5 4.5L19 7.5" />,
   chevronLeft: () => <path d="M14.5 5.5L8 12l6.5 6.5" />,
   chevronRight: () => <path d="M9.5 5.5L16 12l-6.5 6.5" />,

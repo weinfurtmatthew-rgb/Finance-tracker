@@ -5595,6 +5595,95 @@ button.pay-card:active {
   stroke-width: 3;
 }
 
+/* The app's own number keypad (NumberPad.tsx), docked at the bottom on a solid surface, like the phone's keyboard
+   but in the app's own keys. While it's up, sheets and the page leave room for it under their content. */
+.number-pad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 400;
+  padding: 8px 8px calc(var(--safe-bottom) + 8px);
+  background: var(--surface-2);
+  border-top: 1px solid var(--separator);
+  box-shadow: 0 -12px 32px var(--bar-shadow);
+  animation: pad-in var(--dur-move) var(--ease-ios);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@keyframes pad-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+.np-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 4px 8px 8px;
+}
+.np-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.np-done {
+  flex: none;
+  min-height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--tab-on);
+  color: var(--tab-on-ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.np-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.np-key {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  border-radius: var(--r-sm);
+  background: var(--control);
+  border: 1px solid var(--control-edge);
+  color: var(--text);
+  font-size: 25px;
+  font-weight: 400;
+  transition:
+    transform var(--dur-press) ease-out,
+    background var(--dur-press) ease-out;
+}
+.np-key:active {
+  background: var(--fill);
+  transform: scale(0.96);
+}
+.np-back {
+  background: transparent;
+  border-color: transparent;
+}
+.np-back .glyph {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.8;
+}
+html.has-keypad .sheet-body,
+html.has-keypad body {
+  padding-bottom: calc(var(--keypad-h, 300px) + 12px);
+}
+
 /* Holdings in an investment account */
 .holding-title {
   display: flex;

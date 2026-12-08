@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-07g',
+    date: 'December 7, 2026',
+    title: 'A keypad of its own',
+    items: [
+      'Wherever you type a number (an amount, a rate, a day, a card’s last 4 digits), the app’s own keypad comes up instead of the phone’s keyboard, with Done to put it away.',
+      'Adding a transaction opens with the keypad up, ready for the amount.',
+    ],
+  },
+  {
     id: '2026-12-07f',
     date: 'December 7, 2026',
     title: 'Activity and Settings, made over',
