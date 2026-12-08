@@ -215,7 +215,7 @@ test.describe('A Tuesday morning with stocks, a goal and a credit score', () => 
       ['712', '2026-08-20'],
       ['724', '2026-09-26'],
     ]) {
-      await app.sheet().getByRole('button', { name: 'Add Score' }).first().click();
+      await page.locator('main').getByRole('button', { name: 'Add Score' }).first().click();
       await app.field('Score').locator('input').fill(score);
       await app.field('Date').locator('input').fill(date);
       await app.sheet().getByRole('button', { name: 'Save' }).click();
@@ -251,6 +251,13 @@ test.describe('A Tuesday morning with stocks, a goal and a credit score', () => 
     // A stock that moved opens its page.
     await stocks.locator('.row', { hasText: 'NWRX' }).click();
     await expect(page.getByRole('dialog', { name: 'NWRX' })).toBeVisible();
+    await app.closeSheets();
+
+    // The score's milestone opens the Credit Score page, closing the brief.
+    await page.getByRole('button', { name: 'Daily brief' }).click();
+    await app.sheet().getByRole('region', { name: 'Milestones', exact: true }).getByRole('button', { name: /Credit score up 12/ }).click();
+    await expect(page.locator('main').getByRole('heading', { name: 'Credit Score', level: 1 })).toBeVisible();
+    await expect(page.locator('.sheet')).toHaveCount(0);
   });
 });
 

@@ -30,7 +30,7 @@ test('Browse: grouped, as a list or as tiles, and it remembers', async ({ app, p
   for (const group of ['Money', 'Plan & Look Back', 'People & Trips']) await expect(page.getByRole('heading', { name: group })).toBeVisible();
   await expect(page.locator('.browse-row')).toHaveCount(11);
   await expect(app.browseCard('Credit Score')).toHaveCount(1);
-  await expect(app.browseCard('Portfolio')).toHaveCount(1);
+  await expect(app.browseCard('Investments')).toHaveCount(1);
   await expect(app.browseCard('Categories')).toHaveCount(0);
   await page.getByRole('button', { name: 'Show as tiles' }).click();
   await expect(page.locator('.browse-card')).toHaveCount(11);

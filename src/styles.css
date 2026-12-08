@@ -2368,6 +2368,10 @@ button.hero-card {
   gap: 8px;
   margin: 12px 0 8px;
 }
+/* A chart right under a page's figure (no period to pick, as on Credit Score): the same room as with one. */
+.page-hero + .chart {
+  margin-top: 16px;
+}
 .chart-controls .segmented {
   max-width: none;
 }

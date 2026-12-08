@@ -72,7 +72,7 @@ export class App {
    * Go somewhere from the tab bar (closing any open sheets first): a tab, a screen in Browse, or
    * Settings (the profile button).
    */
-  async tab(name: 'Today' | 'Activity' | 'Browse' | 'Spending' | 'Recurring' | 'Net Worth' | 'Settings') {
+  async tab(name: 'Today' | 'Activity' | 'Browse' | 'Spending' | 'Recurring' | 'Net Worth' | 'Investments' | 'Credit Score' | 'Plan' | 'Settings') {
     const { page } = this;
     if (await page.locator(OPEN_SHEET).count()) await this.closeSheets();
     // Search swaps the tab bar for its box and a back button.
@@ -125,10 +125,16 @@ export class App {
     return this.page.locator('.browse-card, .browse-row').filter({ has: this.page.locator('.browse-card-title', { hasText: new RegExp(`^${title}$`) }) });
   }
 
-  /** Browse → Plan. */
+  /** Browse → Plan (a page). */
   async openPlan() {
-    await this.tab('Browse');
-    await this.browseCard('Plan').click();
+    await this.tab('Plan');
+    await expect(this.page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible();
+  }
+
+  /** Browse → Plan → one of its calculators (a sheet). */
+  async planCalc(name: string) {
+    await this.openPlan();
+    await this.page.locator('main .row', { hasText: name }).click();
   }
 
   /** Import a bank file through the real flow and return the summary text. */

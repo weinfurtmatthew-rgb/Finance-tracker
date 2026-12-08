@@ -63,9 +63,7 @@ import { alertText } from './Recurring';
 import { RecurringDetail } from './RecurringDetail';
 import { TransactionEditor } from './TransactionEditor';
 import { CategoryDetail } from './CategoryDetail';
-import { PortfolioSheet } from './Portfolio';
 import { HoldingSheet } from './Holdings';
-import { CreditSheet } from './Credit';
 import { GoalEditor } from './GoalEditor';
 import { NEWS_PROBLEMS, StockNewsSheet } from './StockNews';
 
@@ -573,7 +571,7 @@ function News(props: { tickers: string[]; today: string }) {
   );
 }
 
-function StocksPart(props: { today: string }) {
+function StocksPart(props: { today: string; go: (to: Tab | Page) => void }) {
   const nav = useNav();
   const p = usePortfolio();
   const prices = usePrices();
@@ -594,7 +592,7 @@ function StocksPart(props: { today: string }) {
   if (!p || !facts) return null;
   const { week, day, movers } = facts;
   const lastClose = day && day.pct != null && p.priceDate ? { pct: day.pct, gain: day.gain, date: p.priceDate } : null;
-  const portfolio = () => nav.present((close) => <PortfolioSheet onClose={close} />);
+  const portfolio = () => props.go('portfolio');
   const holding = (h: Holding) => {
     const pos = [...h.positions].sort((a, b) => b.value - a.value)[0];
     const account = accounts.find((a) => a.id === pos.accountId);
@@ -701,7 +699,7 @@ function GoalLine(props: { p: GoalProgress; mark: 25 | 50 | 75 | 100 | null; onC
   );
 }
 
-function MilestonesPart(props: { today: string }) {
+function MilestonesPart(props: { today: string; go: (to: Tab | Page) => void }) {
   const nav = useNav();
   const book = useBook();
   const goals = useGoals();
@@ -737,7 +735,7 @@ function MilestonesPart(props: { today: string }) {
               hue={score.change > 0 ? 'green' : 'orange'}
               title={`Credit score ${score.change > 0 ? 'up' : 'down'} ${Math.abs(score.change)}, to ${latest.score}`}
               sub={`Since ${formatShortDate(score.since.date)}`}
-              onClick={() => nav.present((close) => <CreditSheet onClose={close} />)}
+              onClick={() => props.go('credit')}
             />
           )}
         </div>
@@ -966,8 +964,8 @@ export function MorningSheet(props: { onClose: () => void }) {
         </Part>
 
         <ThisMonthPart today={today} go={go} />
-        <StocksPart today={today} />
-        <MilestonesPart today={today} />
+        <StocksPart today={today} go={go} />
+        <MilestonesPart today={today} go={go} />
 
         <footer class="m-end">
           <p>{part === 'morning' ? 'That’s your morning. Have a good day.' : 'That’s your day so far.'}</p>

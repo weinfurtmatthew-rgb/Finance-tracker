@@ -21,7 +21,6 @@ import { Gauge, verdictColor } from '../components/Gauge';
 import { DayBars } from '../components/DayBars';
 import { HeroSlides, type HeroSlide } from '../components/HeroSlides';
 import { SpendLines } from '../components/SpendLines';
-import { PortfolioSheet } from './Portfolio';
 import { ProfileButton } from '../components/ProfileButton';
 import { RecurringRow } from '../components/RecurringRow';
 import { AccountEditor } from './AccountEditor';
@@ -273,7 +272,7 @@ export function Home() {
                         key: 'invested',
                         name: 'Investments',
                         children: (
-                          <button type="button" class="fig-tile" onClick={() => nav.present((close) => <PortfolioSheet onClose={close} />)}>
+                          <button type="button" class="fig-tile" onClick={() => nav.setTab('portfolio')}>
                             <span class="card-label">Investments</span>
                             <CountUp class="fig-value num" value={invested.endValue} format={whole} />
                             <span class="fig-sub">

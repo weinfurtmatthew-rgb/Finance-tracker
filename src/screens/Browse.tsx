@@ -22,12 +22,9 @@ import { CategoryIcon } from '../components/ui';
 import type { Category } from '../types';
 import { PeopleSheet } from './People';
 import { TagsSheet } from './Tags';
-import { Plan } from '../lazy';
 import { RecapPage, RecapTeaser } from './Recap';
-import { CreditSheet } from './Credit';
 import { useCreditScores } from '../creditModel';
 import { creditBand, lastChange, utilization } from '../lib/credit';
-import { PortfolioSheet } from './Portfolio';
 import { useHoldings } from '../portfolioModel';
 import { heldPositions, holdingsValueOn } from '../lib/holdings';
 
@@ -155,13 +152,13 @@ export function Browse() {
       {
         id: 'portfolio',
         group: 'money',
-        title: 'Portfolio',
+        title: 'Investments',
         glyph: 'pie',
         hue: 'green',
         sub: holdings.size ? `${whole(invested)} · ${plural(tickers, 'holding')}` : 'Your stocks & funds, vs the S&P 500',
         value: holdings.size ? whole(invested) : undefined,
         note: holdings.size ? plural(tickers, 'holding') : undefined,
-        open: present((close) => <PortfolioSheet onClose={close} />),
+        open: () => nav.setTab('portfolio'),
       },
       {
         id: 'health',
@@ -187,7 +184,7 @@ export function Browse() {
             : 'Track your score and card use',
         value: score ? String(score) : undefined,
         note: score ? `${creditBand(score)}${scoreChange ? ` · ${scoreChange > 0 ? '+' : '−'}${Math.abs(scoreChange)} since last` : ''}` : undefined,
-        open: present((close) => <CreditSheet onClose={close} />),
+        open: () => nav.setTab('credit'),
       },
       {
         id: 'plan',
@@ -196,7 +193,7 @@ export function Browse() {
         glyph: 'calc',
         hue: 'yellow',
         sub: 'Rent, debt, savings & more',
-        open: present((close) => <Plan onClose={close} />),
+        open: () => nav.setTab('plan'),
       },
       {
         id: 'recap',

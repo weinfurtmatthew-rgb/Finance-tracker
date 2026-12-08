@@ -14,12 +14,12 @@ const CALCULATORS = [
   'Will my money last?',
 ];
 
-test('every calculator opens with your numbers filled in @smoke', async ({ app }) => {
+test('every calculator opens with your numbers filled in @smoke', async ({ app, page }) => {
   await app.importAll();
   await app.openPlan();
-  await expect(app.sheet()).toContainText('Your numbers');
+  await expect(page.locator('main')).toContainText('Your numbers');
   for (const name of CALCULATORS) {
-    await app.sheet().locator('.row', { hasText: name }).click();
+    await page.locator('main .row', { hasText: name }).click();
     if (name === 'Can I afford it?') await app.field('Price').locator('input').fill('3000');
     await expect(app.sheet().locator('.hero-card').first()).toBeVisible();
     await expect(app.sheet().locator('.hero-card').first()).not.toContainText('NaN');
@@ -30,8 +30,7 @@ test('every calculator opens with your numbers filled in @smoke', async ({ app }
 test('debt payoff compares avalanche and snowball', async ({ app, page }) => {
   await app.importFile('discover.csv');
   await app.closeSheets();
-  await app.openPlan();
-  await app.sheet().locator('.row', { hasText: 'Debt payoff' }).click();
+  await app.planCalc('Debt payoff');
   // Make the card the bigger, pricier debt so the two strategies pick different orders.
   const card = app.sheet().locator('.section', { hasText: /Discover/ });
   await card.locator('.field', { hasText: 'Balance' }).locator('input').fill('1500');
@@ -51,8 +50,7 @@ test('debt payoff compares avalanche and snowball', async ({ app, page }) => {
 
 test('can I afford it gives a verdict for a financed purchase', async ({ app }) => {
   await app.importAll();
-  await app.openPlan();
-  await app.sheet().locator('.row', { hasText: 'Can I afford it?' }).click();
+  await app.planCalc('Can I afford it?');
   await app.sheet().getByRole('tab', { name: 'Finance it' }).click();
   await app.field('Price').locator('input').fill('25000');
   await app.field('Down payment').locator('input').fill('2000');
@@ -62,8 +60,7 @@ test('can I afford it gives a verdict for a financed purchase', async ({ app }) 
 
 test('rent calculator: ranges, roommates, a listing and the landlord check @smoke', async ({ app, page }) => {
   await app.importAll();
-  await app.openPlan();
-  await app.sheet().locator('.row', { hasText: 'Rent calculator' }).click();
+  await app.planCalc('Rent calculator');
   // Known numbers, so the ranges are exact.
   await app.field('Take-home / mo').locator('input').fill('5000');
   await app.field('Other costs / mo').locator('input').fill('2500');
@@ -98,8 +95,7 @@ test('rent calculator: ranges, roommates, a listing and the landlord check @smok
 
 test('mortgage calculator: the monthly cost, PMI under 20% down, paying extra, and cash to buy', async ({ app }) => {
   await app.importAll();
-  await app.openPlan();
-  await app.sheet().locator('.row', { hasText: 'Mortgage calculator' }).click();
+  await app.planCalc('Mortgage calculator');
   // Before a price: the price that fits 28% of take-home pay.
   await expect(app.sheet().locator('.hero-card')).toContainText('A price that fits');
   // $500,000 with 20% down at 6.5% for 30 years: $2,528 principal and interest, $458 tax, $167 insurance.

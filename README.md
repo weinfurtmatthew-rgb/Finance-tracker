@@ -277,7 +277,7 @@ value follows their prices (`src/lib/holdings.ts`).
   line isn't offered again). These lines are named for what they did: "Bought FXAIX", "Sold VTI", "Dividend from VTI"
 - From its first trade, an account with holdings is worth its holdings and cash in Net Worth and its history; values
   you typed in before that still count for the days before
-- **Browse → Portfolio** (`src/lib/portfolio.ts`): everything in your investment accounts together, with how it did
+- **Browse → Investments** (`src/lib/portfolio.ts`), a page of its own: everything in your investment accounts together, with how it did
   today, this week, this month, in 6 months, this year, in a year or since you started. The gain leaves out money you
   added or took out, and the percent is time-weighted (each day's change on what was there the day before), so a
   deposit never looks like a return
@@ -356,8 +356,9 @@ value follows their prices (`src/lib/holdings.ts`).
   key figure big and light, set to the left (cents faded), a pill saying how it compares, round buttons for what you
   do there (Budgets, Transactions and Bills on Spending; Add and Free trial on Bills & Subscriptions; Play and Save
   image in Year in Review…), and the numbers that support it as tiles, the name at the top and the number at the
-  bottom (two a row, three when there are three). Money Health's ring is its figure (centered), and detail pages (a
-  category, a store, Portfolio, a holding, Credit Score, Target Mix) and Plan's calculators open on theirs the same
+  bottom (two a row, three when there are three). Investments, Credit Score and Plan are pages like these (not
+  sheets). Money Health's ring is its figure (centered), and detail pages (a
+  category, a store, a holding, Target Mix) and Plan's calculators open on theirs the same
   way, with charts in a card of their own. A page's story in sentences (Spending's month so far) sits on the page
   itself, not in a box
 - Each feature has one home: what you look at is in Browse, setup (categories, rules, duplicates, backup) is in
