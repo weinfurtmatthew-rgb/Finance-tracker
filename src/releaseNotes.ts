@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-08e',
+    date: 'December 8, 2026',
+    title: 'More at the top of Today',
+    items: [
+      'The big number on Today takes turns: what’s left to spend, your net worth and your investments. Swipe between them, or tap one to open its page.',
+      'Pull Today’s top down to see this month’s spending add up against last month’s and your budget. Push it back up to hide it.',
+    ],
+  },
+  {
     id: '2026-12-08d',
     date: 'December 8, 2026',
     title: 'Your Daily Brief',
