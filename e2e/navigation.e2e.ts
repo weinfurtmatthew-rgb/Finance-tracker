@@ -139,7 +139,8 @@ test('Activity: your cards under the total; tap one for only its transactions', 
   await expect(page.locator('.hero-pill')).toBeVisible();
   await front.scrollIntoViewIfNeeded();
   await front.focus();
-  expect(await stackTop()).toBe(top);
+  // To the pixel: the screen's intro leaves sub-pixel rounding, and a real jump is 23 px or more.
+  expect(await stackTop()).toBeCloseTo(top, 0);
   // An edge brings that card forward, showing only its transactions: it glides down to the front.
   await page.locator('.stack-card.behind').click({ position: { x: 120, y: 8 } });
   expect(await page.evaluate(() => document.getAnimations().some((a) => ((a.effect as KeyframeEffect | null)?.target as Element | null)?.classList.contains('stack-card')))).toBe(true);
