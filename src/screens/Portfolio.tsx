@@ -3,6 +3,7 @@
  * did over a period next to the S&P 500, what's worth a look, each holding, taxes, and your return since you
  * started (lib/portfolio.ts).
  */
+import type { ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { useAccounts, useMeta } from '../hooks';
 import type { Account } from '../types';
@@ -65,11 +66,14 @@ export function Investments() {
   const hasKey = !!useMeta<string>(TWELVE_DATA_KEY);
   const today = todayISO();
   const p = usePortfolio();
+  const title = (
+    <header class="large-title">
+      <h1>Investments</h1>
+    </header>
+  );
   return (
     <>
-      <header class="large-title">
-        <h1>Investments</h1>
-      </header>
+      {!p && title}
       {!p ? (
         <Empty icon="pie" title="Track your stocks and funds">
           <p>
@@ -86,13 +90,13 @@ export function Investments() {
           )}
         </Empty>
       ) : (
-        <PortfolioView p={p} accounts={accounts} hasKey={hasKey} today={today} />
+        <PortfolioView p={p} accounts={accounts} hasKey={hasKey} today={today} title={title} />
       )}
     </>
   );
 }
 
-function PortfolioView(props: { p: Portfolio; accounts: Account[]; hasKey: boolean; today: string }) {
+function PortfolioView(props: { p: Portfolio; accounts: Account[]; hasKey: boolean; today: string; title: ComponentChildren }) {
   const { p, today } = props;
   const nav = useNav();
   const prices = usePrices();
@@ -118,32 +122,35 @@ function PortfolioView(props: { p: Portfolio; accounts: Account[]; hasKey: boole
 
   return (
     <>
-      {/* The figure on the page itself (as on Net Worth), how it moved over the period you pick, then its chart. */}
-      <PageHero
-        label="Worth now"
-        amount={r.endValue}
-        pill={{
-          glyph: r.gain < 0 ? 'down' : 'trend',
-          tone: r.gain > 0 ? 'good' : r.gain < 0 ? 'bad' : 'neutral',
-          text: `${r.gain >= 0 ? '▲' : '▼'} ${whole(Math.abs(r.gain))}${r.pct != null ? ` (${pct(r.pct)})` : ''} ${label.long}`,
-        }}
-        sub={bench ? `The S&P 500: ${pct(bench.pct)} ${label.long}` : undefined}
-      />
-      <div class="chart-controls">
-        <Segmented value={period} options={PERIODS.map((x) => ({ value: x.value, label: x.label }))} onChange={setPeriod} />
-      </div>
-      {period !== '1d' && r.dates.length > 1 && (
-        <LineChart
-          title={`Your investments ${label.long}${bench ? ', and the same money in the S&P 500' : ''}`}
-          dates={points.map((i) => r.dates[i])}
-          labels={points.map((i) => formatShortDate(r.dates[i]))}
-          series={[
-            { name: 'Yours', color: 'var(--chart-1)', values: chartValues },
-            ...(bench ? [{ name: 'S&P 500', color: 'var(--chart-2)', values: benchValues }] : []),
-          ]}
-          domain={fitDomain([...chartValues, ...benchValues])}
+      {/* The panel at the top (as on Today): the figure, how it moved over the period you pick, and its chart. */}
+      <section class="page-panel" aria-label="Your investments">
+        {props.title}
+        <PageHero
+          label="Worth now"
+          amount={r.endValue}
+          pill={{
+            glyph: r.gain < 0 ? 'down' : 'trend',
+            tone: r.gain > 0 ? 'good' : r.gain < 0 ? 'bad' : 'neutral',
+            text: `${r.gain >= 0 ? '▲' : '▼'} ${whole(Math.abs(r.gain))}${r.pct != null ? ` (${pct(r.pct)})` : ''} ${label.long}`,
+          }}
+          sub={bench ? `The S&P 500: ${pct(bench.pct)} ${label.long}` : undefined}
         />
-      )}
+        <div class="chart-controls">
+          <Segmented value={period} options={PERIODS.map((x) => ({ value: x.value, label: x.label }))} onChange={setPeriod} />
+        </div>
+        {period !== '1d' && r.dates.length > 1 && (
+          <LineChart
+            title={`Your investments ${label.long}${bench ? ', and the same money in the S&P 500' : ''}`}
+            dates={points.map((i) => r.dates[i])}
+            labels={points.map((i) => formatShortDate(r.dates[i]))}
+            series={[
+              { name: 'Yours', color: 'var(--panel-line)', values: chartValues },
+              ...(bench ? [{ name: 'S&P 500', color: 'var(--panel-line-2)', values: benchValues }] : []),
+            ]}
+            domain={fitDomain([...chartValues, ...benchValues])}
+          />
+        )}
+      </section>
       <StatStrip
         stats={[
           { label: p.flows.some((f) => f < 0) ? 'Put in, less taken out' : 'Put in', value: whole(all.added), sub: `since ${formatShortDate(p.first)}` },
