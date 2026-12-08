@@ -15,6 +15,7 @@ import { CategoryLabel, Money, Section } from '../components/ui';
 import { ColumnChart, RankedBars, compactMoney } from '../components/charts';
 import { BudgetMeter, budgetStatusText } from '../components/BudgetMeter';
 import { SummaryCard } from '../components/SummaryCard';
+import { MonthNav, PageHero, QuickActions, StatStrip } from '../components/Page';
 import { BudgetsEditor } from './BudgetsEditor';
 import { CategoryDetail } from './CategoryDetail';
 
@@ -62,59 +63,64 @@ export function Spending() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8);
 
+  const over = budgetSpent > budgetTotal;
+  const dollars = (cents: number) => Math.round(cents / 100) * 100;
   return (
     <>
       <header class="large-title">
         <h1>Spending</h1>
       </header>
-      <div class="month-switch" role="group" aria-label="Month">
-        <button type="button" class="icon-button" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}>
-          ‹
-        </button>
-        <strong>{monthLabel(month)}</strong>
-        <button type="button" class="icon-button" aria-label="Next month" disabled={isCurrent} onClick={() => setMonth(addMonths(month, 1))}>
-          ›
-        </button>
-      </div>
+      <MonthNav month={month} onChange={setMonth} latest={current} step={addMonths} />
 
       {budgets.length > 0 ? (
-        <button type="button" class="hero-card" onClick={editBudgets}>
-          <span class="card-label">{budgetSpent > budgetTotal ? 'Over budget' : isCurrent ? 'Left to spend' : 'Left in budget'}</span>
-          <span class={`hero-number ${budgetSpent > budgetTotal ? 'neg-text' : ''}`}>{formatMoney(Math.abs(budgetTotal - budgetSpent), { whole: true })}</span>
-          <span class="card-sub">
-            {formatMoney(budgetSpent, { whole: true })} of {formatMoney(budgetTotal, { whole: true })} budgeted
-            {isCurrent && ` · ${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}
-          </span>
-        </button>
+        <PageHero
+          label={over ? 'Over budget' : isCurrent ? 'Left to spend' : 'Left in budget'}
+          amount={dollars(Math.abs(budgetTotal - budgetSpent))}
+          negative={over}
+          pill={{
+            text: `${formatMoney(budgetSpent, { whole: true })} of ${formatMoney(budgetTotal, { whole: true })} budgeted${isCurrent ? ` · ${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}`,
+            glyph: over ? 'alert' : 'pie',
+            tone: over ? 'bad' : 'neutral',
+          }}
+        />
       ) : (
-        <div class="hero-card">
-          <span class="card-label">Spent in {monthLabel(month, { short: true }).split(' ')[0]}</span>
-          <span class="hero-number">{formatMoney(spent, { whole: true })}</span>
-          <span class="card-sub">
-            {formatMoney(m?.everyday ?? 0, { whole: true })} everyday · {formatMoney(bills, { whole: true })} bills
-          </span>
-        </div>
+        <PageHero
+          label={`Spent in ${monthLabel(month, { short: true }).split(' ')[0]}`}
+          amount={dollars(spent)}
+          pill={{ text: `${formatMoney(m?.everyday ?? 0, { whole: true })} everyday · ${formatMoney(bills, { whole: true })} bills` }}
+        />
       )}
 
-      <div class="kpis">
-        <button type="button" class="kpi" onClick={() => nav.showActivity({ month })}>
-          <span class="card-label">Spent</span>
-          <CountUp class="kpi-value" value={spent} format={tile} />
-          <span class="card-sub">{formatMoney(total(addMonths(month, -1)), { whole: true })} the month before</span>
-        </button>
-        <button type="button" class="kpi" onClick={() => nav.setTab('recurring')}>
-          <span class="card-label">Bills paid</span>
-          <CountUp class="kpi-value" value={bills} format={tile} />
-          <span class="card-sub">{isCurrent ? `${formatMoney(stillDue, { whole: true })} still due` : 'rent, utilities & subscriptions'}</span>
-        </button>
-        <button type="button" class="kpi" onClick={() => nav.setTab('accounts')}>
-          <span class="card-label">Net worth</span>
-          <CountUp class="kpi-value" value={netWorth} format={tile} />
-          <span class="card-sub">
-            {nwChange >= 0 ? '▲' : '▼'} {tile(Math.abs(nwChange))} this month
-          </span>
-        </button>
-      </div>
+      <QuickActions
+        actions={[
+          { label: 'Budgets', glyph: 'pie', aria: budgets.length ? 'Edit budgets' : 'Set up budgets', onClick: editBudgets },
+          { label: 'Transactions', glyph: 'list', aria: `Transactions in ${monthLabel(month)}`, onClick: () => nav.showActivity({ month }) },
+          { label: 'Bills', glyph: 'repeat', aria: 'Bills & Subscriptions', onClick: () => nav.setTab('recurring') },
+        ]}
+      />
+
+      <StatStrip
+        stats={[
+          {
+            label: 'Spent',
+            value: <CountUp value={spent} format={tile} />,
+            sub: `${formatMoney(total(addMonths(month, -1)), { whole: true })} the month before`,
+            onClick: () => nav.showActivity({ month }),
+          },
+          {
+            label: 'Bills paid',
+            value: <CountUp value={bills} format={tile} />,
+            sub: isCurrent ? `${formatMoney(stillDue, { whole: true })} still due` : 'rent, utilities & subscriptions',
+            onClick: () => nav.setTab('recurring'),
+          },
+          {
+            label: 'Net worth',
+            value: <CountUp value={netWorth} format={tile} />,
+            sub: `${nwChange >= 0 ? '▲' : '▼'} ${tile(Math.abs(nwChange))} this month`,
+            onClick: () => nav.setTab('accounts'),
+          },
+        ]}
+      />
 
       {txns.length > 0 && <SummaryCard month={month} />}
 

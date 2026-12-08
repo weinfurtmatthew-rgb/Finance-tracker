@@ -8,6 +8,7 @@ import { recapCards, type RecapCard } from '../lib/recapCards';
 import { formatMoney } from '../lib/money';
 import { useRecap, useRecapYears } from '../recapModel';
 import { CategoryLabel, Dotted, Section, Sheet } from '../components/ui';
+import { QuickActions } from '../components/Page';
 import { ColumnChart, RankedBars } from '../components/charts';
 
 /** Choices for the period: this year so far, the last 12 months, and each earlier year with data. */
@@ -118,11 +119,6 @@ export function RecapPage(props: { onClose: () => void; initialKey?: string }) {
             <option value={p.key}>{p.period.label}</option>
           ))}
         </select>
-        {recap && recap.days > 0 && (
-          <button type="button" class="pill primary" onClick={() => nav.present((close) => <RecapStories period={period} onClose={close} />)}>
-            ▶ Play your year
-          </button>
-        )}
       </div>
       {!recap ? null : recap.days === 0 ? (
         <p class="section-footer intro">No transactions {period.phrase} yet.</p>
@@ -130,6 +126,18 @@ export function RecapPage(props: { onClose: () => void; initialKey?: string }) {
         <>
           {recap.days < 90 && <p class="section-footer intro">Based on {recap.days} days of data so far. It fills in as you import more.</p>}
           <RecapCardView card={cards[0]} />
+          <QuickActions
+            actions={[
+              {
+                label: 'Play',
+                glyph: 'play',
+                primary: true,
+                aria: 'Play your year',
+                onClick: () => nav.present((close) => <RecapStories period={period} onClose={close} />),
+              },
+              { label: 'Save image', glyph: 'download', aria: 'Save as image', onClick: () => void saveRecapImage(recap, cards) },
+            ]}
+          />
           <MonthsChart recap={recap} />
           {cards.slice(1).map((c) =>
             c.key === 'categories' ? (
@@ -154,11 +162,6 @@ export function RecapPage(props: { onClose: () => void; initialKey?: string }) {
               <RecapCardView card={c} />
             ),
           )}
-          <Section>
-            <button type="button" class="row link-row" onClick={() => void saveRecapImage(recap, cards)}>
-              Save as Image
-            </button>
-          </Section>
         </>
       )}
     </Sheet>

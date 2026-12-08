@@ -25,6 +25,7 @@ import {
 import { owedByPerson, owedItems } from '../lib/lines';
 import { categorize, payeeHistory } from '../lib/categorize';
 import { BigAmount, CategoryIcon, CategorySelect, Empty, Field, Money, Row, Section, Segmented, Sheet, Toggle } from '../components/ui';
+import { PageHero, QuickActions } from '../components/Page';
 import { TransactionEditor } from './TransactionEditor';
 import { OwedSheet, settle } from './Owed';
 
@@ -172,18 +173,18 @@ export function PeopleSheet(props: { onClose: () => void }) {
   const owedTotal = owed.reduce((s, p) => s + p.total, 0);
   return (
     <Sheet title="People" onClose={props.onClose}>
-      <Section>
-        {/* Money people owe you lives here too: most of it is settled through these same apps. */}
-        <Row
-          title="Owed to You"
-          subtitle={owed.length ? `From ${owed.length} ${owed.length === 1 ? 'person' : 'people'}` : 'Nobody owes you right now'}
-          detail={owedTotal ? formatMoney(owedTotal) : undefined}
-          onClick={() => nav.present((close) => <OwedSheet onClose={close} />)}
-        />
-        <button type="button" class="row link-row" onClick={() => nav.present((close) => <LogPayment onClose={close} />)}>
-          ＋ Log a Payment
-        </button>
-      </Section>
+      {/* Money people owe you lives here too: most of it is settled through these same apps. */}
+      <PageHero
+        label="Owed to you"
+        amount={owedTotal}
+        pill={{ glyph: 'users', text: owed.length ? `From ${owed.length} ${owed.length === 1 ? 'person' : 'people'}` : 'Nobody owes you right now' }}
+      />
+      <QuickActions
+        actions={[
+          { label: 'Log payment', glyph: 'plus', primary: true, aria: 'Log a payment', onClick: () => nav.present((close) => <LogPayment onClose={close} />) },
+          { label: 'Owed to you', glyph: 'receipt', aria: 'Owed to You', onClick: () => nav.present((close) => <OwedSheet onClose={close} />) },
+        ]}
+      />
       {list.length ? (
         <Section title="People" footer="From Venmo, Cash App and Apple Cash, bank lines like “VENMO *ALEX SMITH”, and Owed to You.">
           {list.map((p) => (

@@ -210,6 +210,32 @@ const SHAPES = {
     </>
   ),
   box: () => <path d="M3.5 7.5L12 3.2l8.5 4.3v9L12 20.8l-8.5-4.3zM3.5 7.5l8.5 4.3 8.5-4.3M12 11.8v9" />,
+  // Settings' pages: a reminder, putting a backup back, taking an import back, copies, a file out, storage,
+  // headlines, rules that file things for you, and tidying up.
+  bell: () => <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2.2H4.4zM10 21a2.2 2.2 0 0 0 4 0" />,
+  download: () => <path d="M12 4v11M8 11l4 4 4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />,
+  undo: () => <path d="M9 14L4.5 9.5 9 5M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3" />,
+  copy: () => (
+    <>
+      <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" />
+      <path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" />
+    </>
+  ),
+  fileOut: () => <path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9zM13.5 3.5V9H19M12 17.5v-6M9.4 14.1l2.6-2.6 2.6 2.6" />,
+  database: () => (
+    <>
+      <ellipse cx="12" cy="6" rx="7" ry="2.8" />
+      <path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" />
+    </>
+  ),
+  news: () => (
+    <>
+      <rect x="3.5" y="4.5" width="13.5" height="15" rx="2" />
+      <path d="M17 8.5h3.5v9a2 2 0 0 1-4 0M7 9h6.5M7 12.5h6.5M7 16h4" />
+    </>
+  ),
+  wand: () => <path d="M4.5 19.5l10.2-10.2 2 2L6.5 21.5zM15 3v2.6M20.5 8.5h-2.6M18.9 4.6l-1.7 1.7M12.3 4.6l1.1 1.1" />,
+  broom: () => <path d="M15 3l-4 8M7.2 10.4l7.6 3.6-2.2 6.5c-3.4 0-6.7-2.1-8.1-5.2zM9.6 15.6l-1.4 2.6" />,
 } satisfies Record<string, () => JSX.Element>;
 
 export type GlyphName = keyof typeof SHAPES;

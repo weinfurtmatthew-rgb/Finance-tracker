@@ -7,6 +7,7 @@ import { useTrades } from '../portfolioModel';
 import { syncPrices, testKey, usePriceSync } from '../priceSync';
 import { explainPriceError, PRICE_PROBLEMS, PriceError, TWELVE_DATA_KEY } from '../lib/twelveData';
 import { ActionSheet, Field, Row, Section, Sheet } from '../components/ui';
+import { Glyph } from '../components/icons';
 
 export const SIGN_UP_URL = 'https://twelvedata.com/register';
 
@@ -23,6 +24,7 @@ export function StockPricesRow() {
       footer="Prices for the stocks, ETFs and funds in your investment accounts, from Twelve Data with a free key of your own. Only ticker symbols are sent."
     >
       <Row
+        icon={<Glyph name="trend" />}
         title="Twelve Data"
         subtitle={key ? (sync.error ? PRICE_PROBLEMS[sync.error.kind] : sync.running ? 'Updating prices…' : `${sync.used} of 800 requests used today`) : 'Off'}
         detail={key ? 'On' : undefined}
@@ -74,6 +76,7 @@ export function StockPricesSheet(props: { onClose: () => void }) {
 
   return (
     <Sheet
+      look="plain"
       title="Stock Prices"
       onClose={props.onClose}
       onSave={key ? undefined : save}
@@ -90,18 +93,19 @@ export function StockPricesSheet(props: { onClose: () => void }) {
       {key ? (
         <>
           <Section footer="The free plan allows 800 requests a day and 8 a minute. A holding’s first prices take 3, and each update after that 1, about every 4 hours while the market is open.">
-            <Row title="Key" detail={`•••• ${key.slice(-4)}`} chevron={false} />
-            <Row title="Requests Today" detail={`${sync.used} of 800`} chevron={false} />
-            <Row title="Last Updated" detail={sync.running ? 'Updating…' : sync.lastRun ? time(sync.lastRun) : '—'} chevron={false} />
+            <Row icon={<Glyph name="key" />} title="Key" detail={`•••• ${key.slice(-4)}`} chevron={false} />
+            <Row icon={<Glyph name="bars" />} title="Requests Today" detail={`${sync.used} of 800`} chevron={false} />
+            <Row icon={<Glyph name="clock" />} title="Last Updated" detail={sync.running ? 'Updating…' : sync.lastRun ? time(sync.lastRun) : '—'} chevron={false} />
             {sync.error && <div class="row row-note">{explainPriceError(new PriceError(sync.error.kind, sync.error.message))}</div>}
             <Row
+              icon={<Glyph name="repeat" />}
               title="Update Prices Now"
               subtitle={trades.length ? undefined : 'Add holdings to an investment account first'}
               onClick={() => void syncPrices({ force: true })}
             />
           </Section>
           <Section>
-            <Row title="Remove Key" danger chevron={false} onClick={() => setConfirmRemove(true)} />
+            <Row icon={<Glyph name="close" />} title="Remove Key" danger chevron={false} onClick={() => setConfirmRemove(true)} />
           </Section>
         </>
       ) : (

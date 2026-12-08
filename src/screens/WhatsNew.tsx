@@ -5,7 +5,7 @@ import { RELEASES, type Release } from '../releaseNotes';
 export function WhatsNewSheet(props: { releases?: Release[]; onClose: () => void }) {
   const releases = props.releases ?? RELEASES;
   return (
-    <Sheet title="What’s New" onClose={props.onClose} readable>
+    <Sheet look="plain" title="What’s New" onClose={props.onClose} readable>
       <div class="prose whats-new">
         {releases.map((r) => (
           <section aria-label={r.title}>

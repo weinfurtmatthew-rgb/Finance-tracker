@@ -9,8 +9,8 @@ import { KINDS, monthlyCost, type UpcomingItem } from '../lib/recurring';
 import { dismissAlert } from '../lib/recurringActions';
 import { Empty, Money, Section, Segmented } from '../components/ui';
 import { RecurringRow } from '../components/RecurringRow';
+import { PageHero, QuickActions, StatStrip } from '../components/Page';
 import { BillCalendar } from '../components/BillCalendar';
-import { Icons } from '../components/icons';
 import { RecurringEditor } from './RecurringEditor';
 import { RecurringReview } from './RecurringReview';
 import { RecurringDetail } from './RecurringDetail';
@@ -78,82 +78,88 @@ export function Recurring() {
   const cancelled = model.statuses.filter((s) => s.rec.status === 'cancelled');
   const totalSaved = cancelled.reduce((s, x) => s + (x.saved ?? 0), 0);
   const nothing = model.recurring.length === 0;
+  // Suggestions to confirm, and price and trial alerts.
+  const alertCards = (
+    <>
+        {model.suggestions.length > 0 && (
+          <button type="button" class="callout" onClick={review}>
+            <strong>
+              Found {model.suggestions.length} possible recurring charge{model.suggestions.length === 1 ? '' : 's'}
+            </strong>
+            <p>Tap to review and confirm them.</p>
+          </button>
+        )}
+        {model.alerts.map((a) => (
+          <AlertCard key={a.key} alert={a} />
+        ))}
+    </>
+  );
+
+  // What you do here, as round buttons: on the empty page too (in place of its own).
+  const actions = (
+    <QuickActions
+      actions={[
+        { label: 'Add', glyph: 'plus', aria: 'Add recurring', onClick: () => add() },
+        { label: 'Free trial', glyph: 'hourglass', aria: 'Track a free trial', onClick: () => add('trial') },
+        ...(model.suggestions.length
+          ? [{ label: 'Review', glyph: 'check' as const, badge: model.suggestions.length, aria: `Review ${model.suggestions.length} possible`, onClick: review }]
+          : []),
+      ]}
+    />
+  );
 
   return (
     <>
       <header class="large-title">
-        <h1>Recurring</h1>
-        <button type="button" class="icon-button" aria-label="Add recurring" onClick={() => add()}>
-          {Icons.plus()}
-        </button>
+        <h1>Bills &amp; Subscriptions</h1>
       </header>
 
-      {model.suggestions.length > 0 && (
-        <button type="button" class="callout" onClick={review}>
-          <strong>
-            Found {model.suggestions.length} possible recurring charge{model.suggestions.length === 1 ? '' : 's'}
-          </strong>
-          <p>Tap to review and confirm them.</p>
-        </button>
-      )}
-      {model.alerts.map((a) => (
-        <AlertCard key={a.key} alert={a} />
-      ))}
-
-      {nothing ? (
-        <Empty icon="repeat" title="No recurring items yet">
-          <p>
-            {model.suggestions.length
-              ? 'Review the suggestions above. They come from the transactions you imported.'
-              : 'Import a few months of transactions and the app will find your subscriptions, bills and paychecks. You can also add them yourself.'}
-          </p>
-          <div class="button-stack">
-            <button type="button" class="button" onClick={() => add()}>
-              Add Manually
-            </button>
-            <button type="button" class="button" onClick={() => add('trial')}>
-              Track a Free Trial
-            </button>
-          </div>
-        </Empty>
-      ) : (
+      {nothing && (
         <>
-          <div class="cards">
-            <div class="card">
-              <span class="card-label">Monthly cost</span>
-              <Money cents={model.monthly} whole class="card-value" />
-              <span class="card-sub">subscriptions, bills &amp; loans</span>
-            </div>
-            <div class="card">
-              <span class="card-label">Yearly cost</span>
-              <Money cents={model.monthly * 12} whole class="card-value" />
-              <span class="card-sub">
-                <Money cents={model.monthlySubscriptions * 12} whole /> is subscriptions
-              </span>
-            </div>
-            <div class="card">
-              <span class="card-label">Due this month</span>
-              <Money cents={model.dueThisMonth.total} whole class="card-value" />
-              <span class="card-sub">
-                {model.dueThisMonth.count} payment{model.dueThisMonth.count === 1 ? '' : 's'} left
-              </span>
-            </div>
-            {model.cashFlow ? (
-              <div class="card">
-                <span class="card-label">Left after bills</span>
-                <Money cents={model.cashFlow.left} whole class={`card-value ${model.cashFlow.left < 0 ? 'neg-text' : ''}`} />
-                <span class="card-sub">
-                  until payday {formatShortDate(model.cashFlow.payday)} · <Money cents={model.cashFlow.cash} whole /> in checking − <Money cents={model.cashFlow.bills} whole /> bills
-                </span>
-              </div>
-            ) : (
-              <button type="button" class="card" onClick={() => add('income')}>
-                <span class="card-label">Left after bills</span>
-                <span class="card-value muted">—</span>
-                <span class="card-sub link">Add your paycheck to see this</span>
-              </button>
-            )}
-          </div>
+          {actions}
+          {alertCards}
+          <Empty icon="repeat" title="No recurring items yet">
+            <p>
+              {model.suggestions.length
+                ? 'Review the suggestions above. They come from the transactions you imported.'
+                : 'Import a few months of transactions and the app will find your subscriptions, bills and paychecks. You can also add them yourself.'}
+            </p>
+          </Empty>
+        </>
+      )}
+      {nothing ? null : (
+        <>
+          <PageHero
+            label="Monthly cost"
+            amount={Math.round(model.monthly / 100) * 100}
+            pill={{
+              glyph: 'repeat',
+              text: `${formatMoney(model.monthly * 12, { whole: true })} a year · ${formatMoney(model.monthlySubscriptions * 12, { whole: true })} in subscriptions`,
+            }}
+            sub="Subscriptions, bills and loans, every month"
+          />
+          {actions}
+          <StatStrip
+            stats={[
+              {
+                label: 'Due this month',
+                value: <Money cents={model.dueThisMonth.total} whole />,
+                sub: `${model.dueThisMonth.count} payment${model.dueThisMonth.count === 1 ? '' : 's'} left`,
+              },
+              model.cashFlow
+                ? {
+                    label: 'Left after bills',
+                    value: <Money cents={model.cashFlow.left} whole class={model.cashFlow.left < 0 ? 'neg-text' : ''} />,
+                    sub: (
+                      <>
+                        until payday {formatShortDate(model.cashFlow.payday)} · <Money cents={model.cashFlow.cash} whole /> in checking − <Money cents={model.cashFlow.bills} whole /> bills
+                      </>
+                    ),
+                  }
+                : { label: 'Left after bills', value: '—', sub: 'Add your paycheck to see this', onClick: () => add('income') },
+            ]}
+          />
+          {alertCards}
 
           <div class="view-switch">
             <Segmented

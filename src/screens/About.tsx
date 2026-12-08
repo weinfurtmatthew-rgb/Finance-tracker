@@ -1,5 +1,6 @@
 import { useNav } from '../nav';
 import { Row, Section, Sheet } from '../components/ui';
+import { Glyph } from '../components/icons';
 import { IconChip } from '../components/icons';
 import { ImportFlow } from '../lazy';
 import { Onboarding } from './Onboarding';
@@ -10,7 +11,7 @@ export const versionLabel = () => (__BUILD_COMMIT__ ? `${__APP_VERSION__} (${__B
 /** The privacy policy, in plain words. Everything here is true of how the app is built; keep it that way. */
 export function PrivacySheet(props: { onClose: () => void }) {
   return (
-    <Sheet title="Privacy" onClose={props.onClose} readable>
+    <Sheet look="plain" title="Privacy" onClose={props.onClose} readable>
       <div class="prose">
         <p class="prose-lead">Your financial data never leaves this phone. There’s no account, no server and no tracking.</p>
 
@@ -78,19 +79,19 @@ export function AboutSheet(props: { onClose: () => void }) {
       </div>
     ));
   return (
-    <Sheet title="About" onClose={props.onClose}>
+    <Sheet look="plain" title="About" onClose={props.onClose}>
       <div class="about-head">
         <IconChip name="shield" hue="green" size="lg" />
         <h2>Finance Tracker</h2>
         <p class="muted">Private money tracking that stays on your phone.</p>
       </div>
       <Section>
-        <Row title="Version" detail={versionLabel()} chevron={false} />
-        <Row title="Built" detail={new Date(`${__BUILD_DATE__}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })} chevron={false} />
+        <Row icon={<Glyph name="info" />} title="Version" detail={versionLabel()} chevron={false} />
+        <Row icon={<Glyph name="wrench" />} title="Built" detail={new Date(`${__BUILD_DATE__}T12:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })} chevron={false} />
       </Section>
       <Section>
-        <Row title="Privacy" onClick={() => nav.present((close) => <PrivacySheet onClose={close} />)} />
-        <Row title="Show the Intro Again" onClick={showIntro} />
+        <Row icon={<Glyph name="shield" />} title="Privacy" onClick={() => nav.present((close) => <PrivacySheet onClose={close} />)} />
+        <Row icon={<Glyph name="play" />} title="Show the Intro Again" onClick={showIntro} />
       </Section>
     </Sheet>
   );

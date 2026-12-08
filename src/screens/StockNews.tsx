@@ -12,6 +12,7 @@ import { AV_SIGN_UP_URL } from '../lib/alphaVantage';
 import { TWELVE_DATA_KEY } from '../lib/twelveData';
 import { todayISO } from '../lib/dates';
 import { ActionSheet, Field, Row, Section, Sheet, Toggle } from '../components/ui';
+import { Glyph } from '../components/icons';
 
 /** What stopped headlines, in a line. */
 export const NEWS_PROBLEMS: Record<NewsErrorKind, string> = {
@@ -33,6 +34,7 @@ export function StockNewsRow() {
       footer="Headlines about the companies you hold, in the morning summary, from Alpha Vantage with a free key of your own. Only ticker symbols are sent."
     >
       <Row
+        icon={<Glyph name="news" />}
         title="Alpha Vantage"
         subtitle={key ? (stopped ? NEWS_PROBLEMS[stopped] : 'Headlines each morning') : 'Off'}
         detail={key ? 'On' : undefined}
@@ -65,7 +67,7 @@ export function StockNewsSheet(props: { onClose: () => void }) {
   };
 
   return (
-    <Sheet title="Stock News" onClose={props.onClose} onSave={key ? undefined : save} saveDisabled={!typed}>
+    <Sheet look="plain" title="Stock News" onClose={props.onClose} onSave={key ? undefined : save} saveDisabled={!typed}>
       <div class="prose">
         <p class="prose-lead">Headlines about the companies you hold come from Alpha Vantage, free with a key of your own.</p>
         <p>
@@ -77,11 +79,11 @@ export function StockNewsSheet(props: { onClose: () => void }) {
       {key ? (
         <>
           <Section footer="The free plan allows 25 requests a day: 1 a company each morning.">
-            <Row title="Key" detail={`•••• ${key.slice(-4)}`} chevron={false} />
+            <Row icon={<Glyph name="key" />} title="Key" detail={`•••• ${key.slice(-4)}`} chevron={false} />
             {stopped && <div class="row row-note">{NEWS_PROBLEMS[stopped]}</div>}
           </Section>
           <Section>
-            <Row title="Remove Key" danger chevron={false} onClick={() => setConfirmRemove(true)} />
+            <Row icon={<Glyph name="close" />} title="Remove Key" danger chevron={false} onClick={() => setConfirmRemove(true)} />
           </Section>
         </>
       ) : (
@@ -115,7 +117,7 @@ export function StockNewsSheet(props: { onClose: () => void }) {
       )}
       {priceKey && (
         <Section footer="Press releases from the companies you hold, from Twelve Data with your price key: 1 request a company each morning.">
-          <Toggle label="Company Announcements" checked={announcements} onChange={(on) => void setMeta(ANNOUNCEMENTS, on)} />
+          <Toggle icon={<Glyph name="bell" />} label="Company Announcements" checked={announcements} onChange={(on) => void setMeta(ANNOUNCEMENTS, on)} />
         </Section>
       )}
       {confirmRemove && (

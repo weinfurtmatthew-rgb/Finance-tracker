@@ -11,7 +11,7 @@ test('imports checking, card and savings files @smoke', async ({ app, page }) =>
   await expect(app.txnRows('Internet Payment').first()).toContainText('Credit Card Payment');
   await expect(app.txnRows('Netflix').first()).toContainText('Subscriptions');
   await app.tab('Spending');
-  await expect(page.locator('.kpi').first()).toContainText('Spent');
+  await expect(page.locator('.stat').first()).toContainText('Spent');
 });
 
 test('re-importing the same file skips every duplicate', async ({ app, page }) => {

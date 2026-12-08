@@ -29,6 +29,8 @@ export function Sheet(props: {
   closeLabel?: string;
   /** For sheets of plain text: the body takes keyboard focus so it can be scrolled without a touch screen. */
   readable?: boolean;
+  /** Settings' pages: lists with no boxes or lines and a line icon on each row, like Settings' first page. */
+  look?: 'plain';
   children: ComponentChildren;
 }) {
   const layer = useContext(SheetLayerContext);
@@ -90,7 +92,7 @@ export function Sheet(props: {
   );
   return (
     <div class={`sheet-backdrop ${shown ? 'shown' : ''}`}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label={props.title} ref={sheet}>
+      <div class={`sheet${props.look ? ` ${props.look}` : ''}`} role="dialog" aria-modal="true" aria-label={props.title} ref={sheet}>
         <div class="sheet-top" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span class="sheet-grabber" aria-hidden="true" />
           <header class="sheet-header">

@@ -13,6 +13,18 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-08b',
+    date: 'December 8, 2026',
+    title: 'Browse and Settings, made over',
+    items: [
+      'Every page in Browse opens on its key number, big and centered, with how it compares just under it, like Activity and Net Worth: Spending, Bills & Subscriptions, Money Health, Budgets, Portfolio, Credit Score, Plan, People, Trips & Tags and more.',
+      'Round buttons for what you do on each page, like Budgets on Spending, Add on Bills & Subscriptions and Play in Year in Review, and one strip of numbers in place of the boxed tiles.',
+      'Money Health opens on its ring, with the seven parts in one list.',
+      'Every page in Settings now looks like its first one: a line icon on each row, and no boxes.',
+      'The Recurring page is now called Bills & Subscriptions everywhere.',
+    ],
+  },
+  {
     id: '2026-12-08a',
     date: 'December 8, 2026',
     title: 'Smoother all round',

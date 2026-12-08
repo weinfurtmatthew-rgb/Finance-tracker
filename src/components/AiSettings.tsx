@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { enableAi, removeAi, useAi } from '../ai/client';
 import { ActionSheet, Row, Section } from './ui';
+import { Glyph } from './icons';
 
 const mb = (bytes?: number) => (bytes ? `${Math.round(bytes / 1e6)} MB` : '');
 
@@ -12,10 +13,10 @@ export function AiSettings() {
 
   return (
     <Section title="On-device AI" footer={footer}>
-      {ai.phase === 'checking' && <Row title="Checking…" chevron={false} />}
-      {ai.phase === 'unavailable' && <Row title="Not Available" subtitle="Not included in this copy of the app" chevron={false} />}
+      {ai.phase === 'checking' && <Row icon={<Glyph name="spark" />} title="Checking…" chevron={false} />}
+      {ai.phase === 'unavailable' && <Row icon={<Glyph name="spark" />} title="Not Available" subtitle="Not included in this copy of the app" chevron={false} />}
       {ai.phase === 'off' && (
-        <Row title="Download On-Device AI" subtitle="Category suggestions and questions in your own words." detail={mb(ai.sizeBytes)} onClick={() => void enableAi()} />
+        <Row icon={<Glyph name="download" />} title="Download On-Device AI" subtitle="Category suggestions and questions in your own words." detail={mb(ai.sizeBytes)} onClick={() => void enableAi()} />
       )}
       {ai.phase === 'downloading' && (
         <div class="row">
@@ -32,15 +33,15 @@ export function AiSettings() {
       )}
       {ai.phase === 'ready' && (
         <>
-          <Row title="Categorizing & Questions" subtitle="Suggests categories; understands questions in your own words" detail="On ✓" chevron={false} />
-          <Row title="Remove AI from This Phone" danger chevron={false} onClick={() => setConfirm(true)} />
+          <Row icon={<Glyph name="spark" />} title="Categorizing & Questions" subtitle="Suggests categories; understands questions in your own words" detail="On ✓" chevron={false} />
+          <Row icon={<Glyph name="close" />} title="Remove AI from This Phone" danger chevron={false} onClick={() => setConfirm(true)} />
         </>
       )}
       {ai.phase === 'error' && (
         <>
-          <Row title="AI Couldn’t Start" subtitle={ai.error} chevron={false} />
-          <Row title="Try Again" onClick={() => void enableAi()} />
-          <Row title="Remove AI from This Phone" danger chevron={false} onClick={() => setConfirm(true)} />
+          <Row icon={<Glyph name="alert" />} title="AI Couldn’t Start" subtitle={ai.error} chevron={false} />
+          <Row icon={<Glyph name="repeat" />} title="Try Again" onClick={() => void enableAi()} />
+          <Row icon={<Glyph name="close" />} title="Remove AI from This Phone" danger chevron={false} onClick={() => setConfirm(true)} />
         </>
       )}
       {confirm && (

@@ -80,7 +80,7 @@ test('Cash App: what was this, people, log an Apple Cash payment, ask', async ({
   await app.tab('Browse');
   await app.browseCard('People').click();
   await expect(app.sheet().locator('.row', { hasText: 'Morgan Diaz' })).toContainText('sent $40');
-  await app.sheet().getByRole('button', { name: '＋ Log a Payment' }).click();
+  await app.sheet().getByRole('button', { name: 'Log a payment' }).click();
   await app.field(/^App/).locator('select').selectOption('applecash');
   await app.sheet().getByLabel('Amount').fill('15');
   await app.field(/^To/).locator('input').fill('Riley Chen');

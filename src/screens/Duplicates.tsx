@@ -49,7 +49,7 @@ export function DuplicatesSheet(props: { onClose: () => void }) {
   }, [pairs]);
 
   return (
-    <Sheet title="Duplicate Imports" onClose={props.onClose}>
+    <Sheet look="plain" title="Duplicate Imports" onClose={props.onClose}>
       {!pairs.length ? (
         <Empty icon="check" title="No duplicates">
           <p>Nothing was imported twice. Importing the same month again, in any file format, is safe: matches are skipped.</p>

@@ -4,6 +4,7 @@ import { useCategories, useRules } from '../hooks';
 import { useNav } from '../nav';
 import type { Rule } from '../types';
 import { Empty, Field, Row, Section, Sheet, Toggle, CategorySelect, categoryText } from '../components/ui';
+import { Glyph } from '../components/icons';
 
 function RuleEditor(props: { rule?: Rule; onClose: () => void }) {
   const nav = useNav();
@@ -47,7 +48,7 @@ function RuleEditor(props: { rule?: Rule; onClose: () => void }) {
   };
 
   return (
-    <Sheet title={r ? 'Edit Rule' : 'New Rule'} onClose={props.onClose} onSave={save} saveDisabled={!match.trim() || (!payee.trim() && !categoryId)}>
+    <Sheet look="plain" title={r ? 'Edit Rule' : 'New Rule'} onClose={props.onClose} onSave={save} saveDisabled={!match.trim() || (!payee.trim() && !categoryId)}>
       <Section title="When the bank description contains" footer="Not case sensitive. For example “NETFLIX” or “SHELL OIL”.">
         <Field label="Text">
           <input value={match} onInput={(e) => setMatch((e.target as HTMLInputElement).value)} autoFocus={!r} />
@@ -86,7 +87,7 @@ export function RulesSheet(props: { onClose: () => void }) {
   const cats = new Map(categories.map((c) => [c.id, c]));
   const edit = (r?: Rule) => nav.present((close) => <RuleEditor rule={r} onClose={close} />);
   return (
-    <Sheet title="Rules" onClose={props.onClose}>
+    <Sheet look="plain" title="Rules" onClose={props.onClose}>
       {rules.length === 0 ? (
         <Empty icon="spark" title="No rules yet">
           <p>When you change the category of an imported transaction, the app offers to make a rule, so the next import gets it right automatically.</p>
@@ -107,6 +108,9 @@ export function RulesSheet(props: { onClose: () => void }) {
       )}
       <Section>
         <button type="button" class="row link-row" onClick={() => edit()}>
+          <span class="row-icon">
+            <Glyph name="plus" />
+          </span>
           Add Rule
         </button>
       </Section>
