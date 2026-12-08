@@ -69,6 +69,8 @@ test('rent calculator: ranges, roommates, a listing and the landlord check @smok
   await app.field('Other costs / mo').locator('input').fill('2500');
   await app.field('Save / mo').locator('input').fill('1000');
   await expect(app.sheet().locator('.hero-card')).toContainText('$1,500/mo');
+  // Typed over (the field showed its own grouped amount), and grouped again once you've moved on.
+  await expect(app.field('Take-home / mo').locator('input')).toHaveValue('5,000');
   await expect(app.sheet().locator('.rent-range-row', { hasText: 'Cheap' })).toContainText('up to $1,000/mo');
   await page.screenshot({ path: 'test-results/rent-alone.png' });
 

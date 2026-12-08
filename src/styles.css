@@ -1000,6 +1000,20 @@ label.row:active,
 .link:disabled {
   color: var(--text-3);
 }
+/* Short text buttons look small but tap big: their tap area reaches 44 points tall into the space around them
+   (a link like Edit or All bills, "Show as table", the note under Today's pace chart). */
+button.link,
+.pace-foot,
+.chart-table summary {
+  position: relative;
+}
+button.link::after,
+.pace-foot::after,
+.chart-table summary::before {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
+}
 .strong {
   font-weight: 600;
 }
@@ -1165,7 +1179,9 @@ label.row:active,
   display: flex;
   flex-direction: column;
   transform: translateY(100%);
-  transition: transform var(--dur-move) var(--ease-ios);
+  transition:
+    transform var(--dur-move) var(--ease-ios),
+    filter var(--dur-move) var(--ease-ios);
   max-width: 680px;
   margin: 0 auto;
 }
@@ -1194,18 +1210,20 @@ label.row:active,
 .sheet-layer.pushed .sheet-backdrop.shown .sheet {
   transform: none;
 }
-.sheet-layer.pushed.closing .sheet {
+/* The states below also name .shown, so they outrank it: a page closing, covered or taken down with the stack
+   still has its backdrop shown (without it, a page tapped back stayed put and vanished 340 ms later). */
+.sheet-layer.pushed.closing .sheet,
+.sheet-layer.pushed.closing .sheet-backdrop.shown .sheet {
   transform: translateX(100%);
 }
-.sheet-layer.covered .sheet {
+.sheet-layer.covered .sheet,
+.sheet-layer.covered .sheet-backdrop.shown .sheet {
   transform: translateX(-24%);
   filter: brightness(0.7);
-  transition:
-    transform var(--dur-move) var(--ease-ios),
-    filter var(--dur-move) var(--ease-ios);
 }
 .sheet-layer.dismissing .sheet,
-.sheet-layer.pushed.dismissing .sheet {
+.sheet-layer.dismissing .sheet-backdrop.shown .sheet,
+.sheet-layer.pushed.dismissing .sheet-backdrop.shown .sheet {
   transform: translateY(100%);
   filter: none;
 }
@@ -1460,6 +1478,24 @@ label.row:active,
     transform: translateY(100%);
   }
 }
+/* On its way out (a choice made, or Cancel): drawn a moment longer, out of reach. */
+.leaving > .action-backdrop {
+  animation: fade-away var(--dur-fade) ease-in forwards;
+  pointer-events: none;
+}
+.leaving .action-sheet {
+  animation: sink var(--dur-fade) ease-in forwards;
+}
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sink {
+  to {
+    transform: translateY(100%);
+  }
+}
 
 /* Import */
 .import-pick {
@@ -1685,7 +1721,9 @@ details.help p {
   position: fixed;
   left: 50%;
   bottom: calc(var(--tabbar-h) + var(--tabbar-bottom) + 14px);
-  transform: translateX(-50%);
+  /* Centered with translate, not transform, so its pop-in (a transform) doesn't slide it in sideways from half
+     its width to the right. */
+  translate: -50% 0;
   background: color-mix(in srgb, var(--text) 82%, transparent);
   border-color: transparent;
   box-shadow: 0 10px 30px var(--bar-shadow);
@@ -2469,25 +2507,45 @@ button.hero-card {
 .plan-answer .hero-number {
   font-size: 40px;
 }
+/* A calculator's verdict: its icon in a circle of the status color, then the words (they may wrap, so the box is
+   rounded, not a pill: a pill's colored edge bent into a crescent on two lines). */
 .status-badge {
   align-self: flex-start;
-  margin-top: 8px;
-  padding: 3px 10px;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 5px 12px 5px 5px;
+  border-radius: 16px;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--text);
   background: var(--fill);
-  border-left: 4px solid var(--text-2);
 }
-.status-badge.good {
-  border-left-color: var(--status-good);
+.status-badge > [aria-hidden='true'] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--text-2);
 }
-.status-badge.warning {
-  border-left-color: var(--status-warning);
+/* Dark ink on green and amber, white on red: each at 4.5:1 or better, in light and dark mode. */
+.status-badge.good > [aria-hidden='true'] {
+  color: #1c1c1e;
+  background: var(--status-good);
 }
-.status-badge.critical {
-  border-left-color: var(--status-critical);
+.status-badge.warning > [aria-hidden='true'] {
+  color: #1c1c1e;
+  background: var(--status-warning);
+}
+.status-badge.critical > [aria-hidden='true'] {
+  background: var(--status-critical);
 }
 .plan-block {
   margin-top: 12px;
@@ -4124,7 +4182,9 @@ button.hero-card {
 .activity-hero {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* Clip, not hidden: the front card runs past the bottom, and a hidden overflow can still be scrolled, so
+     focusing the card (a keyboard, VoiceOver) scrolled everything in here up, out of reach, for good. */
+  overflow: clip;
   margin: calc(-1 * (var(--safe-top) + 8px)) -16px 0;
   padding: calc(var(--safe-top) + 8px) 16px 0;
   color: #fff;
@@ -4243,9 +4303,8 @@ button.hero-card {
     inset 0 0 0 1px rgba(255, 255, 255, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.24);
   transform-origin: top center;
-  transition:
-    top var(--dur-move) var(--ease-ios),
-    transform var(--dur-move) var(--ease-ios);
+  /* Moving between places is animated from CardStack (its cards change order, which CSS can't follow). */
+  transition: transform var(--dur-press) ease-out;
 }
 .stack-card.front {
   top: calc(var(--peeks) * var(--peek));
@@ -4326,9 +4385,12 @@ button.hero-card {
 .round-button:disabled {
   opacity: 0.35;
 }
+/* A menu shaped like a chip is 16px: anything smaller and iOS zooms the page in when it opens. */
+select.chip {
+  font-size: 16px;
+}
 /* Activity: the Filters button, then the account and category menus sharing the rest of the row. */
 .filters select.chip {
-  font-size: 16px;
   flex: 1 1 0;
   min-width: 112px;
   text-overflow: ellipsis;
@@ -5617,6 +5679,15 @@ button.pay-card:active {
     transform: translateY(100%);
   }
 }
+.number-pad.leaving {
+  animation: pad-out var(--dur-exit) var(--ease-ios) forwards;
+  pointer-events: none;
+}
+@keyframes pad-out {
+  to {
+    transform: translateY(100%);
+  }
+}
 .np-bar {
   display: flex;
   align-items: center;
@@ -6135,4 +6206,45 @@ details.m-announce > summary::after {
 .goal-sub.m-mark {
   color: var(--text);
   font-weight: 600;
+}
+
+/* Reduce Motion: nothing slides, zooms or rises, but what comes and goes still cross-fades (in --dur-fade),
+   so a change is never abrupt: sheets and the pages pushed in them, menus and confirmations, the keypad,
+   toasts, and a new screen. A sheet you pull down still follows your finger (Sheet sets that inline). These
+   outrank the rule above that stops all other motion. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet-layer .sheet {
+    transform: none !important;
+    opacity: 0;
+    transition:
+      opacity var(--dur-fade) ease-out,
+      filter var(--dur-fade) ease-out !important;
+  }
+  .sheet-layer .sheet-backdrop.shown .sheet {
+    opacity: 1;
+  }
+  .sheet-layer.closing .sheet-backdrop .sheet {
+    opacity: 0;
+  }
+  .sheet-backdrop {
+    transition-duration: var(--dur-fade) !important;
+  }
+  .screen {
+    animation-duration: var(--dur-fade) !important;
+  }
+  .action-backdrop,
+  .action-sheet,
+  .number-pad,
+  .answer-card,
+  .callout,
+  .toast {
+    animation: fade var(--dur-fade) ease-out !important;
+  }
+  .leaving > .action-backdrop,
+  .number-pad.leaving {
+    animation: fade-away var(--dur-fade) ease-in forwards !important;
+  }
+  .leaving .action-sheet {
+    animation: none !important;
+  }
 }

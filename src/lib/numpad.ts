@@ -35,3 +35,9 @@ export function applyKey(value: string, start: number, end: number, key: PadKey,
   if (opts.maxLength != null && next.length > opts.maxLength) return null;
   return { value: next, caret: from + text.length };
 }
+
+/** "1650.00" as "1,650.00": an amount as it's shown when you're not typing in it. */
+export function groupDigits(value: string): string {
+  const m = /^(\d+)(\.\d*)?$/.exec(value);
+  return m ? m[1].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (m[2] ?? '') : value;
+}

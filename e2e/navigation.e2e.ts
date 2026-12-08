@@ -99,6 +99,10 @@ test('Activity: month card, quick filters and day totals', async ({ app, page })
   // Quick filter: money in only.
   await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('button', { name: 'Income', exact: true }).click();
+  // The menu goes the way it came, out of reach while it does.
+  await page.locator('.leaving .action-sheet').waitFor({ state: 'attached' });
+  await expect(page.getByRole('button', { name: 'Income', exact: true })).toHaveCount(0);
+  await expect(page.locator('.action-sheet')).toHaveCount(0);
   await expect(page.locator('.filter-button')).toHaveText('Income');
   const rows = app.txnRows();
   await expect(rows.first()).toBeVisible();
@@ -118,15 +122,27 @@ test('Activity: your cards under the total; tap one for only its transactions', 
   await app.tab('Activity');
   const front = page.locator('.stack-card.front');
   const account = page.getByLabel('Filter by account').locator('option:checked');
+  // Where the cards sit in the colored top (which moves as a whole while the screen builds in).
+  const stackTop = () =>
+    page.evaluate(() => document.querySelector('.card-stack')!.getBoundingClientRect().top - document.querySelector('.activity-hero')!.getBoundingClientRect().top);
+  const top = await stackTop();
   // Credit first, with the debit card's edge above it. (Only the top of the front card shows, so tap there.)
   await expect(front).toContainText('Discover Credit card');
   await expect(page.locator('.stack-card.behind')).toHaveCount(1);
+  await expect(page.locator('.month-card')).toContainText('Totals are for all your accounts');
   await front.click({ position: { x: 120, y: 16 } });
   await expect(front).toHaveAttribute('aria-pressed', 'true');
   await expect(account).toHaveText('Discover Credit card');
   await expect(page.locator('.month-card')).toContainText('Totals are for this month and your filters');
-  // An edge brings that card forward, showing only its transactions.
+  // The pill and the note above are always there, so the cards never move under your finger; and bringing the
+  // card into view (as focus does) never scrolls the colored top.
+  await expect(page.locator('.hero-pill')).toBeVisible();
+  await front.scrollIntoViewIfNeeded();
+  await front.focus();
+  expect(await stackTop()).toBe(top);
+  // An edge brings that card forward, showing only its transactions: it glides down to the front.
   await page.locator('.stack-card.behind').click({ position: { x: 120, y: 8 } });
+  expect(await page.evaluate(() => document.getAnimations().some((a) => ((a.effect as KeyframeEffect | null)?.target as Element | null)?.classList.contains('stack-card')))).toBe(true);
   await expect(front).toContainText('New Checking');
   await expect(front).toHaveAttribute('aria-pressed', 'true');
   await expect(account).toHaveText('New Checking');
@@ -208,6 +224,14 @@ test('getting around: pages push and remember, a swipe goes back, one sheet at a
   await expect(app.sheet().getByRole('heading', { name: 'About' })).toBeVisible();
   await expect(page.locator('.sheet-layer.pushed')).toHaveCount(1);
   await app.sheet().getByRole('button', { name: 'Done' }).click();
+  // Going back slides it out to the right (it once sat still, then vanished).
+  const slidingOut = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .some((a) => (a as CSSTransition).transitionProperty === 'transform' && !!((a.effect as KeyframeEffect | null)?.target as Element | null)?.closest('.sheet-layer.pushed.closing')),
+    );
+  expect(await slidingOut()).toBe(true);
   await expect(app.sheet().getByRole('heading', { name: 'Settings' })).toBeVisible();
   await expect(page.locator('.sheet-layer.pushed')).toHaveCount(0);
   // Pulled down by its header, a sheet closes…

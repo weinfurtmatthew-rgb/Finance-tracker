@@ -55,6 +55,33 @@ test('with Reduce Motion, numbers show their final value straight away', async (
   expect(seen.length).toBeLessThanOrEqual(3);
 });
 
+test('with Reduce Motion, sheets, menus and the keypad cross-fade instead of moving', async ({ app, page }) => {
+  await app.importAll();
+  await app.closeSheets();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // A sheet fades in where it ends up, and so does a page pushed in it; neither slides.
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const fades = async (sheet: ReturnType<typeof app.sheet>) => {
+    await expect(sheet).toHaveCSS('opacity', '1');
+    await expect(sheet).toHaveCSS('transform', 'none');
+    await expect(sheet).toHaveCSS('transition-property', 'opacity, filter');
+    await expect(sheet).toHaveCSS('transition-duration', '0.2s, 0.2s');
+  };
+  await fades(app.sheet());
+  await app.sheet().locator('.settings-link', { hasText: 'About' }).click();
+  await expect(app.sheet().getByRole('heading', { name: 'About' })).toBeVisible();
+  await fades(app.sheet());
+  await app.closeSheets();
+  // The keypad and a menu fade in, too.
+  await app.tab('Activity');
+  await page.getByRole('button', { name: 'Add transaction' }).click();
+  await expect(page.locator('.number-pad')).toHaveCSS('animation-name', 'fade');
+  await app.closeSheets();
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  await expect(page.locator('.action-sheet')).toHaveCSS('animation-name', 'fade');
+  await expect(page.locator('.action-sheet')).toHaveCSS('animation-duration', '0.2s');
+});
+
 test('without Reduce Motion, the same number does count up', async ({ app, page }) => {
   await app.importAll();
   await app.closeSheets();
