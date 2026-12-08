@@ -20,6 +20,8 @@ test('numbers are typed on the app’s own keypad, not the phone’s keyboard @s
   await expect(amount).toHaveValue('42.55');
   // Typing words puts it away; tapping back into the number brings it up; Done puts it away.
   await page.getByPlaceholder('Who was it?').fill('Corner Store');
+  // It slides away (out of reach while it does) rather than vanishing.
+  await page.locator('.number-pad.leaving').waitFor({ state: 'attached' });
   await expect(pad).toBeHidden();
   await amount.click();
   await expect(pad).toBeVisible();
@@ -34,6 +36,16 @@ test('numbers are typed on the app’s own keypad, not the phone’s keyboard @s
   await expect(amount).toHaveValue('42.55');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(app.txnRows('Corner Store').first()).toContainText('−$42.55');
+
+  // An amount you're not typing in is grouped like every other one; tapping in gives plain digits to edit.
+  await app.txnRows('Oak Apartments').first().click();
+  await expect(amount).toHaveValue('1,650.00');
+  await amount.click();
+  await expect(amount).toHaveValue('1650.00');
+  await expect(pad).toBeVisible();
+  await key('Done').click();
+  await expect(amount).toHaveValue('1,650.00');
+  await app.closeSheets();
 
   // A whole-number field has no point and stops at its length: a card's last 4 digits.
   await app.tab('Net Worth');

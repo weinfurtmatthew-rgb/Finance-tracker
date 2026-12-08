@@ -2,6 +2,7 @@ import { createContext, render, type ComponentChildren, type JSX } from 'preact'
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Category, Cents, RecurringKind } from '../types';
 import { formatMoney } from '../lib/money';
+import { groupDigits } from '../lib/numpad';
 import { useNav } from '../nav';
 import { IntroContext } from './motion';
 import { Glyph, isGlyph } from './icons';
@@ -12,6 +13,8 @@ import { categoryLook, kindLook, type Look } from './look';
  * depth 1), and how to close the whole stack at once (a swipe down).
  */
 export const SheetLayerContext = createContext<{ depth: number; dismissAll: () => void }>({ depth: 0, dismissAll: () => {} });
+
+const prefersReducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** How far a sheet has to be pulled down, or how fast, before letting go closes it. */
 const DISMISS_DISTANCE = 110;
@@ -60,16 +63,19 @@ export function Sheet(props: {
     if (!d || d.id !== e.pointerId || !sheet.current) return;
     const raw = Math.max(0, e.clientY - d.y);
     d.dy = props.onSave ? Math.min(60, raw * 0.35) : raw;
-    sheet.current.style.transform = `translateY(${d.dy}px)`;
+    // Important, so it follows your finger with Reduce Motion too (which otherwise pins sheets in place).
+    sheet.current.style.setProperty('transform', `translateY(${d.dy}px)`, 'important');
   };
   const onUp = (e: PointerEvent) => {
     const d = drag.current;
     drag.current = null;
     if (!d || !sheet.current) return;
-    sheet.current.style.transition = '';
-    sheet.current.style.transform = '';
     const speed = d.dy / Math.max(1, e.timeStamp - d.t);
-    if (!props.onSave && (d.dy > DISMISS_DISTANCE || (d.dy > 24 && speed > DISMISS_SPEED))) {
+    const dismiss = !props.onSave && (d.dy > DISMISS_DISTANCE || (d.dy > 24 && speed > DISMISS_SPEED));
+    sheet.current.style.transition = '';
+    // Let go: it springs back, or slides the rest of the way down; with Reduce Motion it fades where you left it.
+    if (!dismiss || !prefersReducedMotion()) sheet.current.style.removeProperty('transform');
+    if (dismiss) {
       if (pushed) layer.dismissAll();
       else props.onClose();
     }
@@ -253,21 +259,52 @@ export function BigAmount(props: { negative: boolean; value: string; onInput: (v
     input.current.dataset.keypadAuto = '1';
     input.current.focus({ preventScroll: true });
   }, []);
+  const grouped = useGrouped(props.value);
+  const shown = grouped.value;
   return (
     <label class="big-amount">
       <span aria-hidden="true">{props.negative ? '−$' : '+$'}</span>
-      <span class="amount-fit" data-value={props.value || '0.00'}>
+      <span class="amount-fit" data-value={shown || '0.00'}>
         <input
           ref={input}
           inputMode="decimal"
           placeholder="0.00"
           aria-label="Amount"
-          value={props.value}
+          {...grouped}
           onInput={(e) => props.onInput((e.target as HTMLInputElement).value)}
         />
       </span>
     </label>
   );
+}
+
+/**
+ * An amount field's value, grouped like every other amount ($1,650.00) except while you type in it, so the keys
+ * edit plain digits: spread onto the input (value, onFocus, onBlur).
+ */
+export function useGrouped(value: string) {
+  const [editing, setEditing] = useState(false);
+  return {
+    value: editing ? value : groupDigits(value),
+    onFocus: (e: FocusEvent) => {
+      // Once the browser has placed the cursor or selected everything (a tap; a keyboard's Tab), swap in the plain
+      // digits keeping the cursor or selection on the same digits, then render as editing (the value already
+      // matches, so the render leaves it be). Swapped any sooner, or by the render, the selection was lost and
+      // typing over 4,804 gave 48045000.
+      const el = e.currentTarget as HTMLInputElement;
+      queueMicrotask(() => {
+        if (document.activeElement === el && el.value.includes(',')) {
+          const at = (p: number | null) => el.value.slice(0, p ?? el.value.length).replace(/,/g, '').length;
+          const start = at(el.selectionStart);
+          const end = at(el.selectionEnd);
+          el.value = el.value.replace(/,/g, '');
+          el.setSelectionRange(start, end);
+        }
+        setEditing(true);
+      });
+    },
+    onBlur: () => setEditing(false),
+  };
 }
 
 /** The icon for a kind of recurring item (subscription, bill…) that has no category. */
@@ -380,18 +417,30 @@ export function CategorySelect(props: {
  * Renders its children at the end of the page instead of where it is used: a glass card's blur would
  * otherwise trap a full-screen overlay inside the card.
  */
-function Portal(props: { children: ComponentChildren }) {
+function Portal(props: { children: ComponentChildren; /** Kept on screen this long after it closes, to animate away. */ exitMs?: number }) {
   const [host] = useState(() => document.createElement('div'));
+  const exitMs = props.exitMs ?? 0;
   useLayoutEffect(() => {
     document.body.appendChild(host);
     return () => {
-      render(null, host);
-      host.remove();
+      const remove = () => {
+        render(null, host);
+        host.remove();
+      };
+      if (!exitMs) return remove();
+      // On its way out it stays drawn (as .leaving), but out of reach of taps, the keyboard and VoiceOver.
+      host.className = 'leaving';
+      host.inert = true;
+      host.setAttribute('aria-hidden', 'true');
+      setTimeout(remove, exitMs);
     };
   }, [host]);
   useLayoutEffect(() => render(<>{props.children}</>, host));
   return null;
 }
+
+/** How long a closed action sheet takes to go (matches --dur-fade on .leaving .action-sheet). */
+const ACTION_EXIT_MS = 200;
 
 /** A bottom action sheet with a message and a list of choices. */
 export function ActionSheet(props: {
@@ -401,7 +450,7 @@ export function ActionSheet(props: {
   onCancel: () => void;
 }) {
   return (
-    <Portal>
+    <Portal exitMs={ACTION_EXIT_MS}>
       <ActionSheetView {...props} />
     </Portal>
   );

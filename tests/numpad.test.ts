@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyKey } from '../src/lib/numpad';
+import { applyKey, groupDigits } from '../src/lib/numpad';
 
 const decimal = { decimal: true };
 const whole = { decimal: false };
@@ -49,5 +49,20 @@ describe('the number keypad', () => {
   it('copes with a cursor past the end or a backwards selection', () => {
     expect(applyKey('12', 9, 9, '3', decimal)).toEqual({ value: '123', caret: 3 });
     expect(applyKey('1234', 3, 1, 'back', decimal)).toEqual({ value: '14', caret: 1 });
+  });
+});
+
+describe('an amount shown when you are not typing in it', () => {
+  it('is grouped in thousands, like every other amount', () => {
+    expect(groupDigits('1650.00')).toBe('1,650.00');
+    expect(groupDigits('1234567.5')).toBe('1,234,567.5');
+    expect(groupDigits('999.99')).toBe('999.99');
+    expect(groupDigits('1000')).toBe('1,000');
+  });
+
+  it('leaves anything else as it is', () => {
+    expect(groupDigits('')).toBe('');
+    expect(groupDigits('0.')).toBe('0.');
+    expect(groupDigits('12a')).toBe('12a');
   });
 });

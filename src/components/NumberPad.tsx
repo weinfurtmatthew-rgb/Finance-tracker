@@ -5,6 +5,8 @@ import { Glyph } from './icons';
 /** Fields that take a number: everywhere the app asks for one, it marks the field this way. */
 const NUMBER_FIELD = 'input[inputmode="decimal"], input[inputmode="numeric"]';
 const DIGITS: PadKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+/** How long it takes to slide away once its field lets go (matches --dur-exit on .number-pad.leaving). */
+const PAD_EXIT_MS = 340;
 
 /** What a field is called, for the keypad's bar: its form label, or its own aria-label. */
 function fieldName(field: HTMLInputElement): string {
@@ -33,6 +35,8 @@ function adopt(field: HTMLInputElement) {
  */
 export function NumberPad() {
   const [field, setField] = useState<HTMLInputElement | null>(null);
+  // The field it last typed into: it stays drawn a moment after the field lets go, sliding away out of reach.
+  const [last, setLast] = useState<HTMLInputElement | null>(null);
   const pad = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -113,10 +117,21 @@ export function NumberPad() {
     if (r.bottom > top - 16 || r.top < 0) field.scrollIntoView({ block: 'center' });
   }, [field]);
   useEffect(() => () => document.documentElement.classList.remove('has-keypad'), []);
+  useEffect(() => {
+    if (field) {
+      setLast(field);
+      return;
+    }
+    const t = setTimeout(() => setLast(null), PAD_EXIT_MS);
+    return () => clearTimeout(t);
+  }, [field]);
 
-  if (!field) return null;
-  const decimal = field.dataset.keypad === 'decimal';
+  const shown = field ?? last;
+  if (!shown) return null;
+  const leaving = !field;
+  const decimal = shown.dataset.keypad === 'decimal';
   const press = (key: PadKey) => {
+    if (!field) return;
     const start = field.selectionStart ?? field.value.length;
     const end = field.selectionEnd ?? start;
     const edit = applyKey(field.value, start, end, key, { decimal, maxLength: field.maxLength > 0 ? field.maxLength : undefined });
@@ -125,13 +140,22 @@ export function NumberPad() {
     field.setSelectionRange(edit.caret, edit.caret);
     field.dispatchEvent(new Event('input', { bubbles: true }));
   };
-  const name = fieldName(field);
+  const name = fieldName(shown);
   return (
     // Keys never take the focus, so the field keeps its cursor while you type.
-    <div class="number-pad" ref={pad} role="group" aria-label="Keypad" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}>
+    <div
+      class={`number-pad${leaving ? ' leaving' : ''}`}
+      ref={pad}
+      role="group"
+      aria-label="Keypad"
+      aria-hidden={leaving || undefined}
+      inert={leaving}
+      onPointerDown={(e) => e.preventDefault()}
+      onMouseDown={(e) => e.preventDefault()}
+    >
       <div class="np-bar">
         <span class="np-name">{name}</span>
-        <button type="button" class="np-done" onClick={() => field.blur()}>
+        <button type="button" class="np-done" onClick={() => field?.blur()}>
           Done
         </button>
       </div>

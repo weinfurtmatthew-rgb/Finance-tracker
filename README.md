@@ -86,7 +86,8 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   in `src/components/ui.tsx`). Text uses curly apostrophes (’); straight ones stay only where text is matched
   against bank data (merchant names in `src/lib/categorize.ts`, payee names in `src/lib/payee.ts`)
 - Lists that open (`<details>`) show a chevron that turns as they open instead of the browser's triangle, and the
-  amount at the top of a transaction is as wide as what's typed, so it stays centered (`BigAmount`)
+  amount at the top of a transaction is as wide as what's typed, so it stays centered (`BigAmount`). It and Plan's
+  money fields show their commas ($1,650.00) until you tap in to change them (`useGrouped`)
 - **Numbers are typed on the app's own keypad**, docked at the bottom, instead of the phone's keyboard: amounts,
   rates, days, the last 4 digits, everywhere (`NumberPad.tsx`, `src/lib/numpad.ts`). Every number field gets it from
   how it's marked (`inputmode` decimal or numeric, which it turns to `none` so the phone's keyboard stays down), the
@@ -104,12 +105,14 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 - Everything is free. Settings → About → **Support Finance Tracker** opens a pay-what-you-want link when the app is
   built with `VITE_SUPPORT_URL` set (nothing is unlocked or checked); until then it says support is coming soon
 - Light and dark mode each have their own colors; Reduce Transparency gives solid surfaces, and Reduce Motion turns
-  the animations off
+  movement off: sheets, the pages inside them, menus, the keypad and toasts cross-fade instead (a sheet you pull
+  down still follows your finger)
 - Motion (subtle, Apple-like): the first time you open a screen in a visit its cards rise in one after another,
   big numbers count up, and charts draw themselves (bars grow, lines draw, the Spend Readiness dial lights segment by
   segment, the Money Health ring sweeps to its score). Numbers roll to new values when they change. The tab pill
-  morphs between tabs, the screen recedes behind an open sheet, sheets slide back down when closed, and cards and
-  toggles respond to a press
+  morphs between tabs, the screen recedes behind an open sheet, sheets slide back down when closed (a page inside a
+  sheet slides back out to the right), the keypad and menus slide away rather than vanish, a card picked on
+  Activity glides to the front of the stack, and cards and toggles respond to a press
 - One thing moves on its own: on Today, your spot on the pace chart pulses slowly (it pauses while the app is in the
   background)
 - Small celebrations for good moments: your first backup, reaching a savings goal, and finishing a month with every

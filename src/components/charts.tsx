@@ -10,6 +10,26 @@ export function compactMoney(cents: number): string {
   return `${sign}$${Math.round(d)}`;
 }
 
+/**
+ * An axis's labels: compact ($1.1K) unless two would read the same, as on a close-up of $1,074 to $1,078;
+ * then whole dollars, then cents. A chart with its own format (a credit score) uses that.
+ */
+export function axisLabels(ticks: number[], format?: (v: number) => string): string[] {
+  if (format) return ticks.map(format);
+  for (const f of [compactMoney, compactMoneyFull, centsMoney]) {
+    const labels = ticks.map(f);
+    if (new Set(labels).size === labels.length) return labels;
+  }
+  return ticks.map(centsMoney);
+}
+
+/** About how wide a label is at the axis's 12px, in tabular figures. */
+function labelWidth(text: string): number {
+  let w = 0;
+  for (const ch of text) w += /[.,]/.test(ch) ? 3.4 : /[A-Z]/.test(ch) ? 8 : 7.3;
+  return w;
+}
+
 /** A "nice" axis maximum and its tick values (0, half, max). */
 export function niceScale(max: number): number[] {
   if (max <= 0) return [0, 1];
@@ -180,6 +200,10 @@ const whole = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD
 function compactMoneyFull(cents: number): string {
   return whole.format(cents / 100);
 }
+const exact = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
+function centsMoney(cents: number): string {
+  return exact.format(cents / 100);
+}
 
 /** Horizontal ranked bars (one series, one color); the value sits at the bar's tip. */
 export function RankedBars(props: {
@@ -246,17 +270,19 @@ export function LineChart(props: {
   const { dates, series } = props;
   const [active, setActive] = useState<number | null>(null);
   const H = props.height ?? 160;
-  const plotW = W - AXIS_W - 8;
   const all = series.flatMap((s) => s.values);
   const ticks = props.domain ? stepsBetween(...props.domain) : niceRange(Math.min(0, ...all), Math.max(1, ...all));
   const full = props.format ?? compactMoneyFull;
-  const tick = props.format ?? compactMoney;
+  const tickText = axisLabels(ticks, props.format);
+  // Room for the longest label (a close-up of $1,074 to $1,078 needs whole dollars, which are wider).
+  const axisW = Math.max(AXIS_W, Math.ceil(Math.max(...tickText.map(labelWidth))) + 8);
+  const plotW = W - axisW - 8;
   const lo = ticks[0];
   const hi = ticks[ticks.length - 1];
   const y = (v: number) => 8 + (H - 16) * (1 - (v - lo) / (hi - lo || 1));
   const t0 = Date.parse(dates[0]);
   const t1 = Date.parse(dates[dates.length - 1]);
-  const x = (i: number) => AXIS_W + (dates.length === 1 ? plotW : ((Date.parse(dates[i]) - t0) / (t1 - t0 || 1)) * plotW);
+  const x = (i: number) => axisW + (dates.length === 1 ? plotW : ((Date.parse(dates[i]) - t0) / (t1 - t0 || 1)) * plotW);
   const shown = active ?? dates.length - 1;
   const single = series.length === 1;
 
@@ -300,11 +326,11 @@ export function LineChart(props: {
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
       >
-        {ticks.map((t) => (
+        {ticks.map((t, i) => (
           <g>
-            <line x1={AXIS_W} x2={W} y1={y(t)} y2={y(t)} class={t === 0 ? 'axis-base' : 'grid'} />
-            <text x={AXIS_W - 6} y={y(t) + 4} class="tick" text-anchor="end">
-              {tick(t)}
+            <line x1={axisW} x2={W} y1={y(t)} y2={y(t)} class={t === 0 ? 'axis-base' : 'grid'} />
+            <text x={axisW - 6} y={y(t) + 4} class="tick" text-anchor="end">
+              {tickText[i]}
             </text>
           </g>
         ))}

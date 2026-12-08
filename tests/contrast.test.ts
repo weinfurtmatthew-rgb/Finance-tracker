@@ -106,6 +106,26 @@ describe('contrast of the color tokens', () => {
     expect(misses).toEqual([]);
   });
 
+  it('a calculator verdict’s icon reads on its status color: dark ink on green and amber, white on red', () => {
+    const ink: RGBA = [0x1c, 0x1c, 0x1e, 1];
+    const white: RGBA = [255, 255, 255, 1];
+    const misses: string[] = [];
+    for (const [mode, t] of [
+      ['light', light],
+      ['dark', dark],
+    ] as const) {
+      for (const [k, fg] of [
+        ['--status-good', ink],
+        ['--status-warning', ink],
+        ['--status-critical', white],
+      ] as const) {
+        const r = ratio(fg, parse(t[k]));
+        if (r < 4.5) misses.push(`${mode} ${k}: ${r.toFixed(2)}`);
+      }
+    }
+    expect(misses).toEqual([]);
+  });
+
   it('finds the themes', () => {
     expect(accentIds).toEqual(['blue', 'violet', 'green', 'pink', 'graphite']);
   });

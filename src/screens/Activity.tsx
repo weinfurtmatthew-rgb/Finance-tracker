@@ -107,6 +107,17 @@ export function Activity() {
     return spendTotals(txns.filter((t) => sameSpan(t) && narrows(t)), cats, recurring);
   }, [txns, lastMonth, isCurrentMonth, f, query, cats, recurring]);
   const change = lastStats.spent > 0 ? (monthStats.spent - lastStats.spent) / lastStats.spent : null;
+  // The pill and the note under the total are always there (saying so when nothing changed), so picking a card
+  // or a filter never moves the cards under your finger.
+  const lastName = monthLabel(lastMonth).split(' ')[0];
+  const since = isCurrentMonth ? `this point in ${lastName}` : lastName;
+  const steady = change == null || Math.abs(change) < 0.005;
+  const pill =
+    change == null
+      ? `Nothing spent ${isCurrentMonth ? `by ${since}` : `in ${lastName}`}`
+      : steady
+        ? `Same as ${since}`
+        : `${Math.round(Math.abs(change) * 100)}% ${change > 0 ? 'more' : 'less'} than ${since}`;
   // Your cards, credit first; the one you're filtered to (if it's a card) in front.
   const cards = useMemo(() => accounts.filter((a) => hasCard(a) && !a.archived).sort((x, y) => Number(y.type === 'credit') - Number(x.type === 'credit')), [accounts]);
   const kindLabel = f.kind ? KINDS.find(([k]) => k === f.kind)![1] : 'All transactions';
@@ -145,17 +156,17 @@ export function Activity() {
                 spentText
               )}
             </span>
-            {change != null && Math.abs(change) >= 0.005 && (
-              <span class="hero-pill">
-                <Glyph name={change > 0 ? 'up' : 'down'} />
-                {Math.round(Math.abs(change) * 100)}% {change > 0 ? 'more' : 'less'} than {isCurrentMonth ? `this point in ${monthLabel(lastMonth).split(' ')[0]}` : monthLabel(lastMonth).split(' ')[0]}
-              </span>
-            )}
+            <span class="hero-pill">
+              {!steady && <Glyph name={change! > 0 ? 'up' : 'down'} />}
+              {pill}
+            </span>
             <span class="hero-line">
               <span class="month-stat num">{formatMoney(monthStats.income, { whole: true })}</span> came in · <span class="month-stat num">{monthStats.count}</span>{' '}
               transaction{monthStats.count === 1 ? '' : 's'}
             </span>
-            {narrowed && <span class="month-card-note">{f.month ? 'Totals are for what matches your filters.' : 'Totals are for this month and your filters.'}</span>}
+            <span class="month-card-note">
+              {!narrowed ? 'Totals are for all your accounts.' : f.month ? 'Totals are for what matches your filters.' : 'Totals are for this month and your filters.'}
+            </span>
             {cards.length > 0 && <CardStack cards={cards} selected={f.accountId} onSelect={(id) => setFilter({ accountId: id })} />}
           </>
         )}

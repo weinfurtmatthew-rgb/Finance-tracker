@@ -13,6 +13,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-08a',
+    date: 'December 8, 2026',
+    title: 'Smoother all round',
+    items: [
+      'A page opened inside a sheet slides back out when you go back. The keypad and menus slide away instead of vanishing, and messages at the bottom pop up in place.',
+      'With Reduce Motion on, sheets, menus and the keypad fade in and out instead of moving.',
+      'On Activity, a card you pick glides to the front, and the cards stay put when you pick one.',
+      'Amounts you’ve entered show their commas ($1,650.00), in a transaction and in Plan’s calculators, until you tap in to change them.',
+      'Close-up charts, like a week of your portfolio, label their scale in whole dollars instead of repeating $1.1K.',
+      'Small text buttons, like Edit, All bills and Show as table, are easier to tap, and Year in Review’s period menu no longer zooms the page in.',
+    ],
+  },
+  {
     id: '2026-12-07g',
     date: 'December 7, 2026',
     title: 'A keypad of its own',

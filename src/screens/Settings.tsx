@@ -494,7 +494,7 @@ function PriceAlertSheet(props: { rule: PriceAlertRule; onClose: () => void }) {
   const valid = !needsValue || (Number.isFinite(num) && num >= 0);
   return (
     <Sheet
-      title="Price Alerts"
+      title="Price Increase Alerts"
       onClose={props.onClose}
       saveDisabled={!valid}
       onSave={async () => {

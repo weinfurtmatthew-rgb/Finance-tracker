@@ -4,7 +4,7 @@ import type { Cents } from '../../types';
 import { formatMoney, parseUserAmount } from '../../lib/money';
 import { compactMoney } from '../../components/charts';
 import { monthLabel } from '../../lib/dates';
-import { Field } from '../../components/ui';
+import { Field, useGrouped } from '../../components/ui';
 
 export const money = (c: Cents) => formatMoney(c, { whole: true });
 /** Money that must fit a tile: $2,271 but $17.4K. */
@@ -56,9 +56,10 @@ export function useCount(initial: number, max = 100): [number, string, (v: strin
 const onText = (set: (v: string) => void) => (e: Event) => set((e.target as HTMLInputElement).value);
 
 export function MoneyField(props: { label: string; value: string; set: (v: string) => void; hint?: ComponentChildren }) {
+  const grouped = useGrouped(props.value);
   return (
     <Field label={props.label} hint={props.hint}>
-      <input inputMode="decimal" class="money-input" value={props.value} placeholder="0" onInput={onText(props.set)} aria-label={props.label} />
+      <input inputMode="decimal" class="money-input" {...grouped} placeholder="0" onInput={onText(props.set)} aria-label={props.label} />
     </Field>
   );
 }
