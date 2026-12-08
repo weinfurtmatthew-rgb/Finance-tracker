@@ -17,7 +17,7 @@ export const RELEASES: Release[] = [
     date: 'December 8, 2026',
     title: 'Your cards, like a wallet',
     items: [
-      'On Activity, pull the transactions down and your cards fan out like a wallet, each with its balance. Tap one to see only its transactions; push the list back up to fold them away.',
+      'On Activity, pull the transactions down and your cards fan out like a wallet, each with its balance, sized to fit your screen. Tap one to see only its transactions; push the list back up to fold them away.',
       'Viewing one card, swipe it left or right for the next card or the one before.',
       'Scrolling down, the list slides up over the colored top, and a slim bar of it stays at the top: tap it to go back up.',
     ],

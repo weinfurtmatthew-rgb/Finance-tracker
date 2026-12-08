@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './helpers';
 
 /** A finger on the screen (real touch events, as on a phone). */
@@ -13,6 +13,9 @@ async function finger(page: Page) {
   };
 }
 
+/** Once what's moving on it has come to rest: the screen rising in, or the cards fanning out or folding. */
+const still = (el: Locator) => el.evaluate((node) => Promise.allSettled(node.getAnimations().map((a) => a.finished)));
+
 test('Activity: pull the panel down and your cards fan out like a wallet @smoke', async ({ app, page }) => {
   await app.importAll();
   await app.tab('Activity');
@@ -21,6 +24,7 @@ test('Activity: pull the panel down and your cards fan out like a wallet @smoke'
   const panel = page.locator('.activity-panel');
   const grabber = page.getByRole('button', { name: 'Show all cards' });
   await expect(grabber).toHaveAttribute('aria-expanded', 'false');
+  await still(panel);
   const top = (await panel.boundingBox())!.y;
   // Pulled down, the cards fan out (each with its name and balance) and the panel makes room for them.
   await drag({ x: 200, y: top + 120 }, { x: 200, y: top + 230 });
@@ -39,12 +43,66 @@ test('Activity: pull the panel down and your cards fan out like a wallet @smoke'
   await expect(hero).toHaveClass(/fanned/);
   await page.getByRole('button', { name: 'Fold the cards away' }).click();
   await expect(hero).not.toHaveClass(/fanned/);
-  // Pushing the panel back up folds them as well.
+  // Fanned out, the cards fit the screen: the panel stays in sight above the tab bar, and pushing it back up folds them.
   await page.getByRole('button', { name: 'Show all cards' }).click();
   await expect(hero).toHaveClass(/fanned/);
+  await still(hero);
   const fannedTop = (await panel.boundingBox())!.y;
-  await drag({ x: 200, y: fannedTop + 150 }, { x: 200, y: fannedTop + 20 });
+  expect(fannedTop).toBeGreaterThan(top + 60);
+  expect(fannedTop).toBeLessThan((await page.locator('.tabbar').boundingBox())!.y - 80);
+  await drag({ x: 200, y: fannedTop + 30 }, { x: 200, y: fannedTop - 100 });
   await expect(hero).not.toHaveClass(/fanned/);
+  await still(hero);
+  expect((await panel.boundingBox())!.y).toBeCloseTo(top, 0);
+});
+
+test('Activity: fanned out or folded further down the page, the colored top stays where it is', async ({ app, page }) => {
+  await app.importAll();
+  await app.tab('Activity');
+  const drag = await finger(page);
+  const hero = page.locator('.activity-hero');
+  const panel = page.locator('.activity-panel');
+  const heroTop = async () => Math.round((await hero.boundingBox())!.y);
+  const scrollTo = (y: number) => page.evaluate((to) => window.scrollTo(0, to), y);
+  await expect.poll(heroTop).toBe(0);
+  // Fanned out, it scrolls with the page (the cards can run past the screen)…
+  await page.getByRole('button', { name: 'Show all cards' }).click();
+  await expect(hero).toHaveClass(/fanned/);
+  await still(hero);
+  await scrollTo(150);
+  await expect.poll(heroTop).toBe(-150);
+  // …and pushed up from there, the panel folds them without the colored top dropping back over it.
+  let at = (await panel.boundingBox())!.y;
+  await drag({ x: 200, y: at + 30 }, { x: 200, y: at - 100 });
+  await expect(hero).not.toHaveClass(/fanned/);
+  await still(hero);
+  expect(await heroTop()).toBe(-150);
+  // Back at the top it's pinned again: the list slides over it.
+  await scrollTo(0);
+  await expect(hero).toHaveCSS('position', 'sticky');
+  await scrollTo(150);
+  await expect.poll(heroTop).toBe(0);
+  // From there, the grabber goes back to the top as the cards fan out, and the colored top never moves.
+  await page.evaluate(() => {
+    const h = document.querySelector('.activity-hero')!;
+    const tops: number[] = [];
+    Object.assign(window, { heroTops: tops });
+    const t0 = performance.now();
+    const frame = () => {
+      tops.push(Math.round(h.getBoundingClientRect().top));
+      if (performance.now() - t0 < 1200) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  await page.getByRole('button', { name: 'Show all cards' }).click();
+  await expect(hero).toHaveClass(/fanned/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.waitForTimeout(1300);
+  const tops = await page.evaluate(() => (window as unknown as { heroTops: number[] }).heroTops);
+  expect(Math.min(...tops)).toBe(0);
+  expect(Math.max(...tops)).toBe(0);
+  at = (await panel.boundingBox())!.y;
+  expect(at).toBeGreaterThan(300);
 });
 
 test('Activity: swipe the card you’re viewing for the next one or the one before', async ({ app, page }) => {

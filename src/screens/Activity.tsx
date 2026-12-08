@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { allTags, categoriesOf, tagKey } from '../lib/lines';
 import { byId, useAccounts, useBook, useCategories, useTransactions } from '../hooks';
 import { useNav } from '../nav';
@@ -15,7 +15,8 @@ import { formatMoney } from '../lib/money';
 import { SuggestCategories } from './SuggestCategories';
 import { useAi } from '../ai/client';
 import { ProfileButton } from '../components/ProfileButton';
-import { CardStack, stackHeights } from '../components/CardStack';
+import { CardStack } from '../components/CardStack';
+import { reducedMotion } from '../components/motion';
 import { balanceOn } from '../lib/networth';
 import { hasCard } from '../lib/cards';
 import type { Transaction } from '../types';
@@ -137,13 +138,13 @@ export function Activity() {
         class={`activity-bar${wallet.covered ? ' shown' : ''}`}
         aria-hidden={!wallet.covered}
         tabIndex={wallet.covered ? 0 : -1}
-        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+        onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })}
       >
         <strong>Activity</strong> · {monthLabel(shownMonth)}
       </button>
       <section
         ref={wallet.hero}
-        class={`activity-hero month-card${wallet.fanned ? ' fanned' : ''}`}
+        class={`activity-hero month-card${wallet.fanned ? ' fanned' : ''}${wallet.loose ? ' loose' : ''}`}
         aria-label={`${monthLabel(shownMonth)} at a glance`}
       >
         <header class="large-title">
@@ -207,7 +208,11 @@ export function Activity() {
             class="panel-grabber"
             aria-label={wallet.fanned ? 'Fold the cards away' : 'Show all cards'}
             aria-expanded={wallet.fanned}
-            onClick={() => wallet.setFanned(!wallet.fanned)}
+            onClick={() => {
+              // From further down the page, back to the top, where the cards fan out.
+              if (!wallet.fanned && window.scrollY > 0) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+              wallet.setFanned(!wallet.fanned);
+            }}
           />
         )}
         {/* What you do here most, as round buttons (Filter and Review show what they're set to). */}
@@ -368,9 +373,18 @@ function useWallet(count: number) {
   const hero = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [fanned, setFanned] = useState(false);
+  // Unpinned while fanned out, so cards that run past the screen scroll with the page. It only changes at the top of
+  // the page, where pinned or not looks the same: folded further down, the colored top stays unpinned until you're
+  // back at the top, and fanned out further down it stays pinned until you are (either way it would jump).
+  const [loose, setLoose] = useState(false);
   const [covered, setCovered] = useState(false);
-  const state = useRef({ fanned, covered });
+  const state = useRef({ fanned, covered, loose });
   state.current.fanned = fanned;
+  state.current.loose = loose;
+  const settle = useRef(() => {
+    if (window.scrollY <= 0 && state.current.loose !== state.current.fanned) setLoose(state.current.fanned);
+  }).current;
+  useLayoutEffect(settle, [fanned]);
 
   useEffect(() => {
     const p = panel.current;
@@ -379,8 +393,13 @@ function useWallet(count: number) {
     let start: { x: number; y: number; fanned: boolean } | null = null;
     let pulling = false;
     let fan = 0;
+    let travel = 1;
     const onStart = (e: TouchEvent) => {
-      start = e.touches.length === 1 && window.scrollY <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, fanned: state.current.fanned } : null;
+      // Pulled down at the top of the page. Fanned out, pushed up with its top edge on screen, wherever the page is (the
+      // cards can run past the screen; scrolling to the panel then is how you reach it).
+      const fannedNow = state.current.fanned;
+      const can = fannedNow ? p.getBoundingClientRect().top > 0 : window.scrollY <= 0;
+      start = e.touches.length === 1 && can ? { x: e.touches[0].clientX, y: e.touches[0].clientY, fanned: fannedNow } : null;
       pulling = false;
     };
     const onMove = (e: TouchEvent) => {
@@ -390,16 +409,20 @@ function useWallet(count: number) {
       if (!pulling) {
         if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return;
         // Down to fan out, up (when fanned) to fold; anything else is a scroll, a swipe or a tap.
-        if (Math.abs(dy) > Math.abs(dx) && (start.fanned ? dy < 0 : dy > 0) && window.scrollY <= 0) {
+        if (Math.abs(dy) > Math.abs(dx) && (start.fanned ? dy < 0 : dy > 0 && window.scrollY <= 0)) {
           pulling = true;
           h.classList.add('dragging');
+          // A full pull goes from the stack's height to its fanned-out height (which CardStack fits to the screen).
+          const st = h.querySelector<HTMLElement>('.card-stack');
+          const px = (name: string) => parseFloat(st?.style.getPropertyValue(name) ?? '') || 0;
+          travel = Math.max(60, px('--h1') - px('--h0'));
         } else {
           start = null;
           return;
         }
       }
       e.preventDefault();
-      const raw = (start.fanned ? 1 : 0) + dy / stackHeights(count).travel;
+      const raw = (start.fanned ? 1 : 0) + dy / travel;
       // Past fully fanned it gives a little, as the page would.
       fan = raw > 1 ? 1 + (raw - 1) * 0.2 : Math.max(0, raw);
       h.style.setProperty('--fan', fan.toFixed(3));
@@ -432,6 +455,7 @@ function useWallet(count: number) {
     let frame = 0;
     const update = () => {
       frame = 0;
+      settle();
       const h = hero.current;
       if (!h) return;
       // Covered when the panel reaches the slim bar's bottom (its height includes the status bar's).
@@ -456,5 +480,5 @@ function useWallet(count: number) {
     };
   }, []);
 
-  return { hero, panel, fanned, setFanned, covered };
+  return { hero, panel, fanned, setFanned, loose, covered };
 }

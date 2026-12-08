@@ -4290,8 +4290,14 @@ button.hero-card {
 }
 .activity-hero.fanned {
   --fan: 1;
-  /* Fanned out it can run taller than the screen: then it scrolls with the page. */
+}
+/* Unpinned while fanned out (Activity changes it at the top of the page, where it doesn't show): cards that run past
+   the screen scroll with the page. Not pinned, it isn't covered, so it doesn't dim: it scrolls away. */
+.activity-hero.loose {
   position: relative;
+}
+.activity-hero.loose::after {
+  opacity: 0;
 }
 .activity-hero.dragging {
   transition: none;

@@ -37,14 +37,16 @@ test('numbers are typed on the app’s own keypad, not the phone’s keyboard @s
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(app.txnRows('Corner Store').first()).toContainText('−$42.55');
 
-  // An amount you're not typing in is grouped like every other one; tapping in gives plain digits to edit.
+  // An amount you're not typing in is grouped like every other one; tapping in gives plain digits to edit. (In the
+  // sheet that opens: the one just saved can still be sliding away, its Amount field with it.)
   await app.txnRows('Oak Apartments').first().click();
-  await expect(amount).toHaveValue('1,650.00');
-  await amount.click();
-  await expect(amount).toHaveValue('1650.00');
+  const rent = app.sheet().getByLabel('Amount');
+  await expect(rent).toHaveValue('1,650.00');
+  await rent.click();
+  await expect(rent).toHaveValue('1650.00');
   await expect(pad).toBeVisible();
   await key('Done').click();
-  await expect(amount).toHaveValue('1,650.00');
+  await expect(rent).toHaveValue('1,650.00');
   await app.closeSheets();
 
   // A whole-number field has no point and stops at its length: a card's last 4 digits.

@@ -303,8 +303,10 @@ value follows their prices (`src/lib/holdings.ts`).
 - **Like a wallet:** at the top of the page, pull the panel with the transactions down and the cards fan out from the
   stack, following your finger, each showing its name and balance and the front one in full (the grabber on the panel
   does it too, for a keyboard or VoiceOver). Tap one to show only its transactions and they fold back with it in
-  front; push the panel back up to fold them away. Viewing one card, swipe it left or right (or use the arrow keys)
-  for the next card or the one before; it stops at the first and last with a little bounce
+  front; push the panel back up to fold them away. They fit the screen: on a smaller phone, or with more cards, they
+  overlap more so the panel stays in sight above the tab bar, and when even that isn't enough the page scrolls to the
+  rest (and you push the panel up from there). Viewing one card, swipe it left or right (or use the arrow keys) for
+  the next card or the one before; it stops at the first and last with a little bounce
 - Scrolling down the list, the colored top stays where it is and dims as the panel slides up over it; once it's
   covered, a slim bar of it (Activity and the month) stays at the top, and tapping it goes back up
 - Four round buttons: **Add**, **Import**, **Filter** (All · Spending · Income · Needs review) and **Review** (with

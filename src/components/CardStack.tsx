@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Account, Cents } from '../types';
 import { cardFinish, cardNetwork } from '../lib/cards';
 import { formatMoney } from '../lib/money';
 import { NETWORK_TEXT } from './PaymentCard';
+import { reducedMotion } from './motion';
 
 /** Stacked, how much of each card behind shows above the next. */
 const PEEK = 22;
@@ -11,16 +12,34 @@ const STEP = 58;
 const CARD_H = 196;
 /** How far the panel under the stack rides up over it. */
 const UNDER_PANEL = 34;
+/** Fanned out, how much of the panel below stays on screen: its grabber and round buttons, above the tab bar. */
+const PANEL_SHOWS = 230;
+/** On a short screen the fan gives way: the front card shows no less than this, and each card above it… */
+const MIN_FRONT = 110;
+/** …no less than this. */
+const MIN_STEP = 40;
 /** How far a swipe has to go (or how fast) to change the card. */
 const SWIPE = 56;
 const FLING = 0.45;
 
-/** The stack's height stacked (--h0) and fanned out (--h1), and how far a pull travels between them. */
-export function stackHeights(count: number) {
+/**
+ * The stack's height stacked (--h0) and fanned out (--h1), and each fanned card's step. Fanned, it fits the room it
+ * has (the screen below the stack, less the panel's share): on a short screen the front card shows less of itself
+ * first, then the cards overlap more, so the panel never ends up behind the tab bar where it can't be pushed back.
+ */
+export function stackHeights(count: number, room = Infinity) {
   const peeks = Math.min(2, Math.max(0, count - 1));
   const h0 = peeks * PEEK + 96;
-  const h1 = (count - 1) * STEP + CARD_H + UNDER_PANEL + 12;
-  return { h0, h1, travel: Math.max(1, h1 - h0) };
+  const below = UNDER_PANEL + 12;
+  const above = Math.max(1, count - 1);
+  let front = CARD_H;
+  let step = STEP;
+  if ((count - 1) * STEP + CARD_H + below > room) {
+    front = Math.max(MIN_FRONT, room - below - (count - 1) * STEP);
+    if ((count - 1) * STEP + front + below > room) step = Math.max(MIN_STEP, (room - below - front) / above);
+  }
+  const h1 = Math.max(h0, Math.round((count - 1) * step + front + below));
+  return { h0, h1, step };
 }
 
 /**
@@ -48,8 +67,28 @@ export function CardStack(props: {
   // Fanned out, top to bottom: the cards furthest back first, the one just behind the front last but one, and the
   // front one at the bottom, in full (so each keeps its place in the stack as it fans).
   const order = [...others].reverse().concat(front);
-  const { h0, h1 } = stackHeights(props.cards.length);
   const stack = useRef<HTMLDivElement>(null);
+  // The room the fanned-out cards have: the screen below the stack, less what stays of the panel under them (which
+  // rides up over the stack). Measured at the top of the page, where they fan out.
+  const [room, setRoom] = useState(Infinity);
+  const measure = useRef(() => {});
+  measure.current = () => {
+    const el = stack.current;
+    if (!el || window.scrollY > 0) return;
+    const next = Math.round(window.innerHeight - pageTop(el) - PANEL_SHOWS + UNDER_PANEL);
+    if (next !== room) setRoom(next);
+  };
+  useLayoutEffect(() => measure.current());
+  useEffect(() => {
+    const again = () => measure.current();
+    window.addEventListener('resize', again);
+    window.addEventListener('scroll', again, { passive: true });
+    return () => {
+      window.removeEventListener('resize', again);
+      window.removeEventListener('scroll', again);
+    };
+  }, []);
+  const { h0, h1, step: fanStep } = stackHeights(props.cards.length, room);
   const before = useRef<Map<string, Place> | null>(null);
   const swipe = useRef<{ x: number; y: number; t: number; id: number; moving: boolean; dx: number } | null>(null);
   const swiped = useRef(false);
@@ -81,7 +120,7 @@ export function CardStack(props: {
     const was = before.current;
     before.current = null;
     for (const el of stack.current?.querySelectorAll<HTMLElement>('.stack-card') ?? []) el.style.removeProperty('translate');
-    if (!was || !stack.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!was || !stack.current || reducedMotion()) return;
     const css = getComputedStyle(stack.current);
     const timing = { duration: toMs(css.getPropertyValue('--dur-move'), 460), easing: css.getPropertyValue('--ease-ios').trim() || 'ease' };
     for (const [id, now] of places(stack.current)) {
@@ -168,7 +207,7 @@ export function CardStack(props: {
             data-finish={cardFinish(c)}
             style={{
               '--y0': `${isFront ? peeks * PEEK : Math.max(0, peeks - depth) * PEEK}px`,
-              '--y1': `${k * STEP}px`,
+              '--y1': `${Math.round(k * fanStep)}px`,
               '--s0': [1, 0.94, 0.88][Math.min(depth, 2)],
               '--b0': [1, 0.82, 0.68][Math.min(depth, 2)],
               '--o0': depth > 2 ? 0 : 1,
@@ -238,6 +277,13 @@ function places(stack: HTMLElement | null): Map<string, Place> {
     });
   });
   return found;
+}
+
+/** Its top on the page, leaving out transforms (a screen's parts rise in as it opens). */
+function pageTop(el: HTMLElement): number {
+  let y = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+  return y;
 }
 
 /** A CSS time ("460ms", or ".46s" once minified) in milliseconds. */
