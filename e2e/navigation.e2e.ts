@@ -20,6 +20,14 @@ test('Browse opens every part of the app, and pinned cards come first @smoke', a
   await expect(page.locator('.tabbar button', { hasText: 'Browse' })).toHaveAttribute('aria-current', 'page');
   await page.locator('.back-pill').click();
   await expect(page.getByRole('heading', { name: 'Browse', level: 1 })).toBeVisible();
+  // Investments, Credit Score and Plan are pages too, not sheets.
+  for (const name of ['Investments', 'Credit Score', 'Plan']) {
+    await app.browseCard(name).click();
+    await expect(page.locator('main').getByRole('heading', { name, level: 1 })).toBeVisible();
+    await expect(page.locator('.sheet')).toHaveCount(0);
+    await page.locator('.back-pill').click();
+    await expect(page.getByRole('heading', { name: 'Browse', level: 1 })).toBeVisible();
+  }
 
   // Settings is behind the profile button.
   await page.getByRole('button', { name: 'Settings', exact: true }).click();

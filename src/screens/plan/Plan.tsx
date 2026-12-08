@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { Row, Section, Sheet } from '../../components/ui';
+import { Row, Section } from '../../components/ui';
 import { IconChip } from '../../components/icons';
 import { PageHero } from '../../components/Page';
 import { useNav } from '../../nav';
@@ -18,17 +18,17 @@ import { RentCalc, defaultSavingsGoal, otherCostsFrom } from './Rent';
 import { MortgageCalc } from './Mortgage';
 import { rentLimits } from '../../lib/rent';
 
-/** The calculators, each starting from your real numbers. */
-export function Plan(props: { onClose: () => void }) {
+/** Browse → Plan, a page: the calculators, each starting from your real numbers. */
+export function Plan() {
   const nav = useNav();
   const d = usePlanData();
   const retirement = useRetirementTotals();
-  if (!d)
-    return (
-      <Sheet title="Plan" onClose={props.onClose}>
-        {null}
-      </Sheet>
-    );
+  const title = (
+    <header class="large-title">
+      <h1>Plan</h1>
+    </header>
+  );
+  if (!d) return title;
 
   const r = runway(d.cash, d.monthlySpending, 6, 0);
   const owed = d.debts.reduce((s, x) => s + x.balance, 0);
@@ -55,7 +55,8 @@ export function Plan(props: { onClose: () => void }) {
   const open = (render: (close: () => void) => ComponentChildren) => nav.present(render);
 
   return (
-    <Sheet title="Plan" onClose={props.onClose}>
+    <>
+      {title}
       <PageHero
         label={d.monthlySurplus >= 0 ? 'Left over each month' : 'Short each month'}
         amount={Math.round(Math.abs(d.monthlySurplus) / 100) * 100}
@@ -187,6 +188,6 @@ export function Plan(props: { onClose: () => void }) {
           onClick={() => open((close) => <RecapPage onClose={close} />)}
         />
       </Section>
-    </Sheet>
+    </>
   );
 }

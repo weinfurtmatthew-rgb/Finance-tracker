@@ -194,18 +194,24 @@ test('portfolio: what it all comes to, by period, next to the S&P 500 @smoke', a
   const [a, b] = buys.map(([, , amount, date]) => worth(amount, date));
   const total = a.value + b.value;
   await app.tab('Browse');
-  await expect(app.browseCard('Portfolio')).toContainText(wholeMoney(total));
-  await app.browseCard('Portfolio').click();
-  const hero = app.sheet().locator('.portfolio-hero');
-  await expect(hero.locator('.detail-big')).toHaveText(money(total));
-  await expect(hero).toContainText('this month');
+  await expect(app.browseCard('Investments')).toContainText(wholeMoney(total));
+  await app.browseCard('Investments').click();
+  // Investments is a page: the figure big on it, how it moved as a pill, the period above its chart.
+  const main = page.locator('main');
+  await expect(main.getByRole('heading', { name: 'Investments', level: 1 })).toBeVisible();
+  const hero = main.locator('.page-hero');
+  await expect(hero.locator('.page-hero-figure')).toHaveText(total % 100 === 0 ? wholeMoney(total) : money(total));
+  await expect(hero.locator('.page-pill')).toContainText('this month');
+  const period = (name: string) => main.locator('.chart-controls').getByRole('tab', { name }).click();
+  const chart = main.getByRole('figure', { name: /^Your investments/ });
 
   // Since the first purchase: the gain leaves out what went in, and the percent is VTI's own return.
-  await hero.getByRole('tab', { name: 'All' }).click();
+  await period('All');
   const yours = ((closeOn(VTI, '2026-03-25') + 0.9) / closeOn(VTI, '2026-01-05')) * (last / closeOn(VTI, '2026-03-25')) - 1;
   const pct = (x: number) => `+${(x * 100).toFixed(1)}%`;
-  await expect(hero.locator('.change-line')).toHaveText(`▲ ${wholeMoney(total - 150_000)} (${pct(yours)}) since you started`);
-  const vs = app.sheet().locator('.section', { hasText: 'Vs the S&P 500' });
+  await expect(hero.locator('.page-pill')).toHaveText(`▲ ${wholeMoney(total - 150_000)} (${pct(yours)}) since you started`);
+  await expect(chart).toBeVisible();
+  const vs = main.locator('.section', { hasText: 'Vs the S&P 500' });
   const row = (title: string) => vs.locator('.row').filter({ has: page.locator('.row-title', { hasText: new RegExp(`^${title}$`) }) });
   await expect(row('Yours')).toContainText(pct(yours));
   const spy = (d: string) => closeOn(SPY, d);
@@ -213,25 +219,21 @@ test('portfolio: what it all comes to, by period, next to the S&P 500 @smoke', a
   const sameMoney = Math.round((100_000 / spy('2026-01-05') + 50_000 / spy('2026-03-02')) * spy('2026-09-28'));
   await expect(row('Same money in the S&P 500')).toContainText(wholeMoney(sameMoney));
 
-  const holding = app.sheet().locator('.section', { hasText: 'Holdings' }).locator('.holding-row', { hasText: 'VTI' });
+  const holding = main.locator('.section', { hasText: 'Holdings' }).locator('.holding-row', { hasText: 'VTI' });
   await expect(holding).toContainText('100% of it · 2 accounts');
-  const started = app
-    .sheet()
-    .locator('.section')
-    .filter({ has: page.locator('.section-title', { hasText: 'Since you started' }) });
-  await expect(started).toContainText('Put in');
-  await expect(started).toContainText('$1,500');
-  await expect(app.sheet()).toContainText('Prices from Twelve Data, as of the close Sep 28.');
+  // What went in since you started, as a tile.
+  await expect(main.locator('.stat-strip .stat', { hasText: 'Put in' })).toContainText('$1,500');
+  await expect(main).toContainText('Prices from Twelve Data, as of the close Sep 28.');
 
   // Today: since the close before Sep 28's (no chart for a day).
-  await hero.getByRole('tab', { name: '1D' }).click();
+  await period('1D');
   const day =
     Math.round(a.shares * last * 100) +
     Math.round(b.shares * last * 100) -
     Math.round(a.shares * closeOn(VTI, '2026-09-25') * 100) -
     Math.round(b.shares * closeOn(VTI, '2026-09-25') * 100);
-  await expect(hero.locator('.change-line')).toHaveText(`▲ ${wholeMoney(day)} (${pct(last / closeOn(VTI, '2026-09-25') - 1)}) today`);
-  await expect(hero.locator('.chart')).toHaveCount(0);
+  await expect(hero.locator('.page-pill')).toHaveText(`▲ ${wholeMoney(day)} (${pct(last / closeOn(VTI, '2026-09-25') - 1)}) today`);
+  await expect(chart).toHaveCount(0);
 });
 
 test('portfolio: the mix, a company that’s a lot of it, a target mix, and dividends', async ({ app, page }) => {
@@ -278,16 +280,16 @@ test('portfolio: the mix, a company that’s a lot of it, a target mix, and divi
   const share = (v: number) => `${Math.round((v / total) * 100)}%`;
 
   await app.tab('Browse');
-  await app.browseCard('Portfolio').click();
-  const mix = app
-    .sheet()
+  await app.browseCard('Investments').click();
+  const mix = page
+    .locator('main')
     .locator('.section')
     .filter({ has: page.locator('.section-title', { hasText: /^Mix/ }) });
   await expect(mix.locator('.ranked-row', { hasText: 'US stocks' })).toContainText(share(vti + aapl));
   await expect(mix.locator('.ranked-row', { hasText: 'Bonds' })).toContainText(share(bnd));
   const section = (title: string) =>
-    app
-      .sheet()
+    page
+      .locator('main')
       .locator('.section')
       .filter({ has: page.locator('.section-title', { hasText: new RegExp(`^${title}`) }) });
   await expect(section('Worth a look').locator('.row', { hasText: `AAPL is ${share(aapl)} of your investments` })).toContainText(
@@ -309,8 +311,8 @@ test('portfolio: the mix, a company that’s a lot of it, a target mix, and divi
   await expect(intl).toContainText(`${wholeMoney(Math.round(0.2 * total))} more would put it on target`);
 
   // Dividends: VTI's in March, reinvested.
-  const dividends = app
-    .sheet()
+  const dividends = page
+    .locator('main')
     .locator('.section')
     .filter({ has: page.locator('.section-title', { hasText: /^Dividends$/ }) });
   await expect(dividends.locator('.row', { hasText: 'Last 12 months' })).toContainText(wholeMoney(dividend));
@@ -435,13 +437,12 @@ test('portfolio: taxes, what’s worth a look, the market, and where they show u
 
   // Worth a look: VTI's October shares turn long-term in 10 days; Acme is below what it cost, and was bought in the IRA.
   await app.tab('Browse');
-  await app.browseCard('Portfolio').click();
-  const section = (title: string) =>
-    app
-      .sheet()
-      .locator('.section')
-      .filter({ has: page.locator('.section-title', { hasText: new RegExp(`^${title}$`) }) });
-  const look = section('Worth a look');
+  await app.browseCard('Investments').click();
+  // Sections on the Investments page, and in a sheet opened from it.
+  const titled = (title: string) => ({ has: page.locator('.section-title', { hasText: new RegExp(`^${title}$`) }) });
+  const onPage = (title: string) => page.locator('main .section').filter(titled(title));
+  const section = (title: string) => app.sheet().locator('.section').filter(titled(title));
+  const look = onPage('Worth a look');
   await expect(look.locator('.row').nth(0)).toContainText('VTI turns long-term Oct 9');
   await expect(look.locator('.row').nth(0)).toContainText(
     `The shares bought Oct 8, 2025 in Brokerage: sold from Oct 9 on, their ${wholeMoney(secondGain)} gain is taxed at the lower long-term rate.`,
@@ -457,12 +458,12 @@ test('portfolio: taxes, what’s worth a look, the market, and where they show u
   // The market: the S&P 500 at its high, above its 200-day average.
   const n = DAYS.length;
   const average = 400 + 0.2 * (n - 100.5);
-  await expect(section('The market')).toContainText(
+  await expect(onPage('The market')).toContainText(
     `At its highThe S&P 500 is at its high of the last year, and ${Math.round(((400 + 0.2 * (n - 1)) / average - 1) * 100)}% above its average of the last 200 trading days.`,
   );
 
   // Taxes: the August sale was of the first shares, long-term; what's held now, by term.
-  const taxes = section('Taxes');
+  const taxes = onPage('Taxes');
   await expect(taxes.locator('.row', { hasText: 'Sold this year' })).toContainText(`${signed(100_000 - soldCost)} long-term`);
   await expect(taxes.locator('.row', { hasText: 'Dividends this year' })).toContainText(wholeMoney(Math.round(0.9 * (first + second) * 100)));
   const shortGain = secondGain + dividendGain + (acme - 200_000);
@@ -478,8 +479,8 @@ test('portfolio: taxes, what’s worth a look, the market, and where they show u
 
   // Up close: VTI's price over the year, and its shares by term.
   await app.tab('Browse');
-  await app.browseCard('Portfolio').click();
-  await app.sheet().locator('.holding-row', { hasText: 'VTI' }).click();
+  await app.browseCard('Investments').click();
+  await page.locator('main .holding-row', { hasText: 'VTI' }).click();
   await expect(section('Price').locator('.row', { hasText: 'High, the last year' })).toContainText('Sep 28 · the latest close');
   const term = (title: string) =>
     section('Taxes')

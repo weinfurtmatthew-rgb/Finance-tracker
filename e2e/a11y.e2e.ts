@@ -46,7 +46,7 @@ test('every main screen has accessible names and roles, and fits the phone @smok
   await check('Activity');
   await app.tab('Browse');
   await check('Browse');
-  for (const name of ['Spending', 'Recurring', 'Net Worth'] as const) {
+  for (const name of ['Spending', 'Recurring', 'Net Worth', 'Investments', 'Credit Score', 'Plan'] as const) {
     await app.tab(name);
     await check(name);
   }
@@ -79,7 +79,7 @@ test('every main screen has accessible names and roles, and fits the phone @smok
 
 test('the sheets opened from Browse are accessible too', async ({ app, page }) => {
   await app.importAll();
-  for (const card of ['Plan', 'Year in Review', 'Budgets', 'People', 'Trips & Tags']) {
+  for (const card of ['Year in Review', 'Budgets', 'People', 'Trips & Tags']) {
     await app.tab('Browse');
     await app.browseCard(card).click();
     await expect(app.sheet()).toBeVisible();
@@ -95,8 +95,7 @@ test('the sheets opened from Browse are accessible too', async ({ app, page }) =
   expect(await problems(page), 'Daily brief').toEqual([]);
   expect(await overflow(page), 'Daily brief: sideways overflow').toEqual([]);
   await app.closeSheets();
-  await app.openPlan();
-  await app.sheet().locator('.row', { hasText: 'Mortgage calculator' }).click();
+  await app.planCalc('Mortgage calculator');
   await app.field('Home price').locator('input').fill('450000');
   await app.field('Down payment').locator('input').fill('10');
   await page.waitForTimeout(400);
@@ -149,15 +148,14 @@ test('the stock sheets are accessible too', async ({ app, page }) => {
   await app.sheet().locator('.holding-row', { hasText: 'VTI' }).click();
   await check('Holding');
   await app.closeSheets();
-  await app.tab('Browse');
-  await app.browseCard('Portfolio').click();
-  await expect(app.sheet().locator('.portfolio-hero .chart')).toBeVisible();
-  await check('Portfolio');
-  await app.sheet().locator('.row', { hasText: 'If you sold it all today' }).click();
+  await app.tab('Investments');
+  await expect(page.locator('main .chart')).toBeVisible();
+  await check('Investments');
+  await page.locator('main .row', { hasText: 'If you sold it all today' }).click();
   await expect(app.sheet().getByRole('heading', { name: 'Taxes' })).toBeVisible();
   await check('Taxes');
-  await app.sheet().locator('.sheet-header button').first().click();
-  await app.sheet().getByRole('button', { name: 'Set Target' }).click();
+  await app.closeSheets();
+  await page.locator('main').getByRole('button', { name: 'Set Target' }).click();
   await check('Target Mix');
   await app.closeSheets();
   await app.settings('Stocks & AI');

@@ -13,7 +13,9 @@ import { Home } from './screens/Home';
 import { Activity } from './screens/Activity';
 import { Accounts } from './screens/Accounts';
 import { Recurring } from './screens/Recurring';
-import { ImportFlow, SettingsSheet } from './lazy';
+import { ImportFlow, PlanPage, SettingsSheet } from './lazy';
+import { Investments } from './screens/Portfolio';
+import { CreditPage } from './screens/Credit';
 import { Onboarding } from './screens/Onboarding';
 import { Browse } from './screens/Browse';
 import { Spending } from './screens/Spending';
@@ -38,10 +40,18 @@ const TABS: { id: Tab; label: string; glyph: GlyphName }[] = [
 ];
 
 /** Screens opened from Browse: Browse stays lit in the tab bar. */
-const PAGES: Page[] = ['spending', 'recurring', 'accounts', 'health'];
+const PAGES: Page[] = ['spending', 'recurring', 'accounts', 'health', 'portfolio', 'credit', 'plan'];
 const isPage = (t: Tab | Page): t is Page => (PAGES as string[]).includes(t);
 
-const PAGE_LABELS: Record<Page, string> = { spending: 'Spending', recurring: 'Bills & Subscriptions', accounts: 'Net Worth', health: 'Money Health' };
+const PAGE_LABELS: Record<Page, string> = {
+  spending: 'Spending',
+  recurring: 'Bills & Subscriptions',
+  accounts: 'Net Worth',
+  health: 'Money Health',
+  portfolio: 'Investments',
+  credit: 'Credit Score',
+  plan: 'Plan',
+};
 
 /** The tab or page Search goes back to, as the back button shows it. */
 function backTo(t: Tab | Page): { label: string; glyph: GlyphName } {
@@ -372,6 +382,13 @@ export function App() {
         {tab === 'health' && <MoneyHealth />}
         {tab === 'recurring' && <Recurring />}
         {tab === 'accounts' && <Accounts />}
+        {tab === 'portfolio' && <Investments />}
+        {tab === 'credit' && <CreditPage />}
+        {tab === 'plan' && (
+          <Suspense fallback={null}>
+            <PlanPage />
+          </Suspense>
+        )}
         </IntroContext.Provider>
       </main>
       {tab !== 'search' && (

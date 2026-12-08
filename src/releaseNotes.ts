@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-08g',
+    date: 'December 8, 2026',
+    title: 'Investments, Credit Score and Plan are pages',
+    items: [
+      'Investments (it was Portfolio), Credit Score and Plan open as their own pages from Browse, like Net Worth: the big number first, then its chart and the numbers behind it. Swipe from the left edge or tap back to return.',
+    ],
+  },
+  {
     id: '2026-12-08f',
     date: 'December 8, 2026',
     title: 'Faster pages',

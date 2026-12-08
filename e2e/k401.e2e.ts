@@ -43,7 +43,6 @@ test('a 401(k): the match check, the yearly limit, and your savings @smoke', asy
   await expect(page.locator('.todo-row', { hasText: 'Get your full 401(k) match' })).toHaveCount(0);
 
   // Plan counts what goes in each month as investing: $9,000 a year with the match.
-  await app.openPlan();
-  await app.sheet().locator('.row', { hasText: 'Financial independence' }).click();
+  await app.planCalc('Financial independence');
   await expect(app.field('Invest / mo')).toContainText('plus $750 into your 401(k) with the match');
 });

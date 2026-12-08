@@ -2368,6 +2368,89 @@ button.hero-card {
   gap: 8px;
   margin: 12px 0 8px;
 }
+/* A chart right under a page's figure (no period to pick, as on Credit Score): the same room as with one. */
+.page-hero + .chart {
+  margin-top: 16px;
+}
+
+/* A page's top as a panel of your accent color, as on Today (Investments): its name, figure, period and chart on
+   it in white, from the very top of the screen, with the back button on it too. */
+.page-panel {
+  --panel-line: #fff;
+  --panel-line-2: rgba(255, 255, 255, 0.55);
+  /* Up under the back button (44px, its 4px above and -2px below) to the top of the screen. */
+  margin: calc(-1 * (var(--safe-top) + 54px)) -16px 0;
+  padding: calc(var(--safe-top) + 54px) 16px 12px;
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.34) 100%),
+    var(--accent-grad);
+}
+.screen.page:has(> .page-panel) > .back-pill {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.page-panel .large-title h1,
+.page-panel .page-hero-figure,
+.page-panel .chart-svg .tick-strong {
+  color: #fff;
+  fill: #fff;
+}
+.page-panel :is(.page-hero .hero-label, .page-hero-sub, .muted, .legend) {
+  color: rgba(255, 255, 255, 0.8);
+}
+.page-panel .page-hero-cents {
+  color: rgba(255, 255, 255, 0.6);
+}
+.page-panel .page-pill {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+}
+.page-panel .page-pill:is(.good, .bad, .neutral) .glyph {
+  color: #fff;
+}
+.page-panel .segmented {
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: none;
+}
+.page-panel .segmented button {
+  color: rgba(255, 255, 255, 0.85);
+}
+.page-panel .segmented button.active {
+  color: #111;
+  background: #fff;
+}
+.page-panel .chart {
+  padding: 8px 0 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.page-panel .chart-svg .grid {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+.page-panel .chart-svg .axis-base {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+.page-panel .chart-svg .tick {
+  fill: rgba(255, 255, 255, 0.72);
+}
+.page-panel .chart-svg .crosshair {
+  stroke: rgba(255, 255, 255, 0.6);
+}
+.page-panel .chart-svg .dot {
+  stroke: transparent;
+}
+.page-panel .chart-table,
+.page-panel .chart-table summary {
+  color: #fff;
+}
 .chart-controls .segmented {
   max-width: none;
 }

@@ -62,10 +62,7 @@ test('the retirement projection grows your IRAs to the age you retire', async ({
   await app.closeSheets();
 
   await app.openPlan();
-  await app
-    .sheet()
-    .getByRole('button', { name: /Retirement savings/ })
-    .click();
+  await page.locator('main').getByRole('button', { name: /Retirement savings/ }).click();
   await expect(app.sheet().locator('.plan-answer')).toContainText('Add your birth year');
   await app.field('Birth year').locator('input').fill('1990');
   // 36 at the frozen date, so 29 years to 65.

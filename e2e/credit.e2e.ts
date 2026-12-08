@@ -24,29 +24,35 @@ test('credit: card limits and the statement nudge, the score log, a goal, and wh
   // The score log, from empty.
   await app.tab('Browse');
   await app.browseCard('Credit Score').click();
-  await expect(app.sheet()).toContainText('Track your credit score');
+  // Its own page, like Net Worth.
+  const main = page.locator('main');
+  await expect(main.getByRole('heading', { name: 'Credit Score', level: 1 })).toBeVisible();
+  await expect(main).toContainText('Track your credit score');
   for (const [score, date] of [
     ['690', '2026-06-01'],
     ['712', '2026-08-20'],
   ]) {
-    await app.sheet().getByRole('button', { name: 'Add Score' }).first().click();
+    await main.getByRole('button', { name: 'Add Score' }).first().click();
     await app.field('Score').locator('input').fill(score);
     await app.field('Date').locator('input').fill(date);
     await app.field('From').locator('input').fill('Credit Karma');
     await app.sheet().getByRole('button', { name: 'Save' }).click();
     await expect(page.locator('.toast')).toHaveText('Score added');
   }
-  const hero = app.sheet().locator('.credit-hero');
-  await expect(hero).toContainText('712');
-  await expect(hero).toContainText('Good · +22 since Jun 1 · Credit Karma');
-  await expect(app.sheet().locator('.credit-use')).toContainText('25% used · under 30%: good');
+  const hero = main.locator('.page-hero');
+  await expect(hero.locator('.page-hero-figure')).toHaveText('712');
+  await expect(hero.locator('.page-pill')).toHaveText('Good · +22 since Jun 1');
+  await expect(hero).toContainText('Credit Karma');
+  await expect(main.getByRole('figure', { name: 'Credit score over time' })).toBeVisible();
+  await expect(main.locator('.credit-use')).toContainText('25% used · under 30%: good');
+  await expect(main.locator('.stat-strip .stat', { hasText: 'Card use' })).toContainText('25%');
 
   // A goal.
-  await app.sheet().getByRole('button', { name: 'Set a Score Goal' }).click();
+  await main.getByRole('button', { name: 'Set a Score Goal' }).click();
   await app.field('Goal').locator('input').fill('750');
   await app.sheet().getByRole('button', { name: 'Save' }).click();
-  await expect(app.sheet().locator('.credit-goal')).toContainText('38 points to go');
-  await app.closeSheets();
+  await expect(main.locator('.credit-goal')).toContainText('38 points to go');
+  await expect(main.locator('.stat-strip .stat', { hasText: 'Goal' })).toContainText('38 points to go');
 
   // A month on from the last score, Today asks for a new one.
   await expect(await app.todo('Update your credit score')).toContainText('Last one: 712 on Aug 20');
@@ -55,8 +61,7 @@ test('credit: card limits and the statement nudge, the score log, a goal, and wh
   await app.tab('Browse');
   await app.browseCard('Money Health').click();
   await expect(page.locator('.pillar', { hasText: 'Credit' })).toContainText('Score 712 · 25% of card limits used');
-  await app.openPlan();
-  await app.sheet().locator('.row', { hasText: 'Can I afford it?' }).click();
+  await app.planCalc('Can I afford it?');
   await app.field('Price').locator('input').fill('20000');
   await app.sheet().getByRole('tab', { name: 'Finance it' }).click();
   await expect(app.field('APR').locator('input')).toHaveValue('8');

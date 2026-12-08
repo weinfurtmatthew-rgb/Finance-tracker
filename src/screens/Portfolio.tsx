@@ -1,8 +1,9 @@
 /**
- * Browse → Portfolio: everything in your investment accounts together. What it's worth, how it did over a
- * period next to the S&P 500, what's worth a look, each holding, taxes, and your return since you started
- * (lib/portfolio.ts).
+ * Browse → Investments: everything in your investment accounts together, as a page. What it's worth, how it
+ * did over a period next to the S&P 500, what's worth a look, each holding, taxes, and your return since you
+ * started (lib/portfolio.ts).
  */
+import type { ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { useAccounts, useMeta } from '../hooks';
 import type { Account } from '../types';
@@ -24,9 +25,9 @@ import { formatShares, holdingsValueOn } from '../lib/holdings';
 import { TWELVE_DATA_KEY } from '../lib/twelveData';
 import { formatDate, formatShortDate, todayISO } from '../lib/dates';
 import { formatMoney } from '../lib/money';
-import { Empty, Row, Section, Segmented, Sheet } from '../components/ui';
+import { Empty, Row, Section, Segmented } from '../components/ui';
+import { PageHero, StatStrip } from '../components/Page';
 import { LineChart } from '../components/charts';
-import { CountUp } from '../components/motion';
 import { AccountDetail } from './AccountDetail';
 import { HoldingSheet } from './Holdings';
 import { StockPricesSheet } from './StockPrices';
@@ -59,28 +60,27 @@ function thin<T>(items: T[], max = 120): number[] {
   return out;
 }
 
-export function PortfolioSheet(props: { onClose: () => void }) {
+export function Investments() {
   const nav = useNav();
   const accounts = useAccounts();
   const hasKey = !!useMeta<string>(TWELVE_DATA_KEY);
   const today = todayISO();
   const p = usePortfolio();
+  const title = (
+    <header class="large-title">
+      <h1>Investments</h1>
+    </header>
+  );
   return (
-    <Sheet title="Portfolio" onClose={props.onClose}>
+    <>
+      {!p && title}
       {!p ? (
         <Empty icon="pie" title="Track your stocks and funds">
           <p>
             Add what’s in your brokerage account, IRA or 401(k) on its page in Net Worth: how much you put in and when. Then this shows how it’s doing, next to
             the S&amp;P 500.
           </p>
-          <button
-            type="button"
-            class="button primary"
-            onClick={() => {
-              props.onClose();
-              nav.setTab('accounts');
-            }}
-          >
+          <button type="button" class="button primary" onClick={() => nav.setTab('accounts')}>
             Go to Net Worth
           </button>
           {!hasKey && (
@@ -90,13 +90,13 @@ export function PortfolioSheet(props: { onClose: () => void }) {
           )}
         </Empty>
       ) : (
-        <PortfolioView p={p} accounts={accounts} hasKey={hasKey} today={today} />
+        <PortfolioView p={p} accounts={accounts} hasKey={hasKey} today={today} title={title} />
       )}
-    </Sheet>
+    </>
   );
 }
 
-function PortfolioView(props: { p: Portfolio; accounts: Account[]; hasKey: boolean; today: string }) {
+function PortfolioView(props: { p: Portfolio; accounts: Account[]; hasKey: boolean; today: string; title: ComponentChildren }) {
   const { p, today } = props;
   const nav = useNav();
   const prices = usePrices();
@@ -122,27 +122,47 @@ function PortfolioView(props: { p: Portfolio; accounts: Account[]; hasKey: boole
 
   return (
     <>
-      <section class="card lit detail-hero-card portfolio-hero" style={{ '--lit': 'color-mix(in oklab, var(--hue-blue) 14%, transparent)' }}>
-        <span class="card-label">Your investments</span>
-        <CountUp class="detail-big num" value={r.endValue} format={(c) => formatMoney(c)} />
-        <span class={`change-line ${tone(r.gain)}`}>
-          {r.gain >= 0 ? '▲' : '▼'} {whole(Math.abs(r.gain))}
-          {r.pct != null && ` (${pct(r.pct)})`} {label.long}
-        </span>
-        <Segmented value={period} options={PERIODS.map((x) => ({ value: x.value, label: x.label }))} onChange={setPeriod} />
+      {/* The panel at the top (as on Today): the figure, how it moved over the period you pick, and its chart. */}
+      <section class="page-panel" aria-label="Your investments">
+        {props.title}
+        <PageHero
+          label="Worth now"
+          amount={r.endValue}
+          pill={{
+            glyph: r.gain < 0 ? 'down' : 'trend',
+            tone: r.gain > 0 ? 'good' : r.gain < 0 ? 'bad' : 'neutral',
+            text: `${r.gain >= 0 ? '▲' : '▼'} ${whole(Math.abs(r.gain))}${r.pct != null ? ` (${pct(r.pct)})` : ''} ${label.long}`,
+          }}
+          sub={bench ? `The S&P 500: ${pct(bench.pct)} ${label.long}` : undefined}
+        />
+        <div class="chart-controls">
+          <Segmented value={period} options={PERIODS.map((x) => ({ value: x.value, label: x.label }))} onChange={setPeriod} />
+        </div>
         {period !== '1d' && r.dates.length > 1 && (
           <LineChart
             title={`Your investments ${label.long}${bench ? ', and the same money in the S&P 500' : ''}`}
             dates={points.map((i) => r.dates[i])}
             labels={points.map((i) => formatShortDate(r.dates[i]))}
             series={[
-              { name: 'Yours', color: 'var(--chart-1)', values: chartValues },
-              ...(bench ? [{ name: 'S&P 500', color: 'var(--chart-2)', values: benchValues }] : []),
+              { name: 'Yours', color: 'var(--panel-line)', values: chartValues },
+              ...(bench ? [{ name: 'S&P 500', color: 'var(--panel-line-2)', values: benchValues }] : []),
             ]}
             domain={fitDomain([...chartValues, ...benchValues])}
           />
         )}
       </section>
+      <StatStrip
+        stats={[
+          { label: p.flows.some((f) => f < 0) ? 'Put in, less taken out' : 'Put in', value: whole(all.added), sub: `since ${formatShortDate(p.first)}` },
+          { label: 'Gain', value: <span class={tone(all.gain)}>{signedWhole(all.gain)}</span>, sub: 'since you started' },
+          ...(yearly != null ? [{ label: 'Yearly return', value: <span class={tone(yearly)}>{pct(yearly)}</span>, sub: 'a year, on average' }] : []),
+        ]}
+      />
+      <p class="section-footer">
+        {yearly != null
+          ? 'The yearly return counts when your money went in and out, like a savings rate would.'
+          : `You started ${formatDate(p.first)}. After a year, this shows your yearly return.`}
+      </p>
 
       <WorthALookSection p={p} />
 
@@ -220,24 +240,6 @@ function PortfolioView(props: { p: Portfolio; accounts: Account[]; hasKey: boole
       <MixSection p={p} />
       <DividendsSection p={p} value={all.endValue} />
       <TaxesSection p={p} />
-
-      <Section
-        title="Since you started"
-        footer={
-          yearly != null
-            ? 'The yearly return counts when your money went in and out, like a savings rate would.'
-            : `You started ${formatDate(p.first)}. After a year, this shows your yearly return.`
-        }
-      >
-        <Row
-          title={p.flows.some((f) => f < 0) ? 'Put in, less taken out' : 'Put in'}
-          subtitle={`since ${formatDate(p.first)}`}
-          detail={whole(all.added)}
-          chevron={false}
-        />
-        <Row title="Gain" detail={<span class={tone(all.gain)}>{signedWhole(all.gain)}</span>} chevron={false} />
-        {yearly != null && <Row title="Yearly return" detail={<span class={tone(yearly)}>{pct(yearly)} a year</span>} chevron={false} />}
-      </Section>
 
       <Section title="Accounts">
         {p.accounts.map((hs) => {

@@ -20,7 +20,8 @@ import {
 import { formatDate, formatShortDate, monthLabel, todayISO } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { ActionSheet, Empty, Field, Row, Section, Sheet } from '../components/ui';
-import { QuickActions } from '../components/Page';
+import { PageHero, StatStrip } from '../components/Page';
+import { Glyph } from '../components/icons';
 import { LineChart } from '../components/charts';
 import { CountUp } from '../components/motion';
 import { deleteScore, saveScore, useCreditGoal, useCreditScores } from '../creditModel';
@@ -60,8 +61,8 @@ function UseMeter(props: { label: string; owed: number; limit: number; use: numb
   );
 }
 
-/** Browse → Credit Score: your score over time, a goal, and how much of your card limits you use. */
-export function CreditSheet(props: { onClose: () => void }) {
+/** Browse → Credit Score, a page: your score over time, a goal, and how much of your card limits you use. */
+export function CreditPage() {
   const nav = useNav();
   const scores = useCreditScores();
   const goal = useCreditGoal();
@@ -78,7 +79,17 @@ export function CreditSheet(props: { onClose: () => void }) {
   const hi = Math.min(MAX_SCORE, Math.ceil((Math.max(...scores.map((s) => s.score)) + 20) / 50) * 50);
 
   return (
-    <Sheet title="Credit Score" onClose={props.onClose}>
+    <>
+      <header class="large-title">
+        <h1>Credit Score</h1>
+        {latest && (
+          <div class="header-actions">
+            <button type="button" class="icon-button" aria-label="Add Score" onClick={add}>
+              <Glyph name="plus" />
+            </button>
+          </div>
+        )}
+      </header>
       {!latest ? (
         <Empty icon="bars" title="Track your credit score">
           <p>
@@ -90,32 +101,40 @@ export function CreditSheet(props: { onClose: () => void }) {
         </Empty>
       ) : (
         <>
-          <section class="card lit detail-hero-card credit-hero" style={{ '--lit': 'color-mix(in oklab, var(--hue-blue) 14%, transparent)' }}>
-            <span class="card-label">Credit score</span>
-            <CountUp class="detail-big num" value={latest.score} format={String} />
-            <span class="card-sub">
-              {[
+          {/* The score on the page itself, big (as Net Worth's number is), its band and change as a pill. */}
+          <PageHero
+            label="Your score"
+            value={<CountUp class="num" value={latest.score} format={String} />}
+            pill={{
+              glyph: change && change.change < 0 ? 'down' : 'trend',
+              tone: change ? (change.change > 0 ? 'good' : change.change < 0 ? 'bad' : 'neutral') : 'neutral',
+              text: [
                 creditBand(latest.score),
-                change
-                  ? `${change.change >= 0 ? '+' : '−'}${Math.abs(change.change)} since ${formatShortDate(change.since.date)}`
-                  : `added ${formatShortDate(latest.date)}`,
-                latest.source,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-            {scores.length > 1 && (
-              <LineChart
-                title="Credit score over time"
-                dates={scores.map((s) => s.date)}
-                labels={scores.map((s) => formatShortDate(s.date))}
-                series={[{ name: 'Score', color: 'var(--chart-1)', values: scores.map((s) => s.score) }]}
-                format={String}
-                domain={[lo, hi, hi - lo > 250 ? 100 : 50]}
-              />
-            )}
-          </section>
-          <QuickActions actions={[{ label: 'Add score', glyph: 'plus', primary: true, aria: 'Add Score', onClick: add }]} />
+                change ? `${change.change >= 0 ? '+' : '−'}${Math.abs(change.change)} since ${formatShortDate(change.since.date)}` : `added ${formatShortDate(latest.date)}`,
+              ].join(' · '),
+            }}
+            sub={latest.source}
+          />
+          {scores.length > 1 && (
+            <LineChart
+              title="Credit score over time"
+              dates={scores.map((s) => s.date)}
+              labels={scores.map((s) => formatShortDate(s.date))}
+              series={[{ name: 'Score', color: 'var(--chart-1)', values: scores.map((s) => s.score) }]}
+              format={String}
+              domain={[lo, hi, hi - lo > 250 ? 100 : 50]}
+            />
+          )}
+          {(cards.use != null || g) && (
+            <StatStrip
+              stats={[
+                ...(cards.use != null ? [{ label: 'Card use', value: pct(cards.use), sub: `${whole(cards.owed)} of ${whole(cards.limit)}` }] : []),
+                ...(goal && g
+                  ? [{ label: 'Goal', value: String(goal.target), sub: g.reached ? 'Reached 🎉' : `${g.toGo} points to go` }]
+                  : []),
+              ]}
+            />
+          )}
           <Section title="Goal">
             {goal && g ? (
               <>
@@ -206,7 +225,7 @@ export function CreditSheet(props: { onClose: () => void }) {
         Ranges are FICO’s: 800 and up Exceptional, 740–799 Very good, 670–739 Good, 580–669 Fair, under 580 Poor. The app never checks your credit: your scores
         stay on this phone.
       </p>
-    </Sheet>
+    </>
   );
 }
 
