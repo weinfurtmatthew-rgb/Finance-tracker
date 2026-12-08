@@ -4262,9 +4262,20 @@ button.hero-card {
 /* ---- Activity ---- */
 /* Activity's top: the month in your accent, edge to edge, with your cards stacked under it. Everything on it is
    solid white (the cents at 75%, still 3:1 at this size), on gradients checked behind white text. */
+/* The cards' fold, 0 stacked to 1 fanned out: registered so it can be animated, and set on the colored top (the
+   panel's pull drives it there; the cards read it). */
+@property --fan {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 .activity-hero {
-  position: relative;
+  /* Pinned: scrolling, the panel slides up over it rather than taking it along. */
+  position: sticky;
+  top: 0;
   isolation: isolate;
+  --fan: 0;
+  transition: --fan var(--dur-move) var(--ease-ios);
   /* Clip, not hidden: the front card runs past the bottom, and a hidden overflow can still be scrolled, so
      focusing the card (a keyboard, VoiceOver) scrolled everything in here up, out of reach, for good. */
   overflow: clip;
@@ -4276,6 +4287,24 @@ button.hero-card {
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.34) 100%),
     var(--accent-grad);
+}
+.activity-hero.fanned {
+  --fan: 1;
+  /* Fanned out it can run taller than the screen: then it scrolls with the page. */
+  position: relative;
+}
+.activity-hero.dragging {
+  transition: none;
+}
+/* Dimming as the panel covers it. */
+.activity-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  opacity: calc(var(--covered, 0) * 0.5);
+  pointer-events: none;
 }
 .activity-hero .large-title {
   text-align: left;
@@ -4358,14 +4387,57 @@ button.hero-card {
 .activity-panel .quick-actions {
   margin-top: 18px;
 }
+/* A grabber at the top of the panel: it can be pulled down (or tapped) to fan the cards out. */
+.panel-grabber {
+  display: block;
+  width: 64px;
+  height: 22px;
+  margin: -4px auto -18px;
+  position: relative;
+}
+.panel-grabber::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  top: 7px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--text-3);
+}
+/* The slim bar that stays once the panel has covered the colored top: tap it to go back up. */
+.activity-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  height: calc(var(--safe-top) + 44px);
+  padding: var(--safe-top) 16px 0;
+  color: #fff;
+  font-size: 16px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
+    var(--accent-grad);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fade) ease-out;
+}
+.activity-bar.shown {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Activity's colored top fills the status bar itself, so there's no fade there. */
+html:has(.activity-hero) .top-fade {
+  display: none;
+}
 .activity-hero > :last-child:not(.card-stack) {
   margin-bottom: 52px;
 }
 /* Your cards, stacked: the front one, and the edges of up to two more above it (each edge is a 22px target). */
 .card-stack {
-  --peek: 22px;
   position: relative;
-  height: calc(var(--peeks) * var(--peek) + 96px);
+  height: calc(var(--h0) + (var(--h1) - var(--h0)) * var(--fan));
   margin: 22px 8px 0;
 }
 .stack-card {
@@ -4386,27 +4458,41 @@ button.hero-card {
     inset 0 0 0 1px rgba(255, 255, 255, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.24);
   transform-origin: top center;
-  /* Moving between places is animated from CardStack (its cards change order, which CSS can't follow). */
-  transition: transform var(--dur-press) ease-out;
-}
-.stack-card.front {
-  top: calc(var(--peeks) * var(--peek));
-  z-index: 3;
-}
-.stack-card.b1 {
-  top: calc((var(--peeks) - 1) * var(--peek));
-  z-index: 2;
-  transform: scale(0.94);
-  filter: brightness(0.82);
-}
-.stack-card.b2 {
-  top: 0;
-  z-index: 1;
-  transform: scale(0.88);
-  filter: brightness(0.68);
+  /* Stacked (--fan 0) each card sits at its place in the stack (--y0, scaled --s0, dimmed --b0, hidden when it's
+     further back than two: --o0); fanned out (--fan 1) at --y1, full size. Changing places is animated from
+     CardStack (the cards change order, which CSS can't follow). */
+  top: calc(var(--y0) + (var(--y1) - var(--y0)) * var(--fan));
+  transform: scale(calc(var(--s0) + (1 - var(--s0)) * var(--fan)));
+  filter: brightness(calc(var(--b0) + (1 - var(--b0)) * var(--fan)));
+  opacity: calc(var(--o0) + (1 - var(--o0)) * var(--fan));
+  /* The front card swipes sideways; up and down still scroll the page. */
+  touch-action: pan-y;
+  transition: scale var(--dur-press) ease-out;
 }
 .stack-card.front:active {
-  transform: scale(0.985);
+  scale: 0.985;
+}
+/* What's on a card behind shows as it fans out; the front card trades its network for its balance. */
+.stack-card.behind .sc-row {
+  opacity: var(--fan);
+}
+.sc-end {
+  display: grid;
+  justify-items: end;
+  flex: none;
+}
+.sc-end > * {
+  grid-area: 1 / 1;
+}
+.sc-bal {
+  font-size: 15px;
+  font-weight: 600;
+}
+.stack-card.front .sc-bal {
+  opacity: clamp(0, calc(var(--fan) * 2 - 1), 1);
+}
+.stack-card.front .sc-net {
+  opacity: clamp(0, calc(1 - var(--fan) * 2), 1);
 }
 .stack-card[aria-pressed='true'] {
   box-shadow:
@@ -5035,7 +5121,7 @@ html[data-nav='pop-swipe']::view-transition-old(root) {
 }
 
 /* A screen assembles: its cards rise in one after another. */
-.screen.intro > :not(.tabbar-wrap):not(.back-pill) {
+.screen.intro > :not(.tabbar-wrap):not(.back-pill):not(.activity-bar) {
   animation: rise-in var(--dur-move) var(--ease-out) both;
 }
 .screen.intro > :nth-child(2) { animation-delay: 30ms; }
