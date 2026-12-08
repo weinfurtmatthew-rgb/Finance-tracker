@@ -12,7 +12,7 @@ test('year in review: the Browse card, the page, and the story @smoke', async ({
   await expect(app.sheet().locator('.recap-card', { hasText: 'Your spending style' })).toBeVisible();
   await expect(app.sheet().getByText('Month by month')).toBeVisible();
 
-  await page.getByRole('button', { name: '▶ Play your year' }).click();
+  await page.getByRole('button', { name: 'Play your year' }).click();
   const story = page.getByRole('dialog', { name: /Year in review/ });
   await expect(story).toBeVisible();
   const count = await story.locator('.story-progress span').count();

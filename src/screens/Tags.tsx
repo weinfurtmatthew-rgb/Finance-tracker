@@ -9,6 +9,8 @@ import { addDays, formatDay, formatShortDate, todayISO } from '../lib/dates';
 import { allTags, cleanTag, lines, tagKey } from '../lib/lines';
 import { ActionSheet, CategoryIcon, CategoryLabel, Empty, Field, Row, Section, Sheet } from '../components/ui';
 import { RankedBars } from '../components/charts';
+import { IconChip } from '../components/icons';
+import { PageHero, QuickActions } from '../components/Page';
 
 const hasTag = (t: Transaction, tag: string) => !!t.tags?.some((x) => tagKey(x) === tagKey(tag));
 
@@ -32,23 +34,33 @@ export function TagsSheet(props: { onClose: () => void }) {
   const categories = useCategories();
   const groups = useMemo(() => new Map(categories.map((c) => [c.id, c.group as string])), [categories]);
   if (!txns) return null;
-  const tags = allTags(txns);
+  const tags = allTags(txns).map((t) => ({ ...t, spent: tagSpending(txns, t.tag, groups).total }));
+  const spent = tags.reduce((s, t) => s + t.spent, 0);
   return (
     <Sheet title="Trips & Tags" onClose={props.onClose}>
-      <Section footer="Tag a trip or event to see what it cost across every category. Add tags on any transaction, or tag a whole date range at once.">
-        <button type="button" class="row link-row" onClick={() => nav.present((close) => <TagTripSheet onClose={close} />)}>
-          Tag a Trip or Event…
-        </button>
-      </Section>
+      {tags.length > 0 && (
+        <PageHero
+          label="Spent on trips & events"
+          amount={Math.round(spent / 100) * 100}
+          pill={{ glyph: 'tag', text: `${tags.length} tag${tags.length === 1 ? '' : 's'}` }}
+        />
+      )}
+      <QuickActions
+        actions={[{ label: 'Tag a trip', glyph: 'plane', primary: true, aria: 'Tag a Trip or Event…', onClick: () => nav.present((close) => <TagTripSheet onClose={close} />) }]}
+      />
+      <p class="section-footer page-note">
+        Tag a trip or event to see what it cost across every category. Add tags on any transaction, or tag a whole date range at once.
+      </p>
       {tags.length === 0 ? (
         <Empty icon="tag" title="No tags yet" />
       ) : (
         <Section title="Your tags">
           {tags.map((t) => (
             <Row
+              icon={<IconChip name="tag" hue="violet" size="sm" />}
               title={`#${t.tag}`}
               subtitle={`${t.count} transaction${t.count === 1 ? '' : 's'} · ${formatShortDate(t.first)}${t.first !== t.last ? ` – ${formatShortDate(t.last)}` : ''}`}
-              detail={formatMoney(tagSpending(txns, t.tag, groups).total, { whole: true })}
+              detail={formatMoney(t.spent, { whole: true })}
               onClick={() => nav.present((close) => <TagDetail tag={t.tag} onClose={close} />)}
             />
           ))}
@@ -97,14 +109,14 @@ export function TagDetail(props: { tag: string; onClose: () => void }) {
 
   return (
     <Sheet title={`#${props.tag}`} onClose={props.onClose} onSave={name.trim() !== props.tag ? rename : undefined} saveLabel="Rename">
-      <div class="hero-card">
-        <span class="card-label">Spent</span>
-        <span class="hero-number">{formatMoney(total, { whole: true })}</span>
-        <span class="card-sub">
-          {tagged.length} transaction{tagged.length === 1 ? '' : 's'}
-          {tagged.length ? ` · ${formatDay(tagged.reduce((m, t) => (t.date < m ? t.date : m), tagged[0].date))} to ${formatDay(tagged.reduce((m, t) => (t.date > m ? t.date : m), tagged[0].date))}` : ''}
-        </span>
-      </div>
+      <PageHero
+        label="Spent"
+        amount={Math.round(total / 100) * 100}
+        pill={{
+          glyph: 'tag',
+          text: `${tagged.length} transaction${tagged.length === 1 ? '' : 's'}${tagged.length ? ` · ${formatDay(tagged.reduce((m, t) => (t.date < m ? t.date : m), tagged[0].date))} to ${formatDay(tagged.reduce((m, t) => (t.date > m ? t.date : m), tagged[0].date))}` : ''}`,
+        }}
+      />
       {byCat.length > 0 && (
         <Section title="By category">
           <RankedBars

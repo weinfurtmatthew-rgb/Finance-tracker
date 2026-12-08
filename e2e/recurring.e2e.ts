@@ -7,7 +7,7 @@ test('finds subscriptions and bills, and tracks them @smoke', async ({ app, page
   await expect(page.getByRole('heading', { name: 'Possible Bills & Subscriptions' })).toBeVisible();
   await expect(page.locator('.suggestion', { hasText: 'Netflix' })).toBeVisible();
   await page.getByRole('button', { name: 'Add All' }).click();
-  await expect(page.locator('.cards .card').first()).toBeVisible();
+  await expect(page.locator('.stat-strip')).toContainText('Due this month');
   await page.getByRole('tab', { name: 'Calendar' }).click();
   await expect(page.locator('.calendar')).toBeVisible();
   await page.getByRole('tab', { name: 'All' }).click();

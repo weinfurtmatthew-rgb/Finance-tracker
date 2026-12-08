@@ -6,6 +6,7 @@ import { monthKey, todayISO } from '../lib/dates';
 import { formatMoney, parseUserAmount } from '../lib/money';
 import { suggestLimits } from '../lib/budgets';
 import { CategoryLabel, Section, Sheet } from '../components/ui';
+import { PageHero } from '../components/Page';
 
 export function BudgetsEditor(props: { onClose: () => void }) {
   const nav = useNav();
@@ -56,13 +57,18 @@ function Form(props: {
 
   return (
     <Sheet title="Monthly Budgets" onClose={props.onClose} onSave={save}>
+      <PageHero
+        label="Your budget each month"
+        amount={Math.round(total / 100) * 100}
+        pill={{ glyph: 'pie', text: `${ordered.filter((c) => (parseUserAmount(values[c.id] ?? '') ?? 0) > 0).length} of ${ordered.length} categories` }}
+      />
       <p class="section-footer intro">
         {first && props.suggestions.size
           ? 'Pre-filled with your average everyday spending over the last 3 months, rounded up. Adjust any amount, or clear it for no budget.'
           : 'A monthly limit for each category. Leave blank for no budget.'}{' '}
         Bills and subscriptions you track under Bills & Subscriptions are counted separately, so budgets are just for everyday spending.
       </p>
-      <Section title={`Total ${formatMoney(total, { whole: true })} / month`}>
+      <Section title="By category">
         {ordered.map((c) => (
           <label class="field">
             <span class="field-label">

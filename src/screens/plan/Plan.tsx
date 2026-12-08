@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { Row, Section, Sheet } from '../../components/ui';
 import { IconChip } from '../../components/icons';
+import { PageHero } from '../../components/Page';
 import { useNav } from '../../nav';
 import { usePlanData } from '../../planModel';
 import { fiPlan, runway, DEFAULT_INFLATION, DEFAULT_RETURN, DEFAULT_WITHDRAWAL_RATE } from '../../lib/plan';
@@ -55,19 +56,42 @@ export function Plan(props: { onClose: () => void }) {
 
   return (
     <Sheet title="Plan" onClose={props.onClose}>
+      <PageHero
+        label={d.monthlySurplus >= 0 ? 'Left over each month' : 'Short each month'}
+        amount={Math.round(Math.abs(d.monthlySurplus) / 100) * 100}
+        negative={d.monthlySurplus < 0}
+        pill={{
+          glyph: 'vault',
+          text: d.monthlySpending > 0 ? `Your cash covers ${duration(r.months)} of spending` : 'How long your cash would last',
+        }}
+        sub={`Income ${money(d.monthlyIncome)} − spending ${money(d.monthlySpending)}, on average`}
+      />
       <Section
         title="Your numbers"
         footer={`Spending and income are averages of ${monthsRange(d.averagedMonths)}. You can change any number inside a calculator.`}
       >
-        <Row title="Cash" detail={money(d.cash)} subtitle="Checking, savings & cash" />
-        <Row title="Spending / month" detail={money(d.monthlySpending)} subtitle={`${money(d.monthlyFixed)} of it bills & subscriptions`} />
+        <Row icon={<IconChip name="bank" hue="blue" size="sm" />} title="Cash" detail={money(d.cash)} subtitle="Checking, savings & cash" />
         <Row
+          icon={<IconChip name="cart" hue="orange" size="sm" />}
+          title="Spending / month"
+          detail={money(d.monthlySpending)}
+          subtitle={`${money(d.monthlyFixed)} of it bills & subscriptions`}
+        />
+        <Row
+          icon={<IconChip name="income" hue="green" size="sm" />}
           title="Income / month"
           detail={money(d.monthlyIncome)}
           subtitle={`${d.monthlySurplus >= 0 ? 'Left over' : 'Short'}: ${money(Math.abs(d.monthlySurplus))} a month`}
         />
-        <Row title="Invested" detail={money(d.invested)} />
-        {owed > 0 && <Row title="Debt" detail={money(owed)} subtitle={`${d.debts.length} card${d.debts.length === 1 ? '' : 's'} & loans`} />}
+        <Row icon={<IconChip name="trend" hue="violet" size="sm" />} title="Invested" detail={money(d.invested)} />
+        {owed > 0 && (
+          <Row
+            icon={<IconChip name="card" hue="red" size="sm" />}
+            title="Debt"
+            detail={money(owed)}
+            subtitle={`${d.debts.length} card${d.debts.length === 1 ? '' : 's'} & loans`}
+          />
+        )}
       </Section>
 
       <Section title="Decide">

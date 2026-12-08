@@ -13,7 +13,7 @@ test('tag a trip by dates and see what it cost @smoke', async ({ app, page }) =>
   await app.sheet().getByRole('button', { name: /^Tag \d+/ }).click();
   await expect(page.getByText(/Tagged \d+ transactions? #Boston Weekend/)).toBeVisible();
   await app.sheet().locator('.row', { hasText: '#Boston Weekend' }).click();
-  await expect(app.sheet().locator('.hero-card')).toContainText('Spent');
+  await expect(app.sheet().locator('.page-hero')).toContainText('Spent');
   await expect(app.sheet().getByText('By category')).toBeVisible();
   await app.sheet().getByRole('button', { name: /^View \d+ Transactions?/ }).click();
   await app.closeSheets();

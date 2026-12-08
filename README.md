@@ -328,6 +328,12 @@ value follows their prices (`src/lib/holdings.ts`).
   Trips & Tags). Show it as a list or as tiles (the button at the top; remembered). **Edit** pins your favorites to
   a row of tiles at the top, each with its number, that scrolls sideways (Net Worth, Spending and Money Health to
   start), with this year so far on a wide card under it
+- Every page opened from Browse is built the same way, as Activity and Net Worth are (`src/components/Page.tsx`): its
+  key figure big and centered (cents faded), a pill saying how it compares, round buttons for what you do there
+  (Budgets, Transactions and Bills on Spending; Add and Free trial on Bills & Subscriptions; Play and Save image in
+  Year in Review…), and one strip of supporting numbers instead of a grid of boxed tiles. Money Health's ring is its
+  figure, and detail pages (a category, a store, Portfolio, a holding, Credit Score, Target Mix) and Plan's
+  calculators open on theirs the same way, with charts in a card of their own
 - Each feature has one home: what you look at is in Browse, setup (categories, rules, duplicates, backup) is in
   Settings, and importing is in Activity (and Today's Import button)
 - **Search** puts its box at the bottom, by your thumb. Before you type it shows your recent searches, the places you go
@@ -336,7 +342,9 @@ value follows their prices (`src/lib/holdings.ts`).
   dining last month?") and press return to get the answer right there
 - **Settings** opens from the profile button, top right on every tab: a short list, a line icon and a name for each
   part (Backup & Restore, Security, Appearance, Bills & Subscriptions, Categories & Rules, Imports, Stocks & AI,
-  About), each opening its own page, with Erase All Data apart at the end, in red
+  About), each opening its own page, with Erase All Data apart at the end, in red. Every page under it looks the
+  same (`Sheet look="plain"`): rows with no boxes or lines between them, each leading with a line icon, fields as soft
+  pills, and anything destructive in red
 
 ### Venmo, Cash App & Apple Cash
 

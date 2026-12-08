@@ -13,16 +13,16 @@ test('budgets are suggested, and over-budget categories are flagged @smoke', asy
   await expect(page.locator('.left-tile')).toContainText('budget');
   // …and Browse → Spending has the details.
   await app.tab('Spending');
-  await expect(page.locator('.hero-card').first()).toContainText(/Left to spend|Over budget/);
+  await expect(page.locator('.page-hero').first()).toContainText(/Left to spend|Over budget/);
   await expect(page.locator('.callout.warn').first()).toContainText('Dining');
 });
 
 test('tapping a month in the chart switches the dashboard', async ({ app, page }) => {
   await app.importAll();
   await app.tab('Spending');
-  await expect(page.locator('.month-switch strong')).toHaveText('September 2026');
+  await expect(page.locator('.page-month strong')).toHaveText('September 2026');
   await page.locator('.chart-svg .col').nth(9).click();
-  await expect(page.locator('.month-switch strong')).toHaveText('July 2026');
+  await expect(page.locator('.page-month strong')).toHaveText('July 2026');
   await page.locator('.ranked-row').first().click();
   await expect(app.sheet()).toBeVisible();
 });

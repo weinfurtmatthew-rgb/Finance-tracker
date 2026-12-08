@@ -2280,6 +2280,68 @@ a.row {
 .kpi .card-sub {
   font-size: 12px;
 }
+/* Supporting numbers read as one strip (as on Spending), not a grid of separate boxes. */
+.kpis {
+  gap: 0;
+  overflow: hidden;
+  background: var(--glass-top);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-lg);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 1px 2px var(--glass-shadow),
+    0 14px 32px -18px var(--glass-shadow);
+}
+.kpis .kpi {
+  position: relative;
+  align-items: center;
+  padding: 12px 8px 13px;
+  text-align: center;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.kpis .kpi + .kpi::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  border-left: 0.5px solid var(--separator);
+}
+.kpis .kpi-value {
+  max-width: 100%;
+  font-size: 19px;
+  font-weight: 650;
+}
+.kpis .kpi .card-sub {
+  text-wrap: balance;
+}
+/* A calculator opens on its answer the way a page opens on its figure: on the page, centered and large. */
+.hero-card.plan-answer {
+  align-items: center;
+  margin-top: 4px;
+  padding: 6px 0 2px;
+  text-align: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.plan-answer > .card-label {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+}
+.plan-answer .card-sub {
+  max-width: 34ch;
+}
+.plan-answer .status-badge {
+  align-self: center;
+  text-align: left;
+}
 .section-title .link {
   text-transform: none;
   font-size: 15px;
@@ -2505,7 +2567,8 @@ button.hero-card {
   line-height: 1.35;
 }
 .plan-answer .hero-number {
-  font-size: 40px;
+  font-size: 48px;
+  font-weight: 300;
 }
 /* A calculator's verdict: its icon in a circle of the status color, then the words (they may wrap, so the box is
    rounded, not a pill: a pill's colored edge bent into a crescent on two lines). */
@@ -2886,10 +2949,10 @@ button.hero-card {
 }
 .recap-top {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 6px;
 }
 .recap-card {
   display: flex;
@@ -4114,10 +4177,30 @@ button.hero-card {
   line-height: 1.35;
   font-weight: 600;
 }
+/* Money Health: the ring on the page as its figure, then the seven parts as one list. */
+.health-ring-hero {
+  margin-top: 12px;
+}
+.health-ring-hero + .health-meaning {
+  margin-top: 14px;
+}
+.pillar-list {
+  overflow: hidden;
+}
 .pillar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   padding: 16px;
-  margin-top: 12px;
+}
+.pillar + .pillar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 0;
+  border-top: 0.5px solid var(--separator);
 }
 .pillar-head {
   display: flex;
@@ -4470,6 +4553,50 @@ select.chip {
   padding: 4px 0 0;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+/* Pages opened from Browse (a category, a store, Portfolio, a holding, Credit Score, Target Mix) open on their figure
+   the way Net Worth does: on the page itself, centered and large, its change in color under it, and its chart in a
+   card of its own below. An account's page keeps its card (it's part of Net Worth). */
+.detail-hero-card:not(.account-hero) {
+  align-items: center;
+  margin-top: 4px;
+  padding: 2px 0 0;
+  text-align: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.detail-hero-card:not(.account-hero) > .card-label {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+}
+.detail-hero-card:not(.account-hero) .detail-big {
+  font-size: 48px;
+}
+.detail-hero-card:not(.account-hero) > :is(.card-sub, .change-line) {
+  max-width: 36ch;
+  text-wrap: balance;
+}
+.detail-hero-card:not(.account-hero) > .segmented {
+  align-self: stretch;
+  margin-top: 16px;
+}
+.detail-hero-card:not(.account-hero) .chart {
+  align-self: stretch;
+  margin-top: 14px;
+  padding: 14px 12px 6px;
+  text-align: left;
+  background: var(--glass-top);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 1px 2px var(--glass-shadow),
+    0 14px 32px -18px var(--glass-shadow);
 }
 .highlight-card {
   margin-top: 12px;
@@ -5566,6 +5693,62 @@ button.pay-card:active {
   color: var(--red);
 }
 
+/* ---- Settings' pages (Sheet look="plain"): the first page's look all the way down. Lists have no box and no lines
+   between rows; each row leads with a line icon at the first page's size; a field is a soft filled pill, so it
+   still reads as something to type in; anything destructive is red, its icon too. ---- */
+.sheet.plain .group {
+  margin: 0 -4px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.sheet.plain :is(.row, .field, .toggle-row, details) + :is(.row, .field, .toggle-row, details)::before {
+  content: none;
+}
+.sheet.plain .group > :is(.row, .toggle-row) {
+  min-height: 56px;
+  padding: 8px 12px;
+  gap: 18px;
+  border-radius: var(--r-md);
+  font-size: 17px;
+}
+.sheet.plain .group > :is(.row, .toggle-row) .row-icon,
+.sheet.plain .group > :is(.toggle-row, .field) .field-icon {
+  color: var(--text);
+}
+.sheet.plain .group .row-icon > .glyph,
+.sheet.plain .group .field-icon > .glyph {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.6;
+}
+.sheet.plain .group > .row:has(.row-title.danger) .row-icon {
+  color: var(--red);
+}
+.sheet.plain .group > .link-row .row-icon {
+  color: var(--tint);
+}
+.sheet.plain .group > .field {
+  min-height: 52px;
+  margin: 6px 4px;
+  padding: 6px 16px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+}
+.sheet.plain .section {
+  margin-top: 20px;
+}
+.sheet.plain .section-title {
+  margin: 0 8px 4px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.sheet.plain .section-footer {
+  margin: 6px 8px 0;
+}
+
 /* Settings → Appearance: a preview in the accent, and the six as tiles */
 .accent-preview {
   display: flex;
@@ -6206,6 +6389,152 @@ details.m-announce > summary::after {
 .goal-sub.m-mark {
   color: var(--text);
   font-weight: 600;
+}
+
+/* ---- Pages opened from Browse (components/Page.tsx), in the language Activity and Net Worth set: the key figure
+   big and centered with its cents faded, a pill that says how it compares, round buttons for what you do there,
+   and one strip of supporting numbers instead of a grid of boxed tiles. ---- */
+.page-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2px 0;
+}
+.page-hero .hero-label {
+  margin-top: 12px;
+  color: var(--text-2);
+}
+.page-hero-figure {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--rounded);
+  font-size: 48px;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.page-hero-cents {
+  color: var(--text-2);
+}
+.page-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.page-pill:has(.glyph) {
+  padding-left: 10px;
+}
+.page-pill .glyph {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.4;
+}
+.page-pill.good .glyph {
+  color: var(--green);
+}
+.page-pill.bad .glyph {
+  color: var(--red);
+}
+.page-hero-sub {
+  display: block;
+  max-width: 34ch;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--text-2);
+  text-wrap: balance;
+}
+.page-month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 2px;
+}
+.page-month strong {
+  min-width: 150px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+.page-month .round-button:disabled {
+  opacity: 0.35;
+}
+/* Two, three or four round buttons, always centered. */
+.page-actions {
+  display: flex;
+  justify-content: center;
+}
+.page-actions > button {
+  flex: 0 1 25%;
+}
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--stats), minmax(0, 1fr));
+  margin-top: 4px;
+  overflow: hidden;
+  background: var(--glass-top);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-lg);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 1px 2px var(--glass-shadow),
+    0 14px 32px -18px var(--glass-shadow);
+}
+.stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 8px 13px;
+  text-align: center;
+}
+.stat + .stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  border-left: 0.5px solid var(--separator);
+}
+button.stat:active {
+  background: var(--fill);
+}
+.stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.stat-value {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--rounded);
+  font-size: 19px;
+  font-weight: 650;
+}
+/* A line about the page, centered under its round buttons. */
+.page-note {
+  margin: 0 12px;
+  text-align: center;
+}
+.stat-sub {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-2);
+  text-wrap: balance;
 }
 
 /* Reduce Motion: nothing slides, zooms or rises, but what comes and goes still cross-fades (in --dur-fade),

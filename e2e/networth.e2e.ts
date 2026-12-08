@@ -20,7 +20,7 @@ test('net worth with an investment, a car and a savings goal @smoke', async ({ a
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.goal-row')).toContainText('Emergency fund');
   await app.tab('Spending');
-  await expect(page.locator('.kpi').nth(2)).toContainText('Net worth');
+  await expect(page.locator('.stat').nth(2)).toContainText('Net worth');
 });
 
 test('a card APR and minimum can be saved on the account', async ({ app, page }) => {

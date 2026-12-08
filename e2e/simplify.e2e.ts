@@ -40,7 +40,7 @@ test('Browse: grouped, as a list or as tiles, and it remembers', async ({ app, p
   await expect(page.getByRole('button', { name: 'Show as a list' })).toBeVisible();
   // Money owed to you is part of People.
   await app.browseCard('People').click();
-  await expect(app.sheet().locator('.row', { hasText: 'Owed to You' })).toBeVisible();
+  await expect(app.sheet().getByRole('button', { name: 'Owed to You' })).toBeVisible();
 });
 
 test('Settings: setup only, a short list with Backup first', async ({ app }) => {

@@ -5,6 +5,7 @@ import { useNav } from '../nav';
 import type { Category, CategoryGroup } from '../types';
 import { CARD_PAYMENT, OWED, TRANSFER, UNCATEGORIZED } from '../lib/categories';
 import { ActionSheet, CategoryIcon, CategorySelect, Field, Row, Section, Segmented, Sheet, Toggle } from '../components/ui';
+import { Glyph } from '../components/icons';
 
 const PROTECTED = new Set([UNCATEGORIZED, TRANSFER, CARD_PAYMENT, OWED]);
 const EMOJIS = ['🛒', '🍽️', '☕', '🍺', '🍕', '🚗', '⛽', '🚌', '✈️', '🏨', '🏠', '💡', '📱', '💻', '🛍️', '👕', '👟', '💄', '💇', '🩺', '💊', '🏋️', '🧘', '⚽', '🎬', '🎮', '🎵', '📚', '🎓', '🐾', '🧸', '👶', '🎁', '💝', '🌱', '🔨', '🧹', '🧾', '🏛️', '💳', '💵', '💰', '📈', '🏦', '🤝', '🎉', '💍', '⛪', '🚬', '📦'];
@@ -77,7 +78,7 @@ export function CategoryEditor(props: { category?: Category; group?: CategoryGro
   };
 
   return (
-    <Sheet title={c ? 'Edit Category' : 'New Category'} onClose={props.onClose} onSave={save} saveDisabled={!name.trim()}>
+    <Sheet look="plain" title={c ? 'Edit Category' : 'New Category'} onClose={props.onClose} onSave={save} saveDisabled={!name.trim()}>
       <Section>
         <Field label="Name">
           <input value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} autoFocus={!c} />
@@ -190,7 +191,7 @@ export function CategoriesSheet(props: { onClose: () => void }) {
     });
   };
   return (
-    <Sheet title="Categories" onClose={props.onClose}>
+    <Sheet look="plain" title="Categories" onClose={props.onClose}>
       <div class="sheet-toolbar">
         <button type="button" class="link" onClick={() => setReorder(!reorder)}>
           {reorder ? 'Done Reordering' : 'Reorder'}
@@ -231,6 +232,9 @@ export function CategoriesSheet(props: { onClose: () => void }) {
       })}
       <Section>
         <button type="button" class="row link-row" onClick={() => edit()}>
+          <span class="row-icon">
+            <Glyph name="plus" />
+          </span>
           Add Category
         </button>
       </Section>

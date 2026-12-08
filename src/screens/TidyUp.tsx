@@ -77,12 +77,12 @@ export function TidyUp(props: { onClose: () => void }) {
 
   if (!frozen)
     return (
-      <Sheet title="Tidy Up Categories" onClose={props.onClose}>
+      <Sheet look="plain" title="Tidy Up Categories" onClose={props.onClose}>
         {null}
       </Sheet>
     );
   return (
-    <Sheet title="Tidy Up Categories" onClose={props.onClose} onSave={groups.length ? apply : undefined} saveLabel={changes ? `Apply ${changes}` : 'Confirm'}>
+    <Sheet look="plain" title="Tidy Up Categories" onClose={props.onClose} onSave={groups.length ? apply : undefined} saveLabel={changes ? `Apply ${changes}` : 'Confirm'}>
       {groups.length === 0 ? (
         <Empty icon="spark" title="Nothing to tidy">
           <p>Every category is one you or a rule chose, or one the app is sure about.</p>

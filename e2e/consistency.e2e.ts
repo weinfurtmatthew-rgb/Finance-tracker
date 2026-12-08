@@ -16,7 +16,7 @@ test('Today, Spending and Activity agree on what September cost', async ({ app, 
 
   // Spending: the same total, and the same bills.
   await app.tab('Spending');
-  const kpi = (label: string) => page.locator('.kpi').filter({ hasText: label }).locator('.kpi-value');
+  const kpi = (label: string) => page.locator('.stat').filter({ hasText: label }).locator('.stat-value');
   await expect.poll(async () => dollars(await kpi('Spent').innerText())).toBe(dollars(totalText));
   await expect.poll(async () => dollars(await kpi('Bills paid').innerText())).toBe(dollars(billsText));
 

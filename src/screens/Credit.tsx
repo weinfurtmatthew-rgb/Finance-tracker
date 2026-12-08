@@ -20,6 +20,7 @@ import {
 import { formatDate, formatShortDate, monthLabel, todayISO } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { ActionSheet, Empty, Field, Row, Section, Sheet } from '../components/ui';
+import { QuickActions } from '../components/Page';
 import { LineChart } from '../components/charts';
 import { CountUp } from '../components/motion';
 import { deleteScore, saveScore, useCreditGoal, useCreditScores } from '../creditModel';
@@ -114,11 +115,7 @@ export function CreditSheet(props: { onClose: () => void }) {
               />
             )}
           </section>
-          <div class="button-stack">
-            <button type="button" class="button" onClick={add}>
-              Add Score
-            </button>
-          </div>
+          <QuickActions actions={[{ label: 'Add score', glyph: 'plus', primary: true, aria: 'Add Score', onClick: add }]} />
           <Section title="Goal">
             {goal && g ? (
               <>

@@ -53,7 +53,7 @@ export function SettingsSheet(props: { onClose: () => void }) {
   const nav = useNav();
   const [erase, setErase] = useState(false);
   return (
-    <Sheet title="Settings" onClose={props.onClose}>
+    <Sheet look="plain" title="Settings" onClose={props.onClose}>
       <nav class="settings-list" aria-label="Settings">
         {PAGES.map((page) => (
           <button
@@ -61,7 +61,7 @@ export function SettingsSheet(props: { onClose: () => void }) {
             class="settings-link"
             onClick={() =>
               nav.present((close) => (
-                <Sheet title={page.title} onClose={close} closeLabel="Done">
+                <Sheet look="plain" title={page.title} onClose={close} closeLabel="Done">
                   {page.body()}
                 </Sheet>
               ))
@@ -138,15 +138,16 @@ function BackupPage() {
           </>
         }
       >
-        <Row title="Back Up Now…" onClick={() => nav.present((close) => <BackupSheet onClose={close} />)} />
+        <Row icon={<Glyph name="upload" />} title="Back Up Now…" onClick={() => nav.present((close) => <BackupSheet onClose={close} />)} />
         <Row
+          icon={<Glyph name="bell" />}
           title="Backup Reminder"
           detail={BACKUP_INTERVALS.find((i) => i.days === backupEvery)?.label ?? `Every ${backupEvery} days`}
           onClick={() => setAsk('backup-every')}
         />
-        <FilePickRow title="Restore from Backup…" onPick={pickRestore} />
-        <FilePickRow title="Check a Backup File…" onPick={pickCheck} />
-        <Row title="Export Transactions as CSV…" onClick={exportCsv} />
+        <FilePickRow glyph="download" title="Restore from Backup…" onPick={pickRestore} />
+        <FilePickRow glyph="check" title="Check a Backup File…" onPick={pickCheck} />
+        <Row icon={<Glyph name="fileOut" />} title="Export Transactions as CSV…" onClick={exportCsv} />
       </Section>
       {ask === 'backup-every' && (
         <ActionSheet
@@ -197,7 +198,7 @@ function SecurityPage() {
   const [ask, setAsk] = useState<null | 'autolock' | 'remove-passcode'>(null);
   const setPasscode = () =>
     nav.present((close) => (
-      <Sheet title="Passcode" onClose={close}>
+      <Sheet look="plain" title="Passcode" onClose={close}>
         <SetPasscode
           onDone={async (record) => {
             await setMeta('passcode', record);
@@ -212,12 +213,12 @@ function SecurityPage() {
       <Section footer="The passcode protects this app when someone else has your unlocked phone. There is no way to recover a forgotten passcode.">
         {passcode ? (
           <>
-            <Row title="Change Passcode" onClick={setPasscode} />
-            <Row title="Lock" detail={AUTO_LOCK.find((a) => a.minutes === autoLock)?.label} onClick={() => setAsk('autolock')} />
-            <Row title="Turn Passcode Off" danger onClick={() => setAsk('remove-passcode')} chevron={false} />
+            <Row icon={<Glyph name="key" />} title="Change Passcode" onClick={setPasscode} />
+            <Row icon={<Glyph name="clock" />} title="Lock" detail={AUTO_LOCK.find((a) => a.minutes === autoLock)?.label} onClick={() => setAsk('autolock')} />
+            <Row icon={<Glyph name="lock" />} title="Turn Passcode Off" danger onClick={() => setAsk('remove-passcode')} chevron={false} />
           </>
         ) : (
-          <Row title="Turn Passcode On" onClick={setPasscode} />
+          <Row icon={<Glyph name="key" />} title="Turn Passcode On" onClick={setPasscode} />
         )}
       </Section>
       {ask === 'autolock' && (
@@ -263,7 +264,7 @@ function AppearancePage() {
     <>
       <AccentChooser />
       <Section title="You" footer="Used only to greet you in the morning summary.">
-        <Field label="Your Name">
+        <Field label="Your Name" icon={<Glyph name="person" />}>
           <input
             value={name ?? savedName ?? ''}
             placeholder="Optional"
@@ -288,11 +289,12 @@ function BillsPage() {
   return (
     <>
       <Section>
-        <Row title="Predict Variable Bills" detail={AMOUNT_MODES.find((m) => m.value === amountMode)?.short} onClick={() => setAsk('amount-mode')} />
-        <Row title="Price Increase Alerts" detail={describeRule(priceAlert)} onClick={() => nav.present((close) => <PriceAlertSheet rule={priceAlert} onClose={close} />)} />
-        <Row title="Show Upcoming" detail={`${reminderDays} day${reminderDays === 1 ? '' : 's'} ahead`} onClick={() => setAsk('reminder')} />
+        <Row icon={<Glyph name="trend" />} title="Predict Variable Bills" detail={AMOUNT_MODES.find((m) => m.value === amountMode)?.short} onClick={() => setAsk('amount-mode')} />
+        <Row icon={<Glyph name="bell" />} title="Price Increase Alerts" detail={describeRule(priceAlert)} onClick={() => nav.present((close) => <PriceAlertSheet rule={priceAlert} onClose={close} />)} />
+        <Row icon={<Glyph name="calendar" />} title="Show Upcoming" detail={`${reminderDays} day${reminderDays === 1 ? '' : 's'} ahead`} onClick={() => setAsk('reminder')} />
         {dismissedCount > 0 && (
           <Row
+            icon={<Glyph name="undo" />}
             title="Restore Dismissed Suggestions"
             detail={dismissedCount}
             onClick={async () => {
@@ -342,8 +344,8 @@ function CategoriesPage() {
   const rules = useRules();
   return (
     <Section>
-      <Row title="Categories" detail={categories.length} onClick={() => nav.present((close) => <CategoriesSheet onClose={close} />)} />
-      <Row title="Rules" subtitle="Auto-rename and categorize imports" detail={rules.length} onClick={() => nav.present((close) => <RulesSheet onClose={close} />)} />
+      <Row icon={<Glyph name="tag" />} title="Categories" detail={categories.length} onClick={() => nav.present((close) => <CategoriesSheet onClose={close} />)} />
+      <Row icon={<Glyph name="wand" />} title="Rules" subtitle="Auto-rename and categorize imports" detail={rules.length} onClick={() => nav.present((close) => <RulesSheet onClose={close} />)} />
     </Section>
   );
 }
@@ -359,14 +361,16 @@ function ImportsPage() {
       <Section>
         {lastImport && (
           <Row
+            icon={<Glyph name="undo" />}
             title="Undo Last Import…"
             subtitle={`${lastImport.label}, ${new Date(lastImport.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`}
             onClick={() => setUndo(true)}
             wrap
           />
         )}
-        <Row title="Duplicate Imports" subtitle="Find transactions that came in twice" onClick={() => nav.present((close) => <DuplicatesSheet onClose={close} />)} />
+        <Row icon={<Glyph name="copy" />} title="Duplicate Imports" subtitle="Find transactions that came in twice" onClick={() => nav.present((close) => <DuplicatesSheet onClose={close} />)} />
         <Row
+          icon={<Glyph name="broom" />}
           title="Tidy Up Old Categories"
           subtitle="Review transactions filed by a guess"
           detail={oldGuessCount || undefined}
@@ -417,12 +421,15 @@ function AboutPage() {
   return (
     <>
       <Section>
-        <Row title="What’s New" onClick={() => nav.present((close) => <WhatsNewSheet onClose={close} />)} />
-        <Row title="Privacy" onClick={() => nav.present((close) => <PrivacySheet onClose={close} />)} />
-        <Row title="About Finance Tracker" detail={versionLabel()} onClick={() => nav.present((close) => <AboutSheet onClose={close} />)} />
+        <Row icon={<Glyph name="spark" />} title="What’s New" onClick={() => nav.present((close) => <WhatsNewSheet onClose={close} />)} />
+        <Row icon={<Glyph name="shield" />} title="Privacy" onClick={() => nav.present((close) => <PrivacySheet onClose={close} />)} />
+        <Row icon={<Glyph name="info" />} title="About Finance Tracker" detail={versionLabel()} onClick={() => nav.present((close) => <AboutSheet onClose={close} />)} />
         {/* Until there's a pay-what-you-want link (VITE_SUPPORT_URL), this is a placeholder that says so. */}
         {SUPPORT_URL ? (
           <a class="row" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+            <span class="row-icon">
+              <Glyph name="heart" />
+            </span>
             <span class="row-main">
               <span class="row-title">Support Finance Tracker</span>
               <span class="row-subtitle wrap">Free for everyone. Chip in what you like to keep it updated and running.</span>
@@ -433,6 +440,7 @@ function AboutPage() {
           </a>
         ) : (
           <Row
+            icon={<Glyph name="heart" />}
             title="Support Finance Tracker"
             subtitle="Free for everyone. Chip in what you like to keep it updated and running."
             onClick={() => nav.toast('Ways to support are coming soon. Thank you!')}
@@ -444,17 +452,20 @@ function AboutPage() {
         title="Storage"
         footer="Stored in this browser’s private database on your iPhone. Nothing is uploaded; the app has no server. With stock prices or news on, only ticker symbols are sent, to Twelve Data and Alpha Vantage."
       >
-        <Row title="Transactions" detail={txns.length.toLocaleString()} chevron={false} />
-        {usage && <Row title="Space Used" detail={usage} chevron={false} />}
+        <Row icon={<Glyph name="list" />} title="Transactions" detail={txns.length.toLocaleString()} chevron={false} />
+        {usage && <Row icon={<Glyph name="database" />} title="Space Used" detail={usage} chevron={false} />}
       </Section>
     </>
   );
 }
 
 /** A row that opens the file picker for a backup file. */
-function FilePickRow(props: { title: string; onPick: (file: File) => void }) {
+function FilePickRow(props: { title: string; glyph: GlyphName; onPick: (file: File) => void }) {
   return (
     <label class="row">
+      <span class="row-icon">
+        <Glyph name={props.glyph} />
+      </span>
       <span class="row-main">
         <span class="row-title">{props.title}</span>
       </span>
@@ -494,6 +505,7 @@ function PriceAlertSheet(props: { rule: PriceAlertRule; onClose: () => void }) {
   const valid = !needsValue || (Number.isFinite(num) && num >= 0);
   return (
     <Sheet
+      look="plain"
       title="Price Increase Alerts"
       onClose={props.onClose}
       saveDisabled={!valid}

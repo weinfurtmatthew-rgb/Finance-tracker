@@ -74,7 +74,7 @@ export function BackupSheet(props: { onClose: () => void }) {
   };
 
   return (
-    <Sheet title="Back Up" onClose={props.onClose}>
+    <Sheet look="plain" title="Back Up" onClose={props.onClose}>
       {ready ? (
         <>
           <section class="card backup-ready" aria-live="polite">
@@ -95,7 +95,7 @@ export function BackupSheet(props: { onClose: () => void }) {
       ) : (
         <>
           <Section footer="A backup is one file with everything in the app except your passcode. Keep it somewhere other than this phone, like iCloud Drive.">
-            <Toggle label="Protect with a password" checked={on} onChange={setProtect} />
+            <Toggle icon={<Glyph name="lock" />} label="Protect with a password" checked={on} onChange={setProtect} />
           </Section>
           {on && (
             <Section
@@ -141,7 +141,7 @@ function PasswordSheet(props: { onClose: () => void; open: (password: string) =>
     else props.onClose();
   };
   return (
-    <Sheet title="Protected Backup" onClose={props.onClose} onSave={submit} saveLabel={working ? 'Opening…' : 'Open'} saveDisabled={!password || working}>
+    <Sheet look="plain" title="Protected Backup" onClose={props.onClose} onSave={submit} saveLabel={working ? 'Opening…' : 'Open'} saveDisabled={!password || working}>
       <Section footer="This backup was saved with a password. Enter it to open the file.">
         <Field label="Password">
           <input
@@ -187,7 +187,7 @@ export function BackupCheckSheet(props: { check: BackupCheck; onClose: () => voi
   const { check } = props;
   const ok = check.problems.length === 0;
   return (
-    <Sheet title="Backup Check" onClose={props.onClose}>
+    <Sheet look="plain" title="Backup Check" onClose={props.onClose}>
       <section class={`card backup-ready ${ok ? '' : 'has-problems'}`}>
         <span class="backup-ready-icon" aria-hidden="true">
           <Glyph name={ok ? 'check' : 'alert'} />
@@ -196,9 +196,9 @@ export function BackupCheckSheet(props: { check: BackupCheck; onClose: () => voi
         <span class="card-sub">Nothing in the app was changed.</span>
       </section>
       <Section>
-        <Row title="Made" detail={new Date(check.exportedAt).toLocaleString()} chevron={false} />
-        <Row title="Accounts" detail={check.accounts.toLocaleString()} chevron={false} />
-        <Row title="Transactions" detail={check.transactions.toLocaleString()} chevron={false} />
+        <Row icon={<Glyph name="calendar" />} title="Made" detail={new Date(check.exportedAt).toLocaleString()} chevron={false} />
+        <Row icon={<Glyph name="bank" />} title="Accounts" detail={check.accounts.toLocaleString()} chevron={false} />
+        <Row icon={<Glyph name="list" />} title="Transactions" detail={check.transactions.toLocaleString()} chevron={false} />
       </Section>
       {!ok && (
         <section class="section">
