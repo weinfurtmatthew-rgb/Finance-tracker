@@ -28,7 +28,7 @@ test('tapping a month in the chart switches the dashboard', async ({ app, page }
 });
 
 test('the passcode lock keeps the app closed until the right code', async ({ app, page }) => {
-  await app.tab('Settings');
+  await app.settings('Security');
   await page.getByText('Turn Passcode On').click();
   for (let pass = 0; pass < 2; pass++) for (const d of '123456') await page.locator('.sheet .key', { hasText: new RegExp(`^${d}$`) }).click();
   await expect(page.getByText('Passcode set')).toBeVisible();

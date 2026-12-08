@@ -4,7 +4,7 @@ import { isLiability } from '../lib/balances';
 import { Money } from './ui';
 
 /** The network's name as it's printed on cards, in plain type (no logos). */
-const NETWORK_TEXT: Record<CardNetwork, string> = { visa: 'VISA', mastercard: 'mastercard', amex: 'AMEX', discover: 'DISCOVER' };
+export const NETWORK_TEXT: Record<CardNetwork, string> = { visa: 'VISA', mastercard: 'mastercard', amex: 'AMEX', discover: 'DISCOVER' };
 
 /** The contact chip: gold (from the stylesheet, so no SVG ids repeat across cards) with its contact lines. */
 function Chip() {

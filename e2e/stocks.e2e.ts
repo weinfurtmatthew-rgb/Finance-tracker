@@ -118,7 +118,7 @@ test('stocks: prices with your own key, a purchase by amount and date, a split, 
   ]);
   expect(requests.filter((r) => r.startsWith('/api_usage'))).toHaveLength(2);
   expect(requests.every((r) => !r.startsWith('/symbol_search') || !r.includes('apikey'))).toBe(true);
-  await app.tab('Settings');
+  await app.settings('Stocks & AI');
   await expect(app.sheet().locator('.row', { hasText: 'Twelve Data' })).toContainText('11 of 800 requests used today');
 });
 
@@ -159,7 +159,7 @@ test('stocks without a key: shares and a price you type in, and nothing is sent 
 test('portfolio: what it all comes to, by period, next to the S&P 500 @smoke', async ({ app, page }) => {
   await mockTwelveData(page, [VTI, SPY]);
   await page.reload();
-  await app.tab('Settings');
+  await app.settings('Stocks & AI');
   await app.sheet().locator('.row', { hasText: 'Twelve Data' }).click();
   await app.field('API key').locator('input').fill(MOCK_KEY);
   await app.sheet().getByRole('button', { name: 'Save' }).click();
@@ -239,7 +239,7 @@ test('portfolio: the mix, a company that’s a lot of it, a target mix, and divi
   const BND: MockTicker = { ticker: 'BND', name: 'Vanguard Total Bond Market Index Fund ETF', type: 'ETF', exchange: 'NASDAQ', price: (i) => 72 + 0.01 * i };
   await mockTwelveData(page, [VTI, AAPL, BND, SPY]);
   await page.reload();
-  await app.tab('Settings');
+  await app.settings('Stocks & AI');
   await app.sheet().locator('.row', { hasText: 'Twelve Data' }).click();
   await app.field('API key').locator('input').fill(MOCK_KEY);
   await app.sheet().getByRole('button', { name: 'Save' }).click();
@@ -381,7 +381,7 @@ test('portfolio: taxes, what’s worth a look, the market, and where they show u
   await mockTwelveData(page, [VTI, ACME, SPY]);
   await page.reload();
   await app.importAll();
-  await app.tab('Settings');
+  await app.settings('Stocks & AI');
   await app.sheet().locator('.row', { hasText: 'Twelve Data' }).click();
   await app.field('API key').locator('input').fill(MOCK_KEY);
   await app.sheet().getByRole('button', { name: 'Save' }).click();

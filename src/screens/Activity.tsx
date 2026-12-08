@@ -10,11 +10,13 @@ import { ActionSheet, CategorySelect, Empty, Money } from '../components/ui';
 import { TransactionRow } from '../components/TransactionRow';
 import { TransactionEditor } from './TransactionEditor';
 import { ImportFlow } from '../lazy';
-import { Glyph, IconChip, Icons } from '../components/icons';
+import { Glyph, Icons } from '../components/icons';
 import { formatMoney } from '../lib/money';
 import { SuggestCategories } from './SuggestCategories';
 import { useAi } from '../ai/client';
 import { ProfileButton } from '../components/ProfileButton';
+import { CardStack } from '../components/CardStack';
+import { hasCard } from '../lib/cards';
 import type { Transaction } from '../types';
 
 /** What the Filters button can show. */
@@ -49,18 +51,14 @@ export function Activity() {
 
   const toReview = useMemo(() => txns.filter(needsReview).length, [txns]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return txns.filter(
-      (t) =>
-        (!f.accountId || t.accountId === f.accountId) &&
-        (!f.categoryId || categoriesOf(t).includes(f.categoryId)) &&
-        (!f.month || monthKey(t.date) === f.month) &&
-        (!f.tag || !!t.tags?.some((x) => tagKey(x) === tagKey(f.tag!))) &&
-        (!f.kind || kindOf(t) === f.kind || (f.kind === 'review' && needsReview(t))) &&
-        matchesQuery(t, q),
-    );
-  }, [txns, f, query, cats]);
+  /** Every filter but the month: the account, category, tag, kind and what's typed in the search box. */
+  const narrows = (t: Transaction) =>
+    (!f.accountId || t.accountId === f.accountId) &&
+    (!f.categoryId || categoriesOf(t).includes(f.categoryId)) &&
+    (!f.tag || !!t.tags?.some((x) => tagKey(x) === tagKey(f.tag!))) &&
+    (!f.kind || kindOf(t) === f.kind || (f.kind === 'review' && needsReview(t))) &&
+    matchesQuery(t, query.trim().toLowerCase());
+  const filtered = useMemo(() => txns.filter((t) => (!f.month || monthKey(t.date) === f.month) && narrows(t)), [txns, f, query, cats]);
   // The month card adds up the list below (every filter but the month applies), for the month you're
   // filtered to or this month, with the same rule for "spent" as Today and Spending.
   const shownMonth = f.month ?? monthKey(todayISO());
@@ -101,151 +99,174 @@ export function Activity() {
   const tags = useMemo(() => allTags(txns), [txns]);
   const setFilter = (patch: Partial<typeof f>) => nav.setActivityFilter({ ...f, ...patch });
 
+  // The month before, up to the same day when this is the current month, for the pill under the total.
+  const lastMonth = addMonths(shownMonth, -1);
+  const lastStats = useMemo(() => {
+    const day = Number(todayISO().slice(8, 10));
+    const sameSpan = (t: Transaction) => monthKey(t.date) === lastMonth && (!isCurrentMonth || Number(t.date.slice(8, 10)) <= day);
+    return spendTotals(txns.filter((t) => sameSpan(t) && narrows(t)), cats, recurring);
+  }, [txns, lastMonth, isCurrentMonth, f, query, cats, recurring]);
+  const change = lastStats.spent > 0 ? (monthStats.spent - lastStats.spent) / lastStats.spent : null;
+  // Your cards, credit first; the one you're filtered to (if it's a card) in front.
+  const cards = useMemo(() => accounts.filter((a) => hasCard(a) && !a.archived).sort((x, y) => Number(y.type === 'credit') - Number(x.type === 'credit')), [accounts]);
+  const kindLabel = f.kind ? KINDS.find(([k]) => k === f.kind)![1] : 'All transactions';
+  const spentText = formatMoney(monthStats.spent);
+  const dot = spentText.lastIndexOf('.');
+
   return (
     <>
-      <header class="large-title">
-        <h1>Activity</h1>
-        <div class="header-actions">
-          <button type="button" class="icon-button" aria-label="Import a file" onClick={() => nav.present((close) => <ImportFlow onClose={close} />)}>
-            {Icons.import()}
+      {/* The month in your accent: what went out, against the month before, and your cards under it. */}
+      <section class="activity-hero month-card" aria-label={`${monthLabel(shownMonth)} at a glance`}>
+        <header class="large-title">
+          <h1>Activity</h1>
+          <div class="header-actions">
+            <ProfileButton />
+          </div>
+        </header>
+        {txns.length > 0 && (
+          <>
+            <div class="month-card-nav">
+              <button type="button" class="round-button" aria-label="Previous month" onClick={() => setFilter({ month: addMonths(shownMonth, -1) })}>
+                <Glyph name="chevronLeft" />
+              </button>
+              <strong>{monthLabel(shownMonth)}</strong>
+              <button type="button" class="round-button" aria-label="Next month" disabled={isCurrentMonth} onClick={() => setFilter({ month: addMonths(shownMonth, 1) })}>
+                <Glyph name="chevronRight" />
+              </button>
+            </div>
+            <span class="hero-label">Spent</span>
+            <span class="hero-total num month-stat">
+              {dot > 0 ? (
+                <>
+                  {spentText.slice(0, dot)}
+                  <span class="hero-cents">{spentText.slice(dot)}</span>
+                </>
+              ) : (
+                spentText
+              )}
+            </span>
+            {change != null && Math.abs(change) >= 0.005 && (
+              <span class="hero-pill">
+                <Glyph name={change > 0 ? 'up' : 'down'} />
+                {Math.round(Math.abs(change) * 100)}% {change > 0 ? 'more' : 'less'} than {isCurrentMonth ? `this point in ${monthLabel(lastMonth).split(' ')[0]}` : monthLabel(lastMonth).split(' ')[0]}
+              </span>
+            )}
+            <span class="hero-line">
+              <span class="month-stat num">{formatMoney(monthStats.income, { whole: true })}</span> came in · <span class="month-stat num">{monthStats.count}</span>{' '}
+              transaction{monthStats.count === 1 ? '' : 's'}
+            </span>
+            {narrowed && <span class="month-card-note">{f.month ? 'Totals are for what matches your filters.' : 'Totals are for this month and your filters.'}</span>}
+            {cards.length > 0 && <CardStack cards={cards} selected={f.accountId} onSelect={(id) => setFilter({ accountId: id })} />}
+          </>
+        )}
+      </section>
+
+      <div class="activity-panel">
+        {/* What you do here most, as round buttons (Filter and Review show what they're set to). */}
+        <div class="quick-actions">
+          <button type="button" aria-label="Add transaction" onClick={() => nav.present((close) => <TransactionEditor accountId={f.accountId} onClose={close} />)}>
+            <span class="qa-icon primary">{Icons.plus()}</span>
+            Add
+          </button>
+          <button type="button" aria-label="Import a file" onClick={() => nav.present((close) => <ImportFlow onClose={close} />)}>
+            <span class="qa-icon">{Icons.import()}</span>
+            Import
+          </button>
+          <button type="button" class={`filter-button ${f.kind && f.kind !== 'review' ? 'on' : ''}`} aria-label={`Filters: ${kindLabel}`} onClick={() => setPicking(true)}>
+            <span class="qa-icon">
+              <Glyph name="sliders" />
+            </span>
+            {f.kind && f.kind !== 'review' ? kindLabel : 'Filter'}
           </button>
           <button
             type="button"
-            class="icon-button"
-            aria-label="Add transaction"
-            onClick={() => nav.present((close) => <TransactionEditor accountId={f.accountId} onClose={close} />)}
+            class={f.kind === 'review' ? 'on' : ''}
+            aria-pressed={f.kind === 'review'}
+            aria-label={toReview ? `Review: ${toReview} need a look` : 'Review'}
+            onClick={() => setFilter({ kind: f.kind === 'review' ? undefined : 'review' })}
           >
-            {Icons.plus()}
+            <span class="qa-icon">
+              <Glyph name="check" />
+              {toReview > 0 && <span class="qa-badge num">{toReview > 99 ? '99+' : toReview}</span>}
+            </span>
+            Review
           </button>
-          <ProfileButton />
         </div>
-      </header>
 
-      {txns.length > 0 && (
-        <section class="card month-card" aria-label={`${monthLabel(shownMonth)} at a glance`}>
-          <div class="month-card-nav">
-            <button type="button" class="round-button" aria-label="Previous month" onClick={() => setFilter({ month: addMonths(shownMonth, -1) })}>
-              <Glyph name="chevronLeft" />
-            </button>
-            <strong>{monthLabel(shownMonth)}</strong>
-            <button type="button" class="round-button" aria-label="Next month" disabled={isCurrentMonth} onClick={() => setFilter({ month: addMonths(shownMonth, 1) })}>
-              <Glyph name="chevronRight" />
-            </button>
-          </div>
-          <div class="month-card-stats">
-            <div>
-              <span class="month-stat num">{formatMoney(monthStats.spent, { whole: true })}</span>
-              <span class="card-sub">spent</span>
-            </div>
-            <div>
-              <span class="month-stat num pos-text">{formatMoney(monthStats.income, { whole: true })}</span>
-              <span class="card-sub">came in</span>
-            </div>
-            <div>
-              <span class="month-stat num">{monthStats.count}</span>
-              <span class="card-sub">transactions</span>
-            </div>
-          </div>
-          {narrowed && <span class="month-card-note">{f.month ? 'Totals are for what matches your filters.' : 'Totals are for this month and your filters.'}</span>}
-        </section>
-      )}
-
-      {picking && (
-        <ActionSheet
-          title="Show"
-          actions={[
-            ...KINDS.map(([kind, label]) => ({
-              label: kind === 'review' && toReview ? `${label} · ${toReview}` : label,
-              bold: f.kind === kind,
-              onClick: () => {
-                setFilter({ kind });
-                setPicking(false);
-              },
-            })),
-            // Clearing everything (account, category, tag and month too) lives here, keeping the row short.
-            ...(hasFilter
-              ? [
-                  {
-                    label: 'Clear All Filters',
-                    destructive: true,
-                    onClick: () => {
-                      nav.setActivityFilter({});
-                      setPicking(false);
+        {picking && (
+          <ActionSheet
+            title="Show"
+            actions={[
+              ...KINDS.map(([kind, label]) => ({
+                label: kind === 'review' && toReview ? `${label} · ${toReview}` : label,
+                bold: f.kind === kind,
+                onClick: () => {
+                  setFilter({ kind });
+                  setPicking(false);
+                },
+              })),
+              // Clearing everything (account, category, tag and month too) lives here, keeping the row short.
+              ...(hasFilter
+                ? [
+                    {
+                      label: 'Clear All Filters',
+                      destructive: true,
+                      onClick: () => {
+                        nav.setActivityFilter({});
+                        setPicking(false);
+                      },
                     },
-                  },
-                ]
-              : []),
-          ]}
-          onCancel={() => setPicking(false)}
-        />
-      )}
-      <div class="toolbar">
-        <label class="search">
-          {Icons.search()}
-          <input type="search" placeholder="Search payee, notes, amount" value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} />
-        </label>
-        <div class="filters">
-          <button
-            type="button"
-            class={`chip filter-button ${f.kind ? 'on' : ''}`}
-            aria-label={`Filters: ${f.kind ? KINDS.find(([k]) => k === f.kind)![1] : 'All transactions'}`}
-            onClick={() => setPicking(true)}
-          >
-            <Glyph name="sliders" />
-            {f.kind ? KINDS.find(([k]) => k === f.kind)![1] : 'Filters'}
-          </button>
-          <select class={f.accountId ? 'chip on' : 'chip'} value={f.accountId ?? ''} onChange={(e) => setFilter({ accountId: (e.target as HTMLSelectElement).value || undefined })} aria-label="Filter by account">
-            <option value="">Accounts</option>
-            {accounts.map((a) => (
-              <option value={a.id}>{a.name}</option>
-            ))}
-          </select>
-          <CategorySelect
-            class={f.categoryId ? 'chip on' : 'chip'}
-            aria-label="Filter by category"
-            allowNew={false}
-            categories={[{ id: '', name: 'Categories', emoji: '', color: '', group: 'expense', order: -1 }, ...categories]}
-            value={f.categoryId ?? ''}
-            onChange={(id) => setFilter({ categoryId: id || undefined })}
+                  ]
+                : []),
+            ]}
+            onCancel={() => setPicking(false)}
           />
-          {tags.length > 0 && (
-            <select class={f.tag ? 'chip on' : 'chip'} value={f.tag ?? ''} aria-label="Filter by tag" onChange={(e) => setFilter({ tag: (e.target as HTMLSelectElement).value || undefined })}>
-              <option value="">Tags</option>
-              {tags.map((t) => (
-                <option value={t.tag}>#{t.tag}</option>
+        )}
+        <div class="toolbar">
+          <label class="search">
+            {Icons.search()}
+            <input type="search" placeholder="Search payee, notes, amount" value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} />
+          </label>
+          <div class="filters">
+            <select class={f.accountId ? 'chip on' : 'chip'} value={f.accountId ?? ''} onChange={(e) => setFilter({ accountId: (e.target as HTMLSelectElement).value || undefined })} aria-label="Filter by account">
+              <option value="">Accounts</option>
+              {accounts.map((a) => (
+                <option value={a.id}>{a.name}</option>
               ))}
             </select>
-          )}
-          {f.month && (
-            <button type="button" class="chip on" onClick={() => setFilter({ month: undefined })}>
-              {monthLabel(f.month, { short: true })} ✕
+            <CategorySelect
+              class={f.categoryId ? 'chip on' : 'chip'}
+              aria-label="Filter by category"
+              allowNew={false}
+              categories={[{ id: '', name: 'Categories', emoji: '', color: '', group: 'expense', order: -1 }, ...categories]}
+              value={f.categoryId ?? ''}
+              onChange={(id) => setFilter({ categoryId: id || undefined })}
+            />
+            {tags.length > 0 && (
+              <select class={f.tag ? 'chip on' : 'chip'} value={f.tag ?? ''} aria-label="Filter by tag" onChange={(e) => setFilter({ tag: (e.target as HTMLSelectElement).value || undefined })}>
+                <option value="">Tags</option>
+                {tags.map((t) => (
+                  <option value={t.tag}>#{t.tag}</option>
+                ))}
+              </select>
+            )}
+            {f.month && (
+              <button type="button" class="chip on" onClick={() => setFilter({ month: undefined })}>
+                {monthLabel(f.month, { short: true })} ✕
+              </button>
+            )}
+          </div>
+          {f.categoryId === 'uncategorized' && filtered.length > 0 && ai.embed && (
+            <button type="button" class="pill suggest-pill" onClick={() => nav.present((close) => <SuggestCategories onClose={close} />)}>
+              <Glyph name="spark" /> Suggest categories for these
             </button>
           )}
+          {(hasFilter || query) && filtered.length > 0 && (
+            <p class="filter-summary">
+              {filtered.length} transaction{filtered.length === 1 ? '' : 's'} · net <Money cents={total} colored />
+            </p>
+          )}
         </div>
-        {f.categoryId === 'uncategorized' && filtered.length > 0 && ai.embed && (
-          <button type="button" class="pill suggest-pill" onClick={() => nav.present((close) => <SuggestCategories onClose={close} />)}>
-            <Glyph name="spark" /> Suggest categories for these
-          </button>
-        )}
-        {(hasFilter || query) && filtered.length > 0 && (
-          <p class="filter-summary">
-            {filtered.length} transaction{filtered.length === 1 ? '' : 's'} · net <Money cents={total} colored />
-          </p>
-        )}
-      </div>
-
-      {toReview > 0 && !hasFilter && !query && (
-        <button type="button" class="card review-card" onClick={() => setFilter({ kind: 'review' })}>
-          <IconChip name="info" hue="blue" size="sm" />
-          <span class="row-main">
-            <span class="review-card-title">
-              {toReview} transaction{toReview === 1 ? ' needs' : 's need'} a look
-            </span>
-            <span class="card-sub">No category yet, or one the AI guessed</span>
-          </span>
-          <span class="pill primary">Review</span>
-        </button>
-      )}
 
       {txns.length === 0 ? (
         <Empty icon="receipt" title="No transactions yet">
@@ -281,6 +302,7 @@ export function Activity() {
           )}
         </>
       )}
+      </div>
     </>
   );
 }

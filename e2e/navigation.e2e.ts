@@ -93,7 +93,9 @@ test('Activity: month card, quick filters and day totals', async ({ app, page })
   await app.tab('Activity');
   const card = page.locator('.month-card');
   await expect(card).toContainText('September 2026');
-  await expect(card).toContainText('spent');
+  await expect(card).toContainText('Spent');
+  // Four round buttons under it.
+  await expect(page.locator('.activity-panel .quick-actions button')).toHaveText(['Add', 'Import', 'Filter', /Review$/]);
   // Quick filter: money in only.
   await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('button', { name: 'Income', exact: true }).click();
@@ -103,12 +105,36 @@ test('Activity: month card, quick filters and day totals', async ({ app, page })
   for (const text of await rows.allInnerTexts()) expect(text).toMatch(/Income|Interest/);
   await page.getByRole('button', { name: /^Filters/ }).click();
   await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(page.locator('.filter-button')).toHaveText('Filters');
+  await expect(page.locator('.filter-button')).toHaveText('Filter');
   // The arrows show one month at a time.
   await card.getByRole('button', { name: 'Previous month' }).click();
   await expect(card).toContainText('August 2026');
   await expect(page.locator('.section-title').first()).toContainText(/Aug/);
   await expect(page.locator('.section-title .day-total').first()).toBeVisible();
+});
+
+test('Activity: your cards under the total; tap one for only its transactions', async ({ app, page }) => {
+  await app.importAll();
+  await app.tab('Activity');
+  const front = page.locator('.stack-card.front');
+  const account = page.getByLabel('Filter by account').locator('option:checked');
+  // Credit first, with the debit card's edge above it. (Only the top of the front card shows, so tap there.)
+  await expect(front).toContainText('Discover Credit card');
+  await expect(page.locator('.stack-card.behind')).toHaveCount(1);
+  await front.click({ position: { x: 120, y: 16 } });
+  await expect(front).toHaveAttribute('aria-pressed', 'true');
+  await expect(account).toHaveText('Discover Credit card');
+  await expect(page.locator('.month-card')).toContainText('Totals are for this month and your filters');
+  // An edge brings that card forward, showing only its transactions.
+  await page.locator('.stack-card.behind').click({ position: { x: 120, y: 8 } });
+  await expect(front).toContainText('New Checking');
+  await expect(front).toHaveAttribute('aria-pressed', 'true');
+  await expect(account).toHaveText('New Checking');
+  // Tapped again: every account, with the first card back in front.
+  await front.click({ position: { x: 120, y: 16 } });
+  await expect(front).toHaveAttribute('aria-pressed', 'false');
+  await expect(front).toContainText('Discover Credit card');
+  await expect(account).toHaveText('Accounts');
 });
 
 test('detail pages: a category, a store and an account', async ({ app, page }) => {
@@ -176,12 +202,9 @@ test('getting around: pages push and remember, a swipe goes back, one sheet at a
     send('pointerup', 260);
   });
   await expect(heading('Browse')).toBeVisible();
-  // A sheet opened from a sheet slides in inside it, and its back button returns.
+  // A sheet opened from a sheet slides in inside it, and its back button returns: Settings → About.
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await app
-    .sheet()
-    .getByRole('button', { name: /About Finance Tracker/ })
-    .click();
+  await app.sheet().getByRole('button', { name: 'About', exact: true }).click();
   await expect(app.sheet().getByRole('heading', { name: 'About' })).toBeVisible();
   await expect(page.locator('.sheet-layer.pushed')).toHaveCount(1);
   await app.sheet().getByRole('button', { name: 'Done' }).click();

@@ -12,7 +12,7 @@ test('back up with a password, check the file, and restore it @smoke', async ({ 
   await expect(reminder).toHaveCount(0);
 
   // Make a protected backup: it's read back and checked before it can be saved.
-  await app.tab('Settings');
+  await app.settings('Backup & Restore');
   await app.sheet().getByRole('button', { name: 'Back Up Now…' }).click();
   const sheet = app.sheet();
   await sheet.getByRole('switch', { name: 'Protect with a password' }).check();
@@ -47,7 +47,7 @@ test('back up with a password, check the file, and restore it @smoke', async ({ 
   await app.closeSheets();
 
   // Restoring it brings everything back.
-  await app.tab('Settings');
+  await app.settings('Backup & Restore');
   await app.sheet().getByLabel('Restore from Backup…').setInputFiles(path);
   await app.sheet().getByLabel('Password').fill('correct horse');
   await app.sheet().getByRole('button', { name: 'Open' }).click();

@@ -103,6 +103,20 @@ export function App() {
   const scrolls = useRef(new Map<Tab | Page, number>());
   const browsePage = useRef<Page | null>(null);
   useLayoutEffect(() => restoreScroll(scrolls.current.get(tab) ?? 0), [tab]);
+  // Once the page has scrolled, what goes up fades out under the status bar (.top-fade); not before.
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => document.documentElement.classList.toggle('scrolled', window.scrollY > 2));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
   const mainRef = useRef<HTMLElement>(null);
   const swipe = useRef<{ x: number; y: number; id: number; active: boolean } | null>(null);
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>({});

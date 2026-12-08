@@ -351,7 +351,7 @@ export function Browse() {
                   <button
                     type="button"
                     class={`card browse-card ${editing && pins.includes(i.id) ? 'pinned' : ''}`}
-                    style={{ '--lit': `color-mix(in oklab, var(--hue-${i.hue}) 30%, transparent)` }}
+                    style={{ '--lit': `color-mix(in oklab, var(--hue-${i.hue}) 14%, transparent)` }}
                     aria-pressed={editing ? pins.includes(i.id) : undefined}
                     onClick={editing ? () => togglePin(i.id) : i.open}
                   >

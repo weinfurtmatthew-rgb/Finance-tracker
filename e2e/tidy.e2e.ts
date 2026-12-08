@@ -19,6 +19,6 @@ test('old guessed categories can be tidied up in one review @smoke', async ({ ap
   await app.tab('Activity');
   await expect(app.txnRows('Green Leaf Market').filter({ hasText: 'Groceries' })).toHaveCount(2);
   // Still reachable later from Settings.
-  await app.tab('Settings');
+  await app.settings('Imports');
   await expect(page.locator('.row', { hasText: 'Tidy Up Old Categories' })).toBeVisible();
 });
