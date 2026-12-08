@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { allTags, categoriesOf, tagKey } from '../lib/lines';
-import { byId, useAccounts, useCategories, useTransactions } from '../hooks';
+import { byId, useAccounts, useBook, useCategories, useTransactions } from '../hooks';
 import { useNav } from '../nav';
 import { addMonths, formatDay, monthLabel, monthKey, todayISO } from '../lib/dates';
 import { matchesQuery } from '../lib/search';
@@ -16,6 +16,8 @@ import { SuggestCategories } from './SuggestCategories';
 import { useAi } from '../ai/client';
 import { ProfileButton } from '../components/ProfileButton';
 import { CardStack } from '../components/CardStack';
+import { reducedMotion } from '../components/motion';
+import { balanceOn } from '../lib/networth';
 import { hasCard } from '../lib/cards';
 import type { Transaction } from '../types';
 
@@ -120,6 +122,9 @@ export function Activity() {
         : `${Math.round(Math.abs(change) * 100)}% ${change > 0 ? 'more' : 'less'} than ${since}`;
   // Your cards, credit first; the one you're filtered to (if it's a card) in front.
   const cards = useMemo(() => accounts.filter((a) => hasCard(a) && !a.archived).sort((x, y) => Number(y.type === 'credit') - Number(x.type === 'credit')), [accounts]);
+  const book = useBook();
+  const balances = useMemo(() => new Map(cards.map((a) => [a.id, balanceOn(book, a)])), [book, cards]);
+  const wallet = useWallet(cards.length);
   const kindLabel = f.kind ? KINDS.find(([k]) => k === f.kind)![1] : 'All transactions';
   const spentText = formatMoney(monthStats.spent);
   const dot = spentText.lastIndexOf('.');
@@ -127,7 +132,27 @@ export function Activity() {
   return (
     <>
       {/* The month in your accent: what went out, against the month before, and your cards under it. */}
-      <section class="activity-hero month-card" aria-label={`${monthLabel(shownMonth)} at a glance`}>
+      {/* Once the list has slid up over the colored top, a slim bar of it stays (tap it to go back to the top). */}
+      <button
+        type="button"
+        class={`activity-bar${wallet.covered ? ' shown' : ''}`}
+        aria-hidden={!wallet.covered}
+        tabIndex={wallet.covered ? 0 : -1}
+        onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })}
+      >
+        <strong>Activity</strong> · {monthLabel(shownMonth)}
+      </button>
+      <section
+        ref={wallet.hero}
+        class={`activity-hero month-card${wallet.fanned ? ' fanned' : ''}${wallet.loose ? ' loose' : ''}`}
+        aria-label={`${monthLabel(shownMonth)} at a glance`}
+        // Reached by keyboard while the list covers it (Tab on from the slim bar, say), the colored top comes back
+        // into view: it's pinned, so the browser sees it on screen and wouldn't scroll to it.
+        onFocusIn={(e) => {
+          if (window.scrollY > 0 && !wallet.loose && (e.target as Element).matches(':focus-visible'))
+            window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+        }}
+      >
         <header class="large-title">
           <h1>Activity</h1>
           <div class="header-actions">
@@ -167,12 +192,35 @@ export function Activity() {
             <span class="month-card-note">
               {!narrowed ? 'Totals are for all your accounts.' : f.month ? 'Totals are for what matches your filters.' : 'Totals are for this month and your filters.'}
             </span>
-            {cards.length > 0 && <CardStack cards={cards} selected={f.accountId} onSelect={(id) => setFilter({ accountId: id })} />}
+            {cards.length > 0 && (
+              <CardStack
+                cards={cards}
+                balances={balances}
+                selected={f.accountId}
+                fanned={wallet.fanned}
+                onSelect={(id) => setFilter({ accountId: id })}
+                onFold={() => wallet.setFanned(false)}
+              />
+            )}
           </>
         )}
       </section>
 
-      <div class="activity-panel">
+      <div class="activity-panel" ref={wallet.panel}>
+        {/* Pull the panel down to fan your cards out (or tap this); push it back up to fold them away. */}
+        {cards.length > 0 && txns.length > 0 && (
+          <button
+            type="button"
+            class="panel-grabber"
+            aria-label={wallet.fanned ? 'Fold the cards away' : 'Show all cards'}
+            aria-expanded={wallet.fanned}
+            onClick={() => {
+              // From further down the page, back to the top, where the cards fan out.
+              if (!wallet.fanned && window.scrollY > 0) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+              wallet.setFanned(!wallet.fanned);
+            }}
+          />
+        )}
         {/* What you do here most, as round buttons (Filter and Review show what they're set to). */}
         <div class="quick-actions">
           <button type="button" aria-label="Add transaction" onClick={() => nav.present((close) => <TransactionEditor accountId={f.accountId} onClose={close} />)}>
@@ -316,4 +364,127 @@ export function Activity() {
       </div>
     </>
   );
+}
+
+/** How tall the slim bar is under the status bar, once the list covers the colored top. */
+const BAR_H = 44;
+
+/**
+ * Activity's top as a wallet. At the top of the page, pulling the panel below it down fans the cards out (they
+ * follow your finger: --fan on the colored top, 0 stacked to 1 fanned), and pushing it back up folds them away.
+ * Scrolling, the colored top stays put and dims (--covered) as the panel slides up over it, and once it's covered
+ * a slim bar of it stays at the top.
+ */
+function useWallet(count: number) {
+  const hero = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [fanned, setFanned] = useState(false);
+  // Unpinned while fanned out, so cards that run past the screen scroll with the page. It only changes at the top of
+  // the page, where pinned or not looks the same: folded further down, the colored top stays unpinned until you're
+  // back at the top, and fanned out further down it stays pinned until you are (either way it would jump).
+  const [loose, setLoose] = useState(false);
+  const [covered, setCovered] = useState(false);
+  const state = useRef({ fanned, covered, loose });
+  state.current.fanned = fanned;
+  state.current.loose = loose;
+  const settle = useRef(() => {
+    if (window.scrollY <= 0 && state.current.loose !== state.current.fanned) setLoose(state.current.fanned);
+  }).current;
+  useLayoutEffect(settle, [fanned]);
+
+  useEffect(() => {
+    const p = panel.current;
+    const h = hero.current;
+    if (!p || !h || !count) return;
+    let start: { x: number; y: number; fanned: boolean } | null = null;
+    let pulling = false;
+    let fan = 0;
+    let travel = 1;
+    const onStart = (e: TouchEvent) => {
+      // Pulled down at the top of the page. Fanned out, pushed up with its top edge on screen, wherever the page is (the
+      // cards can run past the screen; scrolling to the panel then is how you reach it).
+      const fannedNow = state.current.fanned;
+      const can = fannedNow ? p.getBoundingClientRect().top > 0 : window.scrollY <= 0;
+      start = e.touches.length === 1 && can ? { x: e.touches[0].clientX, y: e.touches[0].clientY, fanned: fannedNow } : null;
+      pulling = false;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      if (!pulling) {
+        if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return;
+        // Down to fan out, up (when fanned) to fold; anything else is a scroll, a swipe or a tap.
+        if (Math.abs(dy) > Math.abs(dx) && (start.fanned ? dy < 0 : dy > 0 && window.scrollY <= 0)) {
+          pulling = true;
+          h.classList.add('dragging');
+          // A full pull goes from the stack's height to its fanned-out height (which CardStack fits to the screen).
+          const st = h.querySelector<HTMLElement>('.card-stack');
+          const px = (name: string) => parseFloat(st?.style.getPropertyValue(name) ?? '') || 0;
+          travel = Math.max(60, px('--h1') - px('--h0'));
+        } else {
+          start = null;
+          return;
+        }
+      }
+      e.preventDefault();
+      const raw = (start.fanned ? 1 : 0) + dy / travel;
+      // Past fully fanned it gives a little, as the page would.
+      fan = raw > 1 ? 1 + (raw - 1) * 0.2 : Math.max(0, raw);
+      h.style.setProperty('--fan', fan.toFixed(3));
+    };
+    const onEnd = () => {
+      if (pulling && start) {
+        const next = start.fanned ? fan > 0.65 : fan > 0.3;
+        h.classList.remove('dragging');
+        h.classList.toggle('fanned', next);
+        h.style.removeProperty('--fan');
+        setFanned(next);
+      }
+      start = null;
+      pulling = false;
+    };
+    p.addEventListener('touchstart', onStart, { passive: true });
+    p.addEventListener('touchmove', onMove, { passive: false });
+    p.addEventListener('touchend', onEnd);
+    p.addEventListener('touchcancel', onEnd);
+    return () => {
+      p.removeEventListener('touchstart', onStart);
+      p.removeEventListener('touchmove', onMove);
+      p.removeEventListener('touchend', onEnd);
+      p.removeEventListener('touchcancel', onEnd);
+    };
+  }, [count]);
+
+  // Scrolling: how much of the colored top the panel covers, and the slim bar once it all is.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      settle();
+      const h = hero.current;
+      if (!h) return;
+      // Covered when the panel reaches the slim bar's bottom (its height includes the status bar's).
+      const bar = document.querySelector<HTMLElement>('.activity-bar')?.offsetHeight || BAR_H;
+      const reach = Math.max(1, h.offsetHeight - bar);
+      const amount = Math.max(0, Math.min(1, window.scrollY / reach));
+      h.style.setProperty('--covered', amount.toFixed(3));
+      const now = amount >= 0.98;
+      if (now !== state.current.covered) {
+        state.current.covered = now;
+        setCovered(now);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return { hero, panel, fanned, setFanned, loose, covered };
 }
