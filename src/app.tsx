@@ -66,7 +66,12 @@ const SHEET_EXIT_MS = 340;
 
 type ViewTransition = { finished: Promise<void>; ready: Promise<void> };
 type WithViewTransitions = Document & { startViewTransition?: (update: () => Promise<void>) => ViewTransition };
-const twoFrames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+/**
+ * Waits for Preact to put the new screen in the page (it renders in a microtask). Not animation frames:
+ * while a view transition's update runs the page isn't drawn, and a browser that holds frames back then
+ * (as the spec says to) would leave the screen frozen until its transition timeout, seconds later.
+ */
+const rendered = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /** Scrolls to `y` once the screen is tall enough to (its content may still be arriving), for up to half a second. */
 function restoreScroll(y: number) {
@@ -198,7 +203,7 @@ export function App() {
     if (swipeX != null) root.style.setProperty('--swipe-x', `${swipeX}px`);
     const vt = doc.startViewTransition(async () => {
       setTab(t);
-      await twoFrames();
+      await rendered();
     });
     // A transition the browser skips (the window resized, another one started) still lands on the new screen.
     vt.ready.catch(() => {});
