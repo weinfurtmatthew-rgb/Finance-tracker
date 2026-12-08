@@ -1,5 +1,5 @@
 /**
- * News about the stocks you hold, for the morning summary: headlines from Alpha Vantage (alphavantage.co,
+ * News about the stocks you hold, for the Daily Brief: headlines from Alpha Vantage (alphavantage.co,
  * with a free key of your own) and company announcements from Twelve Data (the price service, with the
  * same key as prices). Both are called straight from this phone, and only ticker symbols are sent.
  *
@@ -202,7 +202,7 @@ export function announcementsFrom(body: unknown, ticker: string): NewsItem[] {
 }
 
 // ---------------------------------------------------------------------------------------------
-// What the summary shows
+// What the brief shows
 // ---------------------------------------------------------------------------------------------
 
 /** Headlines (up to 2 a company, 6 in all) and announcements (1 a company, 3 in all), newest first. */

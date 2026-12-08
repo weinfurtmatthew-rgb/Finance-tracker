@@ -256,14 +256,14 @@ function SecurityPage() {
   );
 }
 
-/** Settings → Appearance: the accent (a preview and six tiles), and the name the morning summary greets. */
+/** Settings → Appearance: the accent (a preview and six tiles), and the name the Daily Brief greets. */
 function AppearancePage() {
   const savedName = useMeta<string>(GREET_NAME);
   const [name, setName] = useState<string | null>(null);
   return (
     <>
       <AccentChooser />
-      <Section title="You" footer="Used only to greet you in the morning summary.">
+      <Section title="You" footer="Used only to greet you in the Daily Brief.">
         <Field label="Your Name" icon={<Glyph name="person" />}>
           <input
             value={name ?? savedName ?? ''}

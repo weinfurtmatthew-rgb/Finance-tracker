@@ -1,8 +1,9 @@
 /**
- * The morning summary: one page with where you stand, what to do, what changed in the last 7 days and
- * what's coming in the next 7, how this month's spending is going, your stocks and your milestones; on
- * Mondays, where last week's money went (lib/morning.ts). It opens by itself the first time you open the
- * app on a morning (app.tsx), and from the sun button on Today any time.
+ * The Daily Brief, like a morning paper for your money: a greeting and the day in one line, a few sentences
+ * on how things are going, where you stand, what wants a minute of your time, what's coming in the next 7
+ * days and what changed in the last 7, how this month's spending is going, your stocks and your milestones;
+ * on Mondays, where last week's money went (lib/morning.ts). It opens by itself the first time you open the
+ * app on a morning (app.tsx), and from the Brief button on Today any time.
  */
 import type { ComponentChildren } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
@@ -14,7 +15,9 @@ import { useMoneyHealth } from '../healthModel';
 import { useTodos, type Todo } from '../todoModel';
 import { usePortfolio, usePrices, useSecurities } from '../portfolioModel';
 import { useCreditScores } from '../creditModel';
+import { dayName, useDayModel } from '../dayModel';
 import {
+  briefHeadline,
   burstLayout,
   dayPart,
   debtPaidDown,
@@ -27,12 +30,15 @@ import {
   netWorthHigh,
   standing,
   weekAhead,
+  weekSentences,
   worthALook,
+  type WeekAhead,
   type WorthALook,
 } from '../lib/morning';
 import { formatMoney } from '../lib/money';
 import { isLiability } from '../lib/balances';
-import { addDays, diffDays, formatShortDate, monthKey, monthLabel, todayISO } from '../lib/dates';
+import { FREQUENCIES } from '../lib/recurring';
+import { addDays, diffDays, formatLongDay, formatShortDate, monthKey, monthLabel, todayISO } from '../lib/dates';
 import { goalProgress, historyStart, netWorthOn, type GoalProgress } from '../lib/networth';
 import { budgetProgress, monthElapsed } from '../lib/budgets';
 import { isBillCategory } from '../lib/spend';
@@ -45,7 +51,7 @@ import { PRICE_PROBLEMS } from '../lib/twelveData';
 import { useStockNews } from '../newsSync';
 import { Glyph, glyphPaths, IconChip, type GlyphName, type Hue } from '../components/icons';
 import { categoryLook } from '../components/look';
-import { CategoryLabel, Sheet } from '../components/ui';
+import { CategoryLabel, Sentence, Sheet } from '../components/ui';
 import { RankedBars } from '../components/charts';
 import { BudgetMeter } from '../components/BudgetMeter';
 import { TransactionRow } from '../components/TransactionRow';
@@ -113,13 +119,13 @@ interface Tile {
   owed?: boolean;
 }
 
-/** A section: a small colored tag for its name, then what's in it. */
-function Part(props: { id: string; tag: string; hue?: Hue; aside?: ComponentChildren; children: ComponentChildren }) {
+/** A part of the brief: its name, then what's in it. */
+function Part(props: { id: string; title: string; aside?: ComponentChildren; children: ComponentChildren }) {
   return (
     <section class="m-part" aria-labelledby={props.id}>
       <div class="m-part-head">
-        <h2 id={props.id} class="m-tag" style={props.hue ? { '--tag': `var(--hue-${props.hue})` } : undefined}>
-          {props.tag}
+        <h2 id={props.id} class="m-title">
+          {props.title}
         </h2>
         {props.aside}
       </div>
@@ -154,38 +160,94 @@ function Line(props: { glyph: GlyphName; hue: Hue; title: ComponentChildren; sub
   );
 }
 
-/** The top of the To do list as a stack of colored cards; each opens what it's about. */
-function TodoStack(props: { items: Todo[] }) {
+/** One thing in a column of Top priorities: what it is and a line about it; most open what they're about. */
+function Item(props: { class: string; title: string; sub: string; onClick?: () => void }) {
+  const inner = (
+    <>
+      <span class="m-item-title">{props.title}</span>
+      <span class="m-item-sub">{props.sub}</span>
+    </>
+  );
+  return props.onClick ? (
+    <button type="button" class={`m-item ${props.class}`} onClick={props.onClick}>
+      {inner}
+    </button>
+  ) : (
+    <div class={`m-item ${props.class}`}>{inner}</div>
+  );
+}
+
+/** What wants a minute of your time, side by side: the top of your To do list, and what's worth a look. */
+function Priorities(props: { todos: Todo[]; more: number; looks: Look[]; open: (l: Look) => void; go: (to: Tab | Page) => void }) {
+  const { todos, looks } = props;
+  if (!todos.length && !looks.length) return null;
   return (
-    <div class="m-stack">
-      {props.items.map((t) => {
-        const inner = (
-          <>
-            <span class="m-todo-icon" aria-hidden="true">
-              <Glyph name={t.glyph} />
-            </span>
-            <span class="m-todo-text">
-              <span class="m-todo-title">{t.title}</span>
-              <span class="m-todo-sub">{t.sub}</span>
-            </span>
-            {t.open && (
-              <span class="m-todo-go" aria-hidden="true">
-                <Glyph name="chevronRight" />
-              </span>
+    <Part id="m-top" title="Top priorities">
+      <div class={`m-cols${todos.length && looks.length ? '' : ' single'}`}>
+        {todos.length > 0 && (
+          <section class="m-col" aria-labelledby="m-todo-h">
+            <h3 id="m-todo-h" class="m-col-head">
+              <Glyph name="check" /> To do
+            </h3>
+            {todos.map((t) => (
+              <Item key={t.key} class="m-todo" title={t.title} sub={t.sub} onClick={t.open} />
+            ))}
+            {props.more > 0 && (
+              <button type="button" class="link m-col-more" onClick={() => props.go('home')}>
+                {props.more} more on Today
+              </button>
             )}
-          </>
-        );
-        return t.open ? (
-          <button type="button" class="m-todo" key={t.key} style={{ '--c': `var(--deep-${t.hue})` }} onClick={t.open}>
-            {inner}
-          </button>
-        ) : (
-          <div class="m-todo" key={t.key} style={{ '--c': `var(--deep-${t.hue})` }}>
-            {inner}
-          </div>
-        );
-      })}
-    </div>
+          </section>
+        )}
+        {looks.length > 0 && (
+          <section class="m-col" aria-labelledby="m-look-h">
+            <h3 id="m-look-h" class="m-col-head">
+              <Glyph name="alert" /> Worth a look
+            </h3>
+            {looks.map((l) => (
+              <Item key={l.key} class="m-look" title={l.title} sub={l.sub} onClick={() => props.open(l)} />
+            ))}
+          </section>
+        )}
+      </div>
+    </Part>
+  );
+}
+
+/** The next 7 days, day by day: what's due and what comes in (and anything late, first). */
+function KeyEvents(props: { ahead: WeekAhead; today: string; cats: Map<string, Category> }) {
+  const { ahead, today, cats } = props;
+  const days = ahead.days.filter((d) => d.due.length > 0 || d.pay.length > 0);
+  const row = (i: WeekAhead['late'][number], late: boolean) => (
+    <RecurringRow
+      status={i.status}
+      today={today}
+      date={i.date}
+      late={late}
+      subtitle={late ? undefined : FREQUENCIES[i.status.rec.frequency].label}
+      category={cats.get(i.status.rec.categoryId ?? '')}
+    />
+  );
+  return (
+    <ol class="m-events">
+      {ahead.late.length > 0 && (
+        <li class="m-event late">
+          <span class="m-when">
+            <span class="m-when-day">Late</span>
+          </span>
+          <div class="group m-what">{ahead.late.map((i) => row(i, true))}</div>
+        </li>
+      )}
+      {days.map((d) => (
+        <li class={`m-event${d.date === today ? ' today' : ''}`} key={d.date}>
+          <span class="m-when">
+            <span class="m-when-day">{d.date === today ? 'Today' : weekday(d.date, 'short')}</span>
+            <span class="m-when-num">{Number(d.date.slice(8))}</span>
+          </span>
+          <div class="group m-what">{[...d.pay, ...d.due].map((i) => row(i, false))}</div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -265,8 +327,7 @@ function LastWeekPart(props: { today: string; go: (to: Tab | Page) => void }) {
   return (
     <Part
       id="m-lastweek"
-      tag="Last week"
-      hue="magenta"
+      title="Last week"
       aside={
         <button type="button" class="link" onClick={() => props.go('spending')}>
           Spending
@@ -353,34 +414,26 @@ function alertLook(a: Alert): Look {
   return { key: a.key, rank: a.type === 'trial-ending' ? 6 : 7, glyph: 'hourglass', hue: 'blue', title, sub, open };
 }
 
-function WorthALookPart(props: { today: string }) {
+/** What's worth a look (likeliest mistakes first), less what you've already opened on an earlier day. */
+function useLooks(today: string) {
   const nav = useNav();
   const txns = useTransactions();
   const rec = useRecurringModel();
   const { cats } = useSpending();
   const looked = useMeta<string[]>(MORNING_LOOKED);
-  // Ones opened just now stay until the summary closes, so the list doesn't shift under your finger.
+  // Ones opened just now stay until the brief closes, so the list doesn't shift under your finger.
   const [openedNow, setOpenedNow] = useState<string[]>([]);
-  const found = useMemo(() => worthALook(txns, cats, props.today), [txns, cats, props.today]);
+  const found = useMemo(() => worthALook(txns, cats, today), [txns, cats, today]);
   const seen = new Set(looked ?? []);
-  const looks = [...found.map((l) => chargeLook(l, props.today)), ...rec.alerts.map(alertLook)]
+  const looks = [...found.map((l) => chargeLook(l, today)), ...rec.alerts.map(alertLook)]
     .filter((l) => !seen.has(l.key) || openedNow.includes(l.key))
     .sort((a, b) => a.rank - b.rank);
-  if (!looks.length) return null;
   const open = (l: Look) => {
     setOpenedNow((o) => [...o, l.key]);
     if (!seen.has(l.key)) void setMeta(MORNING_LOOKED, [...(looked ?? []), l.key].slice(-LOOKED_KEEP));
     l.open(nav);
   };
-  return (
-    <Part id="m-look" tag="Worth a look" hue="red">
-      <div class="group">
-        {looks.map((l) => (
-          <Line key={l.key} glyph={l.glyph} hue={l.hue} title={l.title} sub={l.sub} onClick={() => open(l)} />
-        ))}
-      </div>
-    </Part>
-  );
+  return { looks, open };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -407,8 +460,7 @@ function ThisMonthPart(props: { today: string; go: (to: Tab | Page) => void }) {
   return (
     <Part
       id="m-month"
-      tag={monthLabel(month).split(' ')[0]}
-      hue="yellow"
+      title={monthLabel(month).split(' ')[0]}
       aside={
         <button type="button" class="link" onClick={() => props.go('spending')}>
           Spending
@@ -551,8 +603,7 @@ function StocksPart(props: { today: string }) {
   return (
     <Part
       id="m-stocks"
-      tag="Your stocks"
-      hue="aqua"
+      title="Your stocks"
       aside={
         <button type="button" class="link" onClick={portfolio}>
           Portfolio
@@ -668,7 +719,7 @@ function MilestonesPart(props: { today: string }) {
   const news = high || paid >= DEBT_MIN || !!score;
   if (!news && !goals.length) return null;
   return (
-    <Part id="m-miles" tag="Milestones" hue="magenta">
+    <Part id="m-miles" title="Milestones">
       {news && (
         <div class="group">
           {high && start && (
@@ -727,6 +778,8 @@ export function MorningSheet(props: { onClose: () => void }) {
     props.onClose();
   };
   const importFile = () => nav.present((close) => <ImportFlow onClose={close} />);
+  const day = useDayModel();
+  const { looks, open: openLook } = useLooks(today);
 
   const tiles = (
     [
@@ -764,18 +817,25 @@ export function MorningSheet(props: { onClose: () => void }) {
   const hasAhead = ahead.late.length > 0 || ahead.days.some((d) => d.due.length || d.pay.length);
   const paycheck = flow ? rec.statuses.find((s) => s.rec.kind === 'income' && s.rec.status === 'active') : undefined;
 
-  return (
-    <Sheet title="Morning Summary" onClose={props.onClose}>
-      <div class="morning">
-        <header class="m-hero">
-          <span class="m-tag">Your {part === 'morning' ? 'morning' : 'day'}</span>
-          <h1 class="m-hello">
-            {greeting(hour, name)},<br />
-            it’s {weekday(today)}, {formatShortDate(today)}
-          </h1>
-          {fresh.newest && !fresh.behind && <p class="m-asof">From your bank files through {fresh.newest === today ? 'today' : when(fresh.newest, today)}.</p>}
-        </header>
+  // The day in a line, then in a few sentences: Today's (the month's pace, a category running hot or cool,
+  // the bills before payday), then the week's (net worth and what moved it, what came in and went out).
+  const headline = briefHeadline({
+    under: day.pace && day.facts.day > 3 ? day.pace.under : null,
+    bills: { count: day.billItems.length, covered: day.checking >= day.billsDue, payday: day.flow ? dayName(day.flow.payday, today) : undefined },
+  });
+  const brief = [...day.summary, ...weekSentences({ week: stand.week, income: week.income.total, spent: monday ? null : week.spent })];
 
+  return (
+    <Sheet title="Daily Brief" look="brief" onClose={props.onClose}>
+      <header class="brief-hero">
+        <p class="brief-date">
+          {formatLongDay(today)}
+          {fresh.newest && !fresh.behind && ` · Bank files through ${fresh.newest === today ? 'today' : when(fresh.newest, today)}`}
+        </p>
+        <h1 class="brief-hello">{greeting(hour, name)}</h1>
+        <p class="brief-headline">{headline}</p>
+      </header>
+      <div class="brief-panel morning">
         {fresh.behind && fresh.newest && (
           <div class="callout m-behind">
             <strong>
@@ -788,10 +848,20 @@ export function MorningSheet(props: { onClose: () => void }) {
           </div>
         )}
 
+        {brief.length > 0 && (
+          <Part id="m-brief" title="Daily brief">
+            <p class="brief-text">
+              {brief.map((s) => (
+                <Sentence phrases={s} />
+              ))}
+            </p>
+          </Part>
+        )}
+
         {monday && <LastWeekPart today={today} go={go} />}
 
-        <Part id="m-stand" tag="Where you stand" hue="blue">
-          <div class={`card m-grid${tiles.length === 1 ? ' single' : ''}`}>
+        <Part id="m-stand" title="Where you stand">
+          <div class={`m-grid${tiles.length === 1 ? ' single' : ''}`}>
             {tiles.map((t) => (
               <button type="button" class="m-stat" key={t.key} onClick={() => go(t.to)}>
                 <span class="m-stat-label">{t.label}</span>
@@ -802,26 +872,39 @@ export function MorningSheet(props: { onClose: () => void }) {
           </div>
         </Part>
 
-        {todos.length > 0 && (
-          <Part
-            id="m-todo"
-            tag="To do"
-            hue="orange"
-            aside={
-              todos.length > TODO_CARDS && (
-                <button type="button" class="link" onClick={() => go('home')}>
-                  {todos.length - TODO_CARDS} more on Today
-                </button>
-              )
-            }
-          >
-            <TodoStack items={todos.slice(0, TODO_CARDS)} />
-          </Part>
-        )}
+        <Priorities todos={todos.slice(0, TODO_CARDS)} more={Math.max(0, todos.length - TODO_CARDS)} looks={looks} open={openLook} go={go} />
 
-        <WorthALookPart today={today} />
+        <Part
+          id="m-ahead"
+          title="The next 7 days"
+          aside={
+            rec.recurring.length > 0 && (
+              <button type="button" class="link" onClick={() => go('recurring')}>
+                All bills
+              </button>
+            )
+          }
+        >
+          {rec.recurring.length === 0 ? (
+            <button type="button" class="callout m-nudge" onClick={() => go('recurring')}>
+              <strong>See your week ahead</strong>
+              <p>Confirm your bills and paychecks in Bills &amp; Subscriptions, and what’s due shows here.</p>
+            </button>
+          ) : hasAhead ? (
+            <KeyEvents ahead={ahead} today={today} cats={cats} />
+          ) : (
+            <p class="m-quiet">Nothing due in the next 7 days.</p>
+          )}
+          {flow && rec.recurring.length > 0 && (
+            <p class="section-footer">
+              Paycheck {when(flow.payday, today)}
+              {paycheck ? ` (+${whole(Math.abs(paycheck.expected))})` : ''}. {whole(flow.bills)} due before then, {whole(flow.cash)} in checking
+              {flow.cash >= flow.bills ? ': you’re covered.' : '.'}
+            </p>
+          )}
+        </Part>
 
-        <Part id="m-week" tag="The last 7 days" hue="violet">
+        <Part id="m-week" title="The last 7 days">
           <div class="group">
             {stand.week && (
               <Line
@@ -879,66 +962,6 @@ export function MorningSheet(props: { onClose: () => void }) {
                 ))}
               </div>
             </>
-          )}
-        </Part>
-
-        <Part
-          id="m-ahead"
-          tag="The next 7 days"
-          hue="green"
-          aside={
-            rec.recurring.length > 0 && (
-              <button type="button" class="link" onClick={() => go('recurring')}>
-                All bills
-              </button>
-            )
-          }
-        >
-          <div class="card m-days" aria-hidden="true">
-            {ahead.days.map((d) => (
-              <span class={`m-day${d.date === today ? ' today' : ''}`}>
-                <span class="m-day-name">{weekday(d.date, 'narrow')}</span>
-                <span class="m-day-num">{Number(d.date.slice(8))}</span>
-                <span class="m-day-dots">
-                  {d.due.length > 0 && <i class="due" />}
-                  {d.pay.length > 0 && <i class="pay" />}
-                </span>
-              </span>
-            ))}
-            <span class="m-key">
-              <span>
-                <i class="due" /> Due
-              </span>
-              <span>
-                <i class="pay" /> Money in
-              </span>
-            </span>
-          </div>
-          {rec.recurring.length === 0 ? (
-            <button type="button" class="callout m-nudge" onClick={() => go('recurring')}>
-              <strong>See your week ahead</strong>
-              <p>Confirm your bills and paychecks in Bills &amp; Subscriptions, and what’s due shows here.</p>
-            </button>
-          ) : hasAhead ? (
-            <div class="group">
-              {ahead.late.map((i) => (
-                <RecurringRow status={i.status} today={today} date={i.date} late category={cats.get(i.status.rec.categoryId ?? '')} />
-              ))}
-              {ahead.days.flatMap((d) =>
-                [...d.pay, ...d.due].map((i) => (
-                  <RecurringRow status={i.status} today={today} date={i.date} late={false} category={cats.get(i.status.rec.categoryId ?? '')} />
-                )),
-              )}
-            </div>
-          ) : (
-            <p class="m-quiet">Nothing due in the next 7 days.</p>
-          )}
-          {flow && rec.recurring.length > 0 && (
-            <p class="section-footer">
-              Paycheck {when(flow.payday, today)}
-              {paycheck ? ` (+${whole(Math.abs(paycheck.expected))})` : ''}. {whole(flow.bills)} due before then, {whole(flow.cash)} in checking
-              {flow.cash >= flow.bills ? ': you’re covered.' : '.'}
-            </p>
           )}
         </Part>
 

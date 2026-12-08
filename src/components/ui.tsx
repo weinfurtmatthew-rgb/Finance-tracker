@@ -3,6 +3,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact
 import type { Category, Cents, RecurringKind } from '../types';
 import { formatMoney } from '../lib/money';
 import { groupDigits } from '../lib/numpad';
+import type { Phrase } from '../lib/today';
 import { useNav } from '../nav';
 import { IntroContext } from './motion';
 import { Glyph, isGlyph } from './icons';
@@ -29,8 +30,12 @@ export function Sheet(props: {
   closeLabel?: string;
   /** For sheets of plain text: the body takes keyboard focus so it can be scrolled without a touch screen. */
   readable?: boolean;
-  /** Settings' pages: lists with no boxes or lines and a line icon on each row, like Settings' first page. */
-  look?: 'plain';
+  /**
+   * plain: Settings' pages, lists with no boxes or lines and a line icon on each row, like Settings' first page.
+   * brief: the Daily Brief, the top of the sheet in your accent (its first child, .brief-hero, sits on it) and
+   * the rest on a panel that scrolls up over it, like Activity's colored top.
+   */
+  look?: 'plain' | 'brief';
   children: ComponentChildren;
 }) {
   const layer = useContext(SheetLayerContext);
@@ -122,6 +127,11 @@ export function Sheet(props: {
       </div>
     </div>
   );
+}
+
+/** A sentence of the day's story (lib/today.ts, lib/morning.ts), the numbers that matter in their tone. */
+export function Sentence(props: { phrases: Phrase[] }) {
+  return <>{props.phrases.map((p) => (p.tone ? <span class={p.tone === 'good' ? 'pos-text' : 'neg-text'}>{p.text}</span> : p.text))} </>;
 }
 
 export function Section(props: { title?: ComponentChildren; footer?: ComponentChildren; children: ComponentChildren }) {

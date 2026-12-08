@@ -95,9 +95,8 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   length. A new transaction opens with it up. A hardware keyboard still types, and on a computer the keyboard is the
   way in
 - Line icons for the built-in categories wherever they appear (transactions, Spending's bars, budgets, Year in
-  Review), in their family's color on a round chip of the same color, softly tinted: food orange, getting around
-  violet, shopping magenta, home & bills yellow, money coming in aqua. Categories you make (or give your own emoji)
-  keep their emoji; the category picker lists names
+  Review), on a round chip in one quiet tone: color is kept for what a number means (money in, over budget, a
+  change up or down). Categories you make (or give your own emoji) keep their emoji; the category picker lists names
 - **Accent color** (Settings → Appearance: six tiles with a preview of your net worth in the one you pick): Ember (burnt orange, the default), Electric, Prism, Sage, Rose or Graphite colors the hero cards, charts' main
   line, links and highlights, and the glow behind the page; each is checked for readable contrast in light and dark
   mode. A color picked before the rename is kept (Blue is now
@@ -113,25 +112,32 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
   morphs between tabs, the screen recedes behind an open sheet, sheets slide back down when closed (a page inside a
   sheet slides back out to the right), the keypad and menus slide away rather than vanish, a card picked on
   Activity glides to the front of the stack, and cards and toggles respond to a press
-- One thing moves on its own: on Today, your spot on the pace chart pulses slowly (it pauses while the app is in the
-  background)
+- One thing moves on its own: on Today, today's bar pulses slowly (it pauses while the app is in the background, or
+  while you read another day)
 - Small celebrations for good moments: your first backup, reaching a savings goal, and finishing a month with every
   budget held (once each)
 - Accessibility: every control has a VoiceOver name, keyboard focus shows a tinted ring, and an automated check (axe)
   scans the main screens and sheets in the browser tests, along with a check that nothing scrolls sideways
 - Fast to open: Import, Plan and Settings load the first time you open them (they're still saved for offline use)
 
-### Morning summary
+### Daily Brief
 
-- Opens by itself the first time you open the app on a morning (4 a.m. to noon), once a day, and any time from the
-  **Summary** button on Today. There's no server, so it can't arrive as a notification; it's there when you open the app
+- Like a morning paper for your money. Opens by itself the first time you open the app on a morning (4 a.m. to
+  noon), once a day, and any time from the **Brief** button on Today. There's no server, so it can't arrive as a
+  notification; it's there when you open the app
+- **At the top, in your accent:** the date (and how recent your bank files are), a greeting, and the day in one
+  line: the bills before your next paycheck, how spending is pacing, and what that means ("One bill before
+  Friday's paycheck, and spending's under pace. You're ahead of it.")
+- **Daily brief:** a few plain sentences: Today's (the month's pace, a category running hot or cool, the bills before
+  payday) and the week's (net worth up or down and the account that moved it most, what came in, and what you spent
+  next to a usual week)
 - **Where you stand:** net worth and its change this week, cash (checking & savings), what's on your cards, and
-  Money Health, in a grid. Each opens where it comes from
-- **To do:** the top of Today's list as a stack of colored cards; each opens what it's about
+  Money Health, as tiles. Each opens where it comes from
+- **Top priorities:** the top of Today's To do list and what's worth a look, side by side; each opens what it's about
+- **The next 7 days:** day by day, the bills due and the paychecks coming in (and any not seen yet, first), and
+  whether checking covers what's due before payday
 - **The last 7 days:** net worth up or down, the accounts that moved most, money that came in, what you spent next to
   a usual week (the 8 weeks before), and the biggest purchases
-- **The next 7 days:** a strip of the week with a dot where a bill is due or money comes in, the bills and paychecks
-  themselves (and any not seen yet), and whether checking covers what's due before payday
 - **Mondays, last week:** what you spent Monday to Sunday next to a usual week, where it went by category as a burst
   of circles (each one's area is its share; the list under it has the numbers), and the places most of it went
 - **Worth a look:** charges from the last 7 days that stand out, the likeliest mistakes first: the same charge twice
@@ -157,16 +163,17 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 
 ### Today
 
-- **At the top:** what's left to spend this month, big, beside your **Spend Readiness** dial, then four round
-  buttons for what you do most: **Add** a transaction, **Import** a file, **Ask** a question and the morning
-  **Summary**
-- **Your day in money:** a few plain sentences: how the month is pacing, which category is running hot (or
-  cool), and the bills landing before your next paycheck
+- **At the top, in your accent:** what's left to spend this month, big, beside your **Spend Readiness** dial, and
+  each day of the month as a bar (today's with what you've spent today; touch or drag along them to read another
+  day), then four round buttons for what you do most: **Add** a transaction, **Import** a file, **Ask** a question
+  and the **Brief**
+- **Your day:** a few plain sentences: how the month is pacing, which category is running hot (or cool), and the
+  bills landing before your next paycheck
 - **Spend Readiness (0–10):** how comfortable today is for spending. Pace this month (40%), bills before payday
   vs. checking (25%), your cash cushion (20%) and the last 7 days vs. a typical week (15%). 9–10 Go For It,
   7–8 On Track, 4–6 Pace Yourself, 0–3 Hold Off. Tap it to see each part
-- **Left to spend** and a day-by-day **pace chart**, against your budgets, or your usual month when you have none.
-  Everyday spending leaves out rent, bills and subscriptions
+- **Left to spend** against your budgets, or your usual month when you have none. Everyday spending leaves out rent,
+  bills and subscriptions; a line under the bars says what bills add
 - The summary offers the category running hottest and coolest against your usual, a tap away
 - **Coming up:** bills before payday (or this week). What's on hand is on **Net Worth**, and recent transactions are in
   **Activity**
@@ -339,11 +346,13 @@ value follows their prices (`src/lib/holdings.ts`).
   a row of tiles at the top, each with its number, that scrolls sideways (Net Worth, Spending and Money Health to
   start), with this year so far on a wide card under it
 - Every page opened from Browse is built the same way, as Activity and Net Worth are (`src/components/Page.tsx`): its
-  key figure big and centered (cents faded), a pill saying how it compares, round buttons for what you do there
-  (Budgets, Transactions and Bills on Spending; Add and Free trial on Bills & Subscriptions; Play and Save image in
-  Year in Review…), and one strip of supporting numbers instead of a grid of boxed tiles. Money Health's ring is its
-  figure, and detail pages (a category, a store, Portfolio, a holding, Credit Score, Target Mix) and Plan's
-  calculators open on theirs the same way, with charts in a card of their own
+  key figure big and light, set to the left (cents faded), a pill saying how it compares, round buttons for what you
+  do there (Budgets, Transactions and Bills on Spending; Add and Free trial on Bills & Subscriptions; Play and Save
+  image in Year in Review…), and the numbers that support it as tiles, the name at the top and the number at the
+  bottom (two a row, three when there are three). Money Health's ring is its figure (centered), and detail pages (a
+  category, a store, Portfolio, a holding, Credit Score, Target Mix) and Plan's calculators open on theirs the same
+  way, with charts in a card of their own. A page's story in sentences (Spending's month so far) sits on the page
+  itself, not in a box
 - Each feature has one home: what you look at is in Browse, setup (categories, rules, duplicates, backup) is in
   Settings, and importing is in Activity (and Today's Import button)
 - **Search** puts its box at the bottom, by your thumb. Before you type it shows your recent searches, the places you go

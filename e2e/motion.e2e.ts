@@ -15,7 +15,7 @@ test('numbers count up to the right value, and Today has its live marker', async
   await page.waitForTimeout(1000);
   const label = (await page.locator('.readiness-tile').getAttribute('aria-label')) ?? '';
   expect(label).toContain(`Spend Readiness ${await score.textContent()} out of 10`);
-  await expect(page.locator('.pace-svg .live-ring')).toHaveCount(1);
+  await expect(page.locator('.day-bars .db-live')).toHaveCount(1);
   await expect(page.locator('.gauge .live-glow')).toHaveCount(1);
 });
 

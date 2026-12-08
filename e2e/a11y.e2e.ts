@@ -89,11 +89,11 @@ test('the sheets opened from Browse are accessible too', async ({ app, page }) =
   }
   await app.closeSheets();
   await app.tab('Today');
-  await page.getByRole('button', { name: 'Morning summary' }).click();
+  await page.getByRole('button', { name: 'Daily brief' }).click();
   await expect(app.sheet().getByRole('heading', { name: /Good afternoon/ })).toBeVisible();
   await page.waitForTimeout(400);
-  expect(await problems(page), 'Morning summary').toEqual([]);
-  expect(await overflow(page), 'Morning summary: sideways overflow').toEqual([]);
+  expect(await problems(page), 'Daily brief').toEqual([]);
+  expect(await overflow(page), 'Daily brief: sideways overflow').toEqual([]);
   await app.closeSheets();
   await app.openPlan();
   await app.sheet().locator('.row', { hasText: 'Mortgage calculator' }).click();
@@ -165,7 +165,7 @@ test('the stock sheets are accessible too', async ({ app, page }) => {
   await check('Stock News');
   await app.closeSheets();
   await app.tab('Today');
-  await page.getByRole('button', { name: 'Morning summary' }).click();
+  await page.getByRole('button', { name: 'Daily brief' }).click();
   await expect(app.sheet().getByRole('region', { name: 'Your stocks', exact: true })).toBeVisible();
-  await check('Morning summary with stocks');
+  await check('Daily brief with stocks');
 });

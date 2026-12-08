@@ -1,22 +1,21 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { CountUp } from '../components/motion';
-import { useAccounts, useTransactions } from '../hooks';
+import { useAccounts } from '../hooks';
 import { useNav } from '../nav';
 import { useRecurringModel } from '../recurringModel';
 import { useSpending } from '../spendingModel';
 import { usePlanData } from '../planModel';
-import { addDays, addMonths, daysInMonth, diffDays, formatLongDay, formatShortDate, monthKey, monthLabel } from '../lib/dates';
+import { dayName, useDayModel } from '../dayModel';
+import { addMonths, daysInMonth, formatLongDay, monthKey, monthLabel } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { budgetProgress, heldEveryBudget } from '../lib/budgets';
-import { accountBalance } from '../lib/balances';
-import { isOutflow } from '../lib/recurring';
-import { billsShown, isBillCategory } from '../lib/spend';
-import { categoryChanges, pace, paceTarget, spendReadiness, todayFacts, todaySummary, type Phrase } from '../lib/today';
-import { Dotted, Empty, Section } from '../components/ui';
+import { billsShown } from '../lib/spend';
+import { categoryChanges, spendReadiness } from '../lib/today';
+import { Dotted, Empty, Section, Sentence } from '../components/ui';
 import { Glyph, IconChip, Icons } from '../components/icons';
 import { TransactionEditor } from './TransactionEditor';
 import { Gauge, verdictColor } from '../components/Gauge';
-import { PaceChart } from '../components/PaceChart';
+import { DayBars } from '../components/DayBars';
 import { ProfileButton } from '../components/ProfileButton';
 import { RecurringRow } from '../components/RecurringRow';
 import { AccountEditor } from './AccountEditor';
@@ -37,19 +36,6 @@ import { MorningSheet } from './Morning';
 let recapCheckedThisLaunch = false;
 
 const whole = (c: number) => formatMoney(c, { whole: true });
-
-/** "Friday" within the week, else "Oct 24". */
-const dayName = (date: string, today: string) => {
-  if (diffDays(today, date) < 7) {
-    const [y, m, d] = date.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long' });
-  }
-  return formatShortDate(date);
-};
-
-function Sentence(props: { phrases: Phrase[] }) {
-  return <>{props.phrases.map((p) => (p.tone ? <span class={p.tone === 'good' ? 'pos-text' : 'neg-text'}>{p.text}</span> : p.text))} </>;
-}
 
 /** Shows the first few; the rest are a tap away. */
 function TodoList(props: { items: Todo[] }) {
@@ -105,7 +91,6 @@ const TODO_SHOWN = 3;
 export function Home() {
   const nav = useNav();
   const accounts = useAccounts();
-  const txns = useTransactions();
   const rec = useRecurringModel();
   const plan = usePlanData();
   const { months, budgets, cats } = useSpending();
@@ -145,41 +130,13 @@ export function Home() {
     nav.present((close) => <RecapStories period={yearPeriod(recapYear!, today)} onClose={close} />);
   }, [recapCheck]);
 
-  // ---- The day in numbers
-  const facts = useMemo(() => todayFacts(txns, cats, rec.recurring, today), [txns, cats, rec.recurring, today]);
-  const budgetTotal = useMemo(
-    () =>
-      budgetProgress(budgets, months.get(month), month, today)
-        .filter((b) => !isBillCategory(b.categoryId))
-        .reduce((s, b) => s + b.limit, 0),
-    [budgets, months, month, today],
-  );
-  const target = paceTarget(facts, budgetTotal);
-  // Bills paid so far this month: Spending's total is everyday + bills.
-  const billsPaid = Math.max(0, months.get(month)?.bills ?? 0);
-  const p = target ? pace(facts, target) : null;
-  const checking = useMemo(
-    () => accounts.filter((a) => !a.archived && (a.type === 'checking' || a.type === 'cash')).reduce((s, a) => s + accountBalance(a, txns), 0),
-    [accounts, txns],
-  );
-  // Bills before the next paycheck, or in the next week when no paycheck is tracked.
-  const flow = rec.cashFlow;
-  const billItems = flow ? flow.items : rec.upcomingItems.filter((i) => isOutflow(i.status.rec) && i.date <= addDays(today, 7));
-  const billsDue = billItems.reduce((s, i) => s + Math.abs(i.amount), 0);
-  const paycheck = flow ? rec.statuses.find((s) => s.rec.kind === 'income' && s.rec.status === 'active') : undefined;
+  // ---- The day in numbers (shared with the Daily Brief)
+  const { facts, target, pace: p, billsPaid, checking, flow, billItems, billsDue, paycheck, catName, summary } = useDayModel();
   const readiness = useMemo(
     () => spendReadiness({ facts, target, cash: checking, billsDue, liquid: plan?.cash ?? checking, monthlySpending: plan?.monthlySpending ?? 0 }),
     [facts, target, checking, billsDue, plan],
   );
   const changes = useMemo(() => categoryChanges(facts), [facts]);
-  const catName = (id: string) => cats.get(id)?.name ?? 'Other';
-  const summary = todaySummary({
-    facts,
-    target,
-    monthName,
-    categoryName: catName,
-    bills: { count: billItems.length, total: billsDue, payday: flow ? { label: dayName(flow.payday, today) } : undefined, covered: checking >= billsDue },
-  });
   const hot = changes.hot[0];
   const cool = changes.cool[0];
 
@@ -193,100 +150,109 @@ export function Home() {
 
   const openCategory = (id: string) => nav.present((close) => <CategoryDetail categoryId={id} month={month} onClose={close} />);
 
+  const header = (
+    <header class="large-title">
+      <div class="title-stack">
+        <p class="title-date">{formatLongDay(today)}</p>
+        <h1>Today</h1>
+      </div>
+      <div class="header-actions">
+        <ProfileButton />
+      </div>
+    </header>
+  );
+
   return (
     <>
-      <header class="large-title">
-        <div class="title-stack">
-          <p class="title-date">{formatLongDay(today)}</p>
-          <h1>Today</h1>
-        </div>
-        <div class="header-actions">
-          <ProfileButton />
-        </div>
-      </header>
-
       {open.length === 0 ? (
-        <Empty icon="shield" title="Welcome">
-          <p>
-            Everything you enter stays on this device. Nothing is sent anywhere. Start by adding an account, or import a file you downloaded from your bank.
-          </p>
-          <div class="button-stack">
-            <button type="button" class="button primary" onClick={importFile}>
-              Import a Bank File
-            </button>
-            <button type="button" class="button" onClick={addAccount}>
-              Add an Account Manually
-            </button>
-          </div>
-        </Empty>
+        <>
+          {header}
+          <Empty icon="shield" title="Welcome">
+            <p>
+              Everything you enter stays on this device. Nothing is sent anywhere. Start by adding an account, or import a file you downloaded from your bank.
+            </p>
+            <div class="button-stack">
+              <button type="button" class="button primary" onClick={importFile}>
+                Import a Bank File
+              </button>
+              <button type="button" class="button" onClick={addAccount}>
+                Add an Account Manually
+              </button>
+            </div>
+          </Empty>
+        </>
       ) : (
         <>
-          {/* Copies throw off every number below, so this comes first. */}
-          {copies.length > 0 && (
-            <button type="button" class="callout warn top-callout" onClick={() => nav.present((close) => <DuplicatesSheet onClose={close} />)}>
-              <strong>
-                <Glyph name="alert" /> {copies.length} transaction{copies.length === 1 ? ' was' : 's were'} imported twice
-              </strong>
-              <p>The same month came in from two kinds of file (like CSV and QFX). Tap to review and remove the copies.</p>
-            </button>
-          )}
-
-          {/* The month's one number first, with how ready you are to spend beside it. */}
-          <div class="today-hero">
-            {target && p ? (
-              <button type="button" class="left-tile" onClick={budgets.length ? () => nav.setTab('spending') : editBudgets}>
-                <span class="card-label">{p.left >= 0 ? `Left to spend in ${monthName}` : `Over by, in ${monthName}`}</span>
-                <CountUp class={`left-value num ${p.left < 0 ? 'neg-text' : ''}`} value={Math.abs(p.left)} format={whole} />
-                <span class="left-sub">
-                  <Dotted
-                    parts={[
-                      `${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'} left`,
-                      p.left > 0 && (
-                        <>
-                          about <strong>{whole(p.left / p.daysLeft)} a day</strong>
-                        </>
-                      ),
-                    ]}
-                  />
-                </span>
-                <span class="left-bar" aria-hidden="true">
-                  <span class="left-fill" style={{ width: `${Math.min(100, (facts.spent / target.amount) * 100)}%` }} />
-                  <span class="left-pace" style={{ left: `${Math.min(100, (p.expected / target.amount) * 100)}%` }} />
-                </span>
-                <span class="left-foot">
-                  <span>
-                    {whole(facts.spent)} of {whole(target.amount)}
-                  </span>
-                  <span>{target.kind === 'budget' ? 'budget' : 'usual'}</span>
-                </span>
-              </button>
-            ) : (
-              <button type="button" class="left-tile" onClick={editBudgets}>
-                <span class="card-label">Spent in {monthName}</span>
-                <CountUp class="left-value num" value={facts.spent} format={whole} />
-                <span class="left-sub">everyday spending so far</span>
-                <span class="pill left-cta">Set budgets</span>
+          {/* The month in your accent: the one number with how ready you are to spend beside it, then each day so far. */}
+          <section class="today-hero" aria-label={`${monthName} at a glance`}>
+            {header}
+            {/* Copies throw off every number below, so this comes first. */}
+            {copies.length > 0 && (
+              <button type="button" class="callout warn top-callout" onClick={() => nav.present((close) => <DuplicatesSheet onClose={close} />)}>
+                <strong>
+                  <Glyph name="alert" /> {copies.length} transaction{copies.length === 1 ? ' was' : 's were'} imported twice
+                </strong>
+                <p>The same month came in from two kinds of file (like CSV and QFX). Tap to review and remove the copies.</p>
               </button>
             )}
-            <button
-              type="button"
-              class="readiness-tile"
-              aria-label={`Spend Readiness ${readiness.score} out of 10, ${readiness.verdict}. Open details.`}
-              onClick={() => nav.present((close) => <ReadinessSheet readiness={readiness} onClose={close} />)}
-            >
-              <span class="gauge-wrap">
-                <Gauge score={readiness.score} verdict={readiness.verdict} size={96} stroke={8} live />
-                <span class="gauge-center">
-                  <CountUp class="gauge-score num" value={readiness.score} format={String} />
-                  <span class="gauge-of">of 10</span>
+            <div class="today-figure">
+              {target && p ? (
+                <button type="button" class="left-tile" onClick={budgets.length ? () => nav.setTab('spending') : editBudgets}>
+                  <span class="card-label">{p.left >= 0 ? `Left to spend in ${monthName}` : `Over by, in ${monthName}`}</span>
+                  <CountUp class={`left-value num ${p.left < 0 ? 'neg-text' : ''}`} value={Math.abs(p.left)} format={whole} />
+                  <span class="left-sub">
+                    <Dotted
+                      parts={[
+                        `${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'} left`,
+                        p.left > 0 && (
+                          <>
+                            about <strong>{whole(p.left / p.daysLeft)} a day</strong>
+                          </>
+                        ),
+                      ]}
+                    />
+                  </span>
+                  <span class="left-foot">
+                    <span>
+                      {whole(facts.spent)} of {whole(target.amount)}
+                    </span>
+                    <span>{target.kind === 'budget' ? 'budget' : 'usual'}</span>
+                  </span>
+                </button>
+              ) : (
+                <button type="button" class="left-tile" onClick={editBudgets}>
+                  <span class="card-label">Spent in {monthName}</span>
+                  <CountUp class="left-value num" value={facts.spent} format={whole} />
+                  <span class="left-sub">everyday spending so far</span>
+                  <span class="pill left-cta">Set budgets</span>
+                </button>
+              )}
+              <button
+                type="button"
+                class="readiness-tile"
+                aria-label={`Spend Readiness ${readiness.score} out of 10, ${readiness.verdict}. Open details.`}
+                onClick={() => nav.present((close) => <ReadinessSheet readiness={readiness} onClose={close} />)}
+              >
+                <span class="gauge-wrap">
+                  <Gauge score={readiness.score} verdict={readiness.verdict} size={96} stroke={8} live />
+                  <span class="gauge-center">
+                    <CountUp class="gauge-score num" value={readiness.score} format={String} />
+                    <span class="gauge-of">of 10</span>
+                  </span>
                 </span>
-              </span>
-              <span class="readiness-verdict small">
-                <span class="verdict-dot" style={{ background: verdictColor(readiness.verdict) }} aria-hidden="true" />
-                {readiness.verdict}
-              </span>
-            </button>
-          </div>
+                <span class="readiness-verdict small">
+                  <span class="verdict-dot" style={{ background: verdictColor(readiness.verdict) }} aria-hidden="true" />
+                  {readiness.verdict}
+                </span>
+              </button>
+            </div>
+            {facts.curve.length > 0 && <DayBars curve={facts.curve} days={facts.days} monthShort={monthShort} />}
+            {target && p && billsPaid > 0 && (
+              <button type="button" class="pace-foot" onClick={() => nav.setTab('spending')}>
+                Plus {whole(billsShown(facts.spent, billsPaid))} in bills like rent: {whole(facts.spent + billsPaid)} spent in all
+              </button>
+            )}
+          </section>
 
           {/* What you do most, under your thumb. */}
           <div class="quick-actions">
@@ -302,21 +268,19 @@ export function Home() {
               <span class="qa-icon">{Icons.sparkle()}</span>
               Ask
             </button>
-            <button type="button" aria-label="Morning summary" onClick={() => nav.present((close) => <MorningSheet onClose={close} />)}>
+            <button type="button" aria-label="Daily brief" onClick={() => nav.present((close) => <MorningSheet onClose={close} />)}>
               <span class="qa-icon">
                 <Glyph name="sun" />
               </span>
-              Summary
+              Brief
             </button>
           </div>
 
           {summary.length > 0 && (
-            <section class="card lit day-summary" aria-labelledby="day-h">
-              <div class="day-summary-head">
-                <h2 id="day-h">
-                  <Glyph name="spark" /> Your day in money
-                </h2>
-              </div>
+            <section class="day-summary" aria-labelledby="day-h">
+              <h2 id="day-h" class="day-summary-head">
+                Your day
+              </h2>
               <p class="day-summary-text">
                 {summary.map((s) => (
                   <Sentence phrases={s} />
@@ -338,26 +302,6 @@ export function Home() {
                     </button>
                   )}
                 </div>
-              )}
-            </section>
-          )}
-
-          {target && p && facts.curve.length > 0 && (
-            <section class="card pace-card" aria-labelledby="pace-h">
-              <div class="pace-head">
-                <h2 id="pace-h">{monthName} everyday spending</h2>
-              </div>
-              <PaceChart
-                curve={facts.curve}
-                days={facts.days}
-                target={target.amount}
-                targetLabel={target.kind === 'budget' ? 'Budget' : 'Usual'}
-                monthShort={monthShort}
-              />
-              {billsPaid > 0 && (
-                <button type="button" class="pace-foot" onClick={() => nav.setTab('spending')}>
-                  Plus {whole(billsShown(facts.spent, billsPaid))} in bills like rent: {whole(facts.spent + billsPaid)} spent in all
-                </button>
               )}
             </section>
           )}

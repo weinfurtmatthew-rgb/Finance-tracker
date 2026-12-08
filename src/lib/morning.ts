@@ -1,5 +1,5 @@
 /**
- * The morning summary (screens/Morning.tsx): how you stand, what changed in the last 7 days and what's
+ * The Daily Brief (screens/Morning.tsx): how you stand, what changed in the last 7 days and what's
  * coming in the next 7, from the same data and the same rules as the rest of the app (spending as
  * lib/spend.ts counts it, balances as lib/networth.ts does). Pure functions, so they're easy to test.
  */
@@ -9,6 +9,7 @@ import { lines } from './lines';
 import { balanceOn, changeSince, historyStart, netWorthOn, type AccountChange, type BalanceBook } from './networth';
 import { isOutflow, type UpcomingItem } from './recurring';
 import { lineKinds } from './spend';
+import type { Phrase } from './today';
 
 // ---------------------------------------------------------------------------------------------
 // When it opens, and how it greets you
@@ -40,7 +41,7 @@ export function greeting(hour: number, name?: string): string {
 // How up to date the numbers are: everything comes from bank files you import
 // ---------------------------------------------------------------------------------------------
 
-/** Older than this, the summary says an import would bring it up to date. */
+/** Older than this, the brief says an import would bring it up to date. */
 export const BEHIND_DAYS = 3;
 
 export interface Freshness {
@@ -90,6 +91,74 @@ export function standing(book: BalanceBook, today: ISODate): Standing {
     cash: sum((t) => CASH_TYPES.has(t)),
     cards: cardBalance == null ? null : -cardBalance,
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The brief: one line under the greeting, and the week in a sentence or two
+// ---------------------------------------------------------------------------------------------
+
+const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const dollars = (c: Cents) => `$${Math.round(Math.abs(c) / 100).toLocaleString('en-US')}`;
+
+export interface HeadlineInput {
+  /** Under (positive) or over (negative) the month's pace; null when it's too early to say or there's nothing to pace against. */
+  under: Cents | null;
+  /** The bills before the next paycheck (or in the next 7 days), and whether checking covers them. */
+  bills: { count: number; covered: boolean; payday?: string };
+}
+
+/** The line under the greeting: what's coming before payday, how spending is going, and what that means. */
+export function briefHeadline(input: HeadlineInput): string {
+  const { bills, under } = input;
+  const what = `${COUNT_WORDS[bills.count] ?? bills.count} bill${bills.count === 1 ? '' : 's'}`;
+  const lead = `${what} ${bills.payday ? `before ${bills.payday}’s paycheck` : 'this week'}`;
+  if (bills.count > 0 && !bills.covered) return `${lead}, more than checking holds right now. Worth a look.`;
+  if (under == null) return `${lead}.`;
+  if (Math.abs(under) < 10_00) return `${lead}, and spending’s right on pace. You’re ahead of it.`;
+  if (under > 0) return `${lead}, and spending’s under pace. You’re ahead of it.`;
+  return `${lead}, and spending’s running ahead. An easy few days would help.`;
+}
+
+export interface WeekSentencesInput {
+  /** How net worth moved over the 7 days (null when the history is shorter). */
+  week: Standing['week'];
+  income: Cents;
+  /** Spent in the 7 days, and in a usual 7 days (null on Mondays: last week has its own part). */
+  spent: { total: Cents; usual: Cents | null } | null;
+}
+
+/** The last 7 days in a sentence or two: net worth and what moved it most, then what came in and went out. */
+export function weekSentences(input: WeekSentencesInput): Phrase[][] {
+  const out: Phrase[][] = [];
+  const w = input.week;
+  if (w && w.total === 0) out.push([{ text: 'Net worth held steady this week.' }]);
+  else if (w) {
+    // The account that moved it most, when that's most of the move (and the same way).
+    const top = w.accounts.find((a) => Math.sign(a.change) === Math.sign(w.total) && Math.abs(a.change) >= Math.abs(w.total) / 2);
+    out.push([
+      { text: 'Net worth is ' },
+      { text: `${w.total > 0 ? 'up' : 'down'} ${dollars(w.total)}`, tone: w.total > 0 ? 'good' : 'bad' },
+      { text: ` this week${top ? `, mostly ${top.account.name}` : ''}.` },
+    ]);
+  }
+  const came = input.income > 0 ? `${dollars(input.income)} came in` : '';
+  const s = input.spent;
+  if (s && s.total > 0) {
+    const sentence: Phrase[] = [{ text: `${came ? `${came}, and you` : 'You'} spent ${dollars(s.total)}` }];
+    if (s.usual != null) {
+      const diff = s.total - s.usual;
+      if (Math.abs(diff) <= Math.max(25_00, s.usual * 0.1)) sentence.push({ text: ', about a usual week' });
+      else
+        sentence.push(
+          { text: ', ' },
+          { text: `${dollars(diff)} ${diff > 0 ? 'more' : 'less'}`, tone: diff > 0 ? 'bad' : 'good' },
+          { text: ' than a usual week' },
+        );
+    }
+    sentence.push({ text: '.' });
+    out.push(sentence);
+  } else if (came) out.push([{ text: `${came}.` }]);
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------

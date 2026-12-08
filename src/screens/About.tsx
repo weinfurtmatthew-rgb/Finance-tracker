@@ -32,7 +32,7 @@ export function PrivacySheet(props: { onClose: () => void }) {
         </ul>
         <p>
           It contacts Twelve Data only if you turn on stock prices in Settings with a key of your own: to get prices of the stocks, ETFs and funds
-          you hold, to look up tickers as you type them, and for the morning summary, the companies’ announcements. It sends ticker symbols (like
+          you hold, to look up tickers as you type them, and for the Daily Brief, the companies’ announcements. It sends ticker symbols (like
           VTI) and your key, never amounts, shares or accounts. Twelve Data can see your phone’s IP address, as any website can.
         </p>
         <p>

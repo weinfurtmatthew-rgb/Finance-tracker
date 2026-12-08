@@ -26,15 +26,18 @@ async function importWeek(app: App) {
 test.describe('on a Monday morning', () => {
   test.use({ today: new Date('2026-09-28T08:00:00') });
 
-  test('the morning summary opens by itself on the first open of the morning, once @smoke', async ({ app, page }) => {
+  test('the Daily Brief opens by itself on the first open of the morning, once @smoke', async ({ app, page }) => {
     await app.importAll();
     await app.closeSheets();
     // Importing doesn't open it; the next time the app opens does.
-    await expect(page.getByRole('dialog', { name: 'Morning Summary' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Daily Brief' })).toHaveCount(0);
     await page.reload();
-    const sheet = page.getByRole('dialog', { name: 'Morning Summary' });
-    await expect(sheet.getByRole('heading', { name: /Good morning,\s*it’s Monday, Sep 28/ })).toBeVisible();
-    await expect(sheet.getByText('From your bank files through today.')).toBeVisible();
+    const sheet = page.getByRole('dialog', { name: 'Daily Brief' });
+    // The date, a greeting and the day in one line; then the brief in a few sentences.
+    await expect(sheet.locator('.brief-date')).toHaveText('Monday, September 28 · Bank files through today');
+    await expect(sheet.getByRole('heading', { name: 'Good morning', level: 1 })).toBeVisible();
+    await expect(sheet.locator('.brief-headline')).toContainText('No bills this week');
+    await expect(sheet.getByRole('region', { name: 'Daily brief', exact: true })).toContainText('Net worth is down $116 this week');
 
     // Where you stand: the same net worth as Net Worth, and what changed this week.
     const stand = sheet.getByRole('region', { name: 'Where you stand', exact: true });
@@ -42,8 +45,8 @@ test.describe('on a Monday morning', () => {
     await expect(stand.locator('.m-stat', { hasText: 'Net worth' })).toContainText('▼ $116 this week');
     await expect(stand.locator('.m-stat', { hasText: 'On cards' })).toContainText('$503');
 
-    // To do: the top of Today's list, as cards; each opens what it's about.
-    await expect(sheet.locator('.m-todo').first()).toContainText('Back up your data');
+    // Top priorities: the top of Today's To do list, each opening what it's about.
+    await expect(sheet.getByRole('region', { name: 'To do', exact: true }).locator('.m-todo').first()).toContainText('Back up your data');
     await expect(sheet.getByRole('button', { name: /more on Today/ })).toBeVisible();
 
     // The last 7 days and the next 7.
@@ -59,26 +62,29 @@ test.describe('on a Monday morning', () => {
     // A stat opens where it comes from; the summary closes.
     await stand.locator('.m-stat', { hasText: 'Money Health' }).click();
     await expect(page.getByRole('heading', { name: 'Money Health', level: 1 })).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Morning Summary' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Daily Brief' })).toHaveCount(0);
 
     // Seen today: opening the app again doesn't bring it back.
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Money Health', level: 1 }).or(page.getByRole('heading', { name: 'Today', level: 1 }))).toBeVisible();
     await page.waitForTimeout(600);
-    await expect(page.getByRole('dialog', { name: 'Morning Summary' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Daily Brief' })).toHaveCount(0);
   });
 
-  test('with bills tracked, the next 7 days shows what is due, and a stale import says so', async ({ app, page }) => {
+  test('with bills tracked, the next 7 days shows what is due day by day, and the headline says what is coming', async ({ app, page }) => {
     await app.importAll();
     await app.tab('Recurring');
     await page.getByText(/Found \d+ possible recurring/).click();
     await page.getByRole('button', { name: 'Add All' }).click();
     await app.closeSheets();
     await app.tab('Today');
-    await page.getByRole('button', { name: 'Morning summary' }).click();
+    await page.getByRole('button', { name: 'Daily brief' }).click();
+    await expect(app.sheet().locator('.brief-headline')).toContainText(/bills? before .*’s paycheck/);
     const ahead = app.sheet().locator('.m-part', { hasText: 'The next 7 days' });
-    await expect(ahead.locator('.m-day.today')).toContainText('28');
-    await expect(ahead.locator('.txn-row').first()).toBeVisible();
+    // Each day with something on it: the day on the left, what's due or comes in beside it.
+    const first = ahead.locator('.m-event').first();
+    await expect(first.locator('.m-when-day')).toHaveText(/^(Late|Today|Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/);
+    await expect(first.locator('.txn-row').first()).toBeVisible();
     await expect(ahead.locator('.section-footer')).toContainText(/Paycheck .* in checking/);
   });
 });
@@ -90,31 +96,31 @@ test.describe('a week after the last import', () => {
     await app.importAll();
     await app.closeSheets();
     await page.reload();
-    const sheet = page.getByRole('dialog', { name: 'Morning Summary' });
+    const sheet = page.getByRole('dialog', { name: 'Daily Brief' });
     await expect(sheet.getByText(/Your newest transaction is from Sep \d+/)).toBeVisible();
     await sheet.getByRole('button', { name: 'Import' }).click();
     await expect(page.getByRole('dialog', { name: 'Import' })).toBeVisible();
   });
 });
 
-test('the sun button on Today opens it any time, greeting you by the name in Settings', async ({ app, page }) => {
+test('the Brief button on Today opens it any time, greeting you by the name in Settings', async ({ app, page }) => {
   await app.importAll();
   await app.closeSheets();
   // Noon isn't the morning: it doesn't open by itself.
   await page.reload();
   await page.waitForTimeout(600);
-  await expect(page.getByRole('dialog', { name: 'Morning Summary' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Daily Brief' })).toHaveCount(0);
 
   await app.settings('Appearance');
   await app.field('Your Name').locator('input').fill('Sam');
   await app.field('Your Name').locator('input').blur();
   await app.closeSheets();
   await app.tab('Today');
-  await page.getByRole('button', { name: 'Morning summary' }).click();
-  await expect(app.sheet().getByRole('heading', { name: /Good afternoon, Sam,\s*it’s Tuesday, Sep 29/ })).toBeVisible();
-  await expect(app.sheet().locator('.m-hero .m-tag')).toHaveText('Your day');
+  await page.getByRole('button', { name: 'Daily brief' }).click();
+  await expect(app.sheet().getByRole('heading', { name: 'Good afternoon, Sam', level: 1 })).toBeVisible();
+  await expect(app.sheet().locator('.brief-date')).toContainText('Tuesday, September 29');
   await app.sheet().getByRole('button', { name: 'Go to Today' }).click();
-  await expect(page.getByRole('dialog', { name: 'Morning Summary' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Daily Brief' })).toHaveCount(0);
 });
 
 test.describe('A Monday morning after a busy week', () => {
@@ -124,7 +130,7 @@ test.describe('A Monday morning after a busy week', () => {
     await app.importAll();
     await importWeek(app);
     await page.reload();
-    const sheet = page.getByRole('dialog', { name: 'Morning Summary' });
+    const sheet = page.getByRole('dialog', { name: 'Daily Brief' });
     await expect(sheet).toBeVisible();
 
     // Mondays: Monday to Sunday's spending, by category, as circles and as a list with each one's share.
@@ -141,7 +147,7 @@ test.describe('A Monday morning after a busy week', () => {
 
     // The likeliest mistakes first.
     const look = sheet.getByRole('region', { name: 'Worth a look', exact: true });
-    const rows = look.locator('.row');
+    const rows = look.locator('.m-item');
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(0)).toContainText('Charged twice at Olive Garden');
     await expect(rows.nth(0)).toContainText('$58.30 twice on Thursday');
@@ -154,8 +160,8 @@ test.describe('A Monday morning after a busy week', () => {
     await page.getByRole('dialog', { name: 'Transaction' }).locator('.sheet-header button').first().click();
     await expect(rows).toHaveCount(3);
     await app.closeSheets();
-    await page.getByRole('button', { name: 'Morning summary' }).click();
-    await expect(app.sheet().getByRole('region', { name: 'Worth a look', exact: true }).locator('.row')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Daily brief' }).click();
+    await expect(app.sheet().getByRole('region', { name: 'Worth a look', exact: true }).locator('.m-item')).toHaveCount(2);
     await expect(app.sheet().getByRole('region', { name: 'Worth a look', exact: true })).not.toContainText('Best Buy');
   });
 });
@@ -218,7 +224,7 @@ test.describe('A Tuesday morning with stocks, a goal and a credit score', () => 
     await app.closeSheets();
 
     await app.tab('Today');
-    await page.getByRole('button', { name: 'Morning summary' }).click();
+    await page.getByRole('button', { name: 'Daily brief' }).click();
     const sheet = app.sheet();
     // Not a Monday: no last week.
     await expect(sheet.getByRole('region', { name: 'Last week', exact: true })).toHaveCount(0);
@@ -233,7 +239,7 @@ test.describe('A Tuesday morning with stocks, a goal and a credit score', () => 
     await expect(stocks).toContainText('The market: at its high');
 
     const month = sheet.getByRole('region', { name: 'September', exact: true });
-    await expect(month.locator('.m-tag')).toHaveText('September');
+    await expect(month.locator('.m-title')).toHaveText('September');
     await expect(month).toContainText(/(under|over) pace|Right on pace/);
     await expect(month).toContainText('in a usual month');
 
@@ -335,7 +341,7 @@ test.describe('Stock news', () => {
 
     // Without a news key: announcements only, and a way to add headlines.
     await app.tab('Today');
-    await page.getByRole('button', { name: 'Morning summary' }).click();
+    await page.getByRole('button', { name: 'Daily brief' }).click();
     const stocks = app.sheet().getByRole('region', { name: 'Your stocks', exact: true });
     const announcement = stocks.locator('details.m-announce');
     await expect(announcement).toHaveCount(1);
@@ -376,7 +382,7 @@ test.describe('Stock news', () => {
 
     // Asked once a day: opening it again doesn't ask again.
     await app.closeSheets();
-    await page.getByRole('button', { name: 'Morning summary' }).click();
+    await page.getByRole('button', { name: 'Daily brief' }).click();
     await expect(app.sheet().locator('a.m-news-row')).toHaveCount(2);
     expect(news).toHaveLength(1);
     expect(prices.filter((r) => r.startsWith('/press_releases'))).toHaveLength(1);
@@ -394,7 +400,7 @@ test.describe('Stock news', () => {
     await app.sheet().getByRole('button', { name: 'Save' }).click();
     await app.closeSheets();
     await app.tab('Today');
-    await page.getByRole('button', { name: 'Morning summary' }).click();
+    await page.getByRole('button', { name: 'Daily brief' }).click();
     await expect(app.sheet().getByRole('region', { name: 'Your stocks', exact: true })).toContainText(
       'Alpha Vantage’s free requests for today are used up. Headlines come back tomorrow.',
     );

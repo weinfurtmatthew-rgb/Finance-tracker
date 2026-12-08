@@ -5,9 +5,9 @@ import { monthLabel } from '../lib/dates';
 import { Glyph, type GlyphName } from './icons';
 
 /**
- * The parts every page opened from Browse is built from, in the language Activity and Net Worth set: the page's
- * key figure big and centered (cents faded), a pill that says how it compares, round buttons for what you do
- * there, and one strip of supporting numbers in place of a grid of boxed tiles.
+ * The parts every page opened from Browse is built from: the page's key figure big and light, set left (cents
+ * faded; centered only around a picture, like a ring), a pill that says how it compares, round buttons for what
+ * you do there, and the numbers that support it as tiles, the name at the top and the number at the bottom.
  */
 
 export type PillTone = 'good' | 'bad' | 'neutral';
@@ -27,7 +27,7 @@ export function PageHero(props: {
   children?: ComponentChildren;
 }) {
   return (
-    <section class="page-hero">
+    <section class={`page-hero${props.children ? ' art' : ''}`}>
       {props.label && <span class="hero-label">{props.label}</span>}
       {props.children}
       {props.amount != null && <HeroAmount cents={props.amount} negative={props.negative} />}
@@ -116,10 +116,10 @@ export interface Stat {
   aria?: string;
 }
 
-/** The numbers that support the figure, side by side in one strip (they used to be a grid of separate boxes). */
+/** The numbers that support the figure, as tiles: two a row (three when there are three, so none is left alone). */
 export function StatStrip(props: { stats: Stat[] }) {
   return (
-    <div class="stat-strip" style={{ '--stats': props.stats.length }}>
+    <div class={`stat-strip${props.stats.length === 3 ? ' three' : ''}`} style={{ '--cols': props.stats.length === 3 ? 3 : Math.min(2, props.stats.length) }}>
       {props.stats.map((s) => {
         const body = (
           <>
