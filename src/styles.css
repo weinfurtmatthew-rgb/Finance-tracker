@@ -3688,6 +3688,8 @@ button.hero-card {
 /* Today's top, in your accent like Activity's: the month's one number with the Spend Readiness dial beside it,
    then each day so far as a bar. It reaches up under the status bar and rounds off below. */
 .today-hero {
+  --lines: 0;
+  transition: --lines var(--dur-move) var(--ease-ios);
   margin: calc(-1 * (var(--safe-top) + 8px)) -16px 0;
   padding: calc(var(--safe-top) + 8px) 16px 18px;
   border-radius: 0 0 var(--r-xl) var(--r-xl);
@@ -3719,37 +3721,92 @@ button.hero-card {
   gap: 14px;
   margin-top: 10px;
 }
-.today-hero .left-tile {
+/* The figures that take turns (left to spend, net worth, investments): one at a time, swiped or on their own. */
+.hero-slides {
+  min-width: 0;
+}
+.hs-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.hs-track::-webkit-scrollbar {
+  display: none;
+}
+.hs-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.hs-dots {
+  display: flex;
+  gap: 2px;
+  margin: 6px 0 0 -9px;
+}
+/* Each dot taps bigger than it looks. */
+.hs-dots button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+.hs-dots button::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.4);
+  transition:
+    width var(--dur-fade) ease-out,
+    background var(--dur-fade) ease-out;
+}
+.hs-dots button.on::before {
+  width: 16px;
+  background: #fff;
+}
+.today-hero .fig-tile {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
+  width: 100%;
   padding: 0;
   text-align: left;
   color: #fff;
 }
-.today-hero .left-tile .card-label {
+.today-hero .fig-tile .card-label {
   font-size: 15px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.85);
 }
-.today-hero .left-value {
+.today-hero .fig-value {
   margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 58px;
+  font-weight: 300;
   line-height: 1;
   letter-spacing: -0.05em;
 }
-.today-hero .left-value.neg-text {
+.today-hero .fig-value.neg-text {
   color: #fff;
 }
-.today-hero .left-sub,
-.today-hero .left-sub strong {
+.today-hero .fig-sub,
+.today-hero .fig-sub strong {
+  font-size: 14px;
+  line-height: 1.35;
   color: #fff;
 }
-.today-hero .left-foot {
+.today-hero .fig-foot {
+  display: flex;
   justify-content: flex-start;
   gap: 4px;
   font-size: 13px;
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.75);
 }
 .today-hero .left-cta {
@@ -3867,6 +3924,131 @@ button.hero-card {
 }
 .db-axis span:first-child {
   translate: -25% 0;
+}
+/* The spending lines, under the bars when Today's top is pulled down: --lines goes from 0 (hidden) to 1 (showing),
+   following the finger while it pulls (.dragging), then the class animates it the rest of the way. */
+@property --lines {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.today-hero.lines-open {
+  --lines: 1;
+}
+.today-hero.dragging {
+  transition: none;
+}
+.today-lines {
+  height: calc(var(--lines) * 236px);
+  overflow: clip;
+  opacity: clamp(0, calc(var(--lines) * 1.6 - 0.25), 1);
+}
+.spend-lines {
+  margin: 16px 0 0;
+}
+.sl-readout {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 18px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.sl-readout strong {
+  color: #fff;
+}
+.sl-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.sl-grid {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+.sl-base {
+  stroke: rgba(255, 255, 255, 0.3);
+}
+.sl-tick {
+  font-size: 12px;
+  fill: rgba(255, 255, 255, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+.sl-budget {
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.sl-this,
+.sl-last {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sl-this {
+  stroke: #fff;
+  stroke-width: 2.75;
+}
+.sl-last {
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 2;
+}
+.sl-cross {
+  stroke: rgba(255, 255, 255, 0.5);
+}
+.sl-dot {
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.25);
+  stroke-width: 2;
+}
+.sl-dot-last {
+  fill: rgba(255, 255, 255, 0.6);
+}
+.sl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.sl-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sl-key {
+  display: inline-block;
+  width: 16px;
+}
+.sl-key.this {
+  border-top: 3px solid #fff;
+}
+.sl-key.last {
+  border-top: 2px solid rgba(255, 255, 255, 0.42);
+}
+.sl-key.budget {
+  border-top: 2px dashed rgba(255, 255, 255, 0.75);
+}
+/* A grabber at the bottom of the top: pull it down (or tap it) for the spending lines. */
+.hero-grabber {
+  display: block;
+  width: 64px;
+  height: 22px;
+  margin: 10px auto -10px;
+  position: relative;
+}
+.hero-grabber::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  top: 8px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.5);
 }
 /* The four things you do most, as round buttons with their names. */
 .quick-actions {

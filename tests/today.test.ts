@@ -28,6 +28,16 @@ describe('todayFacts', () => {
     expect(f.curve[4]).toBe(9000);
     expect(f.spent).toBe(18000);
   });
+  it('adds up last month the same way, the whole month, for the spending lines', () => {
+    // August: $100 dining on the 5th and $60 groceries on the 20th (Netflix is a bill).
+    expect(f.lastCurve).toHaveLength(31);
+    expect(f.lastCurve![3]).toBe(0);
+    expect(f.lastCurve![4]).toBe(10000);
+    expect(f.lastCurve![19]).toBe(16000);
+    expect(f.lastCurve![30]).toBe(16000);
+    // Not when the data starts partway through last month (it would look cheap).
+    expect(todayFacts(sept, cats, [netflix], '2026-09-16').lastCurve).toBeNull();
+  });
   it('leaves rent and other fixed-cost categories out of everyday spending', () => {
     const withRent = todayFacts([...txns, tx('2026-09-01', -165000, 'housing', 'Oak Apartments')], cats, [netflix], '2026-09-16');
     expect(withRent.spent).toBe(18000);

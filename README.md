@@ -163,10 +163,17 @@ set, payment-app lines it merged, remembered file columns (`src/lib/importUndo.t
 
 ### Today
 
-- **At the top, in your accent:** what's left to spend this month, big, beside your **Spend Readiness** dial, and
-  each day of the month as a bar (today's with what you've spent today; touch or drag along them to read another
-  day), then four round buttons for what you do most: **Add** a transaction, **Import** a file, **Ask** a question
-  and the **Brief**
+- **At the top, in your accent:** big, beside your **Spend Readiness** dial, three figures that take turns every
+  few seconds: what's left to spend this month, your net worth (and its change since the end of last month, as Net
+  Worth shows it) and your investments (and their change this month, once you have holdings). Swipe between them
+  or tap a dot; they hold still while you touch them, for a while after, with keyboard focus, and with Reduce
+  Motion. Each opens its page. Under them, each day of the month as a bar (today's with what you've spent today;
+  touch or drag along them to read another day)
+- **Pull the top down** (or tap the grabber at its bottom) for the **spending lines**: this month's everyday spending
+  as it adds up, day by day, against last month's and your budget (or your usual month, without budgets). Touch the
+  chart to read a day; push the top back up to hide them
+- Then four round buttons for what you do most: **Add** a transaction, **Import** a file, **Ask** a question and the
+  **Brief**
 - **Your day:** a few plain sentences: how the month is pacing, which category is running hot (or cool), and the
   bills landing before your next paycheck
 - **Spend Readiness (0–10):** how comfortable today is for spending. Pace this month (40%), bills before payday

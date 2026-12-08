@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CountUp } from '../components/motion';
-import { useAccounts } from '../hooks';
+import { useAccounts, useBook } from '../hooks';
+import { usePortfolio } from '../portfolioModel';
+import { changeSince, netWorthOn } from '../lib/networth';
+import { periodResult, periodStart } from '../lib/portfolio';
 import { useNav } from '../nav';
 import { useRecurringModel } from '../recurringModel';
 import { useSpending } from '../spendingModel';
 import { usePlanData } from '../planModel';
 import { dayName, useDayModel } from '../dayModel';
-import { addMonths, daysInMonth, formatLongDay, monthKey, monthLabel } from '../lib/dates';
+import { addMonths, dayInMonth, daysInMonth, formatLongDay, formatShortDate, monthKey, monthLabel } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { budgetProgress, heldEveryBudget } from '../lib/budgets';
 import { billsShown } from '../lib/spend';
@@ -16,6 +19,9 @@ import { Glyph, IconChip, Icons } from '../components/icons';
 import { TransactionEditor } from './TransactionEditor';
 import { Gauge, verdictColor } from '../components/Gauge';
 import { DayBars } from '../components/DayBars';
+import { HeroSlides, type HeroSlide } from '../components/HeroSlides';
+import { SpendLines } from '../components/SpendLines';
+import { PortfolioSheet } from './Portfolio';
 import { ProfileButton } from '../components/ProfileButton';
 import { RecurringRow } from '../components/RecurringRow';
 import { AccountEditor } from './AccountEditor';
@@ -140,6 +146,14 @@ export function Home() {
   const hot = changes.hot[0];
   const cool = changes.cool[0];
 
+  // ---- Net worth and investments, for the figures that take turns at the top (as Net Worth and Portfolio show them).
+  const book = useBook();
+  const portfolio = usePortfolio();
+  const lastMonthEnd = dayInMonth(`${addMonths(month, -1)}-01`, 0, 31);
+  const worth = useMemo(() => ({ net: netWorthOn(book).net, change: changeSince(book, lastMonthEnd) }), [book, lastMonthEnd]);
+  const invested = useMemo(() => (portfolio ? periodResult(portfolio, periodStart(portfolio, '1m', today)) : null), [portfolio, today]);
+  const lines = useHeroPull(facts.curve.length > 0);
+
   const addAccount = () => nav.present((close) => <AccountEditor onClose={close} />);
   const importFile = () => nav.present((close) => <ImportFlow onClose={close} />);
   const editBudgets = () => nav.present((close) => <BudgetsEditor onClose={close} />);
@@ -184,7 +198,7 @@ export function Home() {
       ) : (
         <>
           {/* The month in your accent: the one number with how ready you are to spend beside it, then each day so far. */}
-          <section class="today-hero" aria-label={`${monthName} at a glance`}>
+          <section ref={lines.hero} class={`today-hero${lines.open ? ' lines-open' : ''}`} aria-label={`${monthName} at a glance`}>
             {header}
             {/* Copies throw off every number below, so this comes first. */}
             {copies.length > 0 && (
@@ -196,37 +210,83 @@ export function Home() {
               </button>
             )}
             <div class="today-figure">
-              {target && p ? (
-                <button type="button" class="left-tile" onClick={budgets.length ? () => nav.setTab('spending') : editBudgets}>
-                  <span class="card-label">{p.left >= 0 ? `Left to spend in ${monthName}` : `Over by, in ${monthName}`}</span>
-                  <CountUp class={`left-value num ${p.left < 0 ? 'neg-text' : ''}`} value={Math.abs(p.left)} format={whole} />
-                  <span class="left-sub">
-                    <Dotted
-                      parts={[
-                        `${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'} left`,
-                        p.left > 0 && (
-                          <>
-                            about <strong>{whole(p.left / p.daysLeft)} a day</strong>
-                          </>
+              <HeroSlides
+                label="Your numbers"
+                slides={
+                  [
+                    {
+                      key: 'left',
+                      name: target && p ? (p.left >= 0 ? 'Left to spend' : 'Over budget') : 'Spent this month',
+                      children:
+                        target && p ? (
+                          <button type="button" class="left-tile fig-tile" onClick={budgets.length ? () => nav.setTab('spending') : editBudgets}>
+                            <span class="card-label">{p.left >= 0 ? `Left to spend in ${monthName}` : `Over by, in ${monthName}`}</span>
+                            <CountUp class={`left-value fig-value num ${p.left < 0 ? 'neg-text' : ''}`} value={Math.abs(p.left)} format={whole} />
+                            <span class="left-sub fig-sub">
+                              <Dotted
+                                parts={[
+                                  `${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'} left`,
+                                  p.left > 0 && (
+                                    <>
+                                      about <strong>{whole(p.left / p.daysLeft)} a day</strong>
+                                    </>
+                                  ),
+                                ]}
+                              />
+                            </span>
+                            <span class="left-foot fig-foot">
+                              <span>
+                                {whole(facts.spent)} of {whole(target.amount)}
+                              </span>
+                              <span>{target.kind === 'budget' ? 'budget' : 'usual'}</span>
+                            </span>
+                          </button>
+                        ) : (
+                          <button type="button" class="left-tile fig-tile" onClick={editBudgets}>
+                            <span class="card-label">Spent in {monthName}</span>
+                            <CountUp class="left-value fig-value num" value={facts.spent} format={whole} />
+                            <span class="left-sub fig-sub">everyday spending so far</span>
+                            <span class="pill left-cta">Set budgets</span>
+                          </button>
                         ),
-                      ]}
-                    />
-                  </span>
-                  <span class="left-foot">
-                    <span>
-                      {whole(facts.spent)} of {whole(target.amount)}
-                    </span>
-                    <span>{target.kind === 'budget' ? 'budget' : 'usual'}</span>
-                  </span>
-                </button>
-              ) : (
-                <button type="button" class="left-tile" onClick={editBudgets}>
-                  <span class="card-label">Spent in {monthName}</span>
-                  <CountUp class="left-value num" value={facts.spent} format={whole} />
-                  <span class="left-sub">everyday spending so far</span>
-                  <span class="pill left-cta">Set budgets</span>
-                </button>
-              )}
+                    },
+                    {
+                      key: 'worth',
+                      name: 'Net worth',
+                      children: (
+                        <button type="button" class="fig-tile" onClick={() => nav.setTab('accounts')}>
+                          <span class="card-label">Net worth</span>
+                          <CountUp class="fig-value num" value={worth.net} format={whole} />
+                          <span class="fig-sub">
+                            {worth.change.total >= 0 ? '▲' : '▼'} {whole(Math.abs(worth.change.total))}
+                            {worth.change.pct != null && ` (${worth.change.pct >= 0 ? '+' : ''}${worth.change.pct.toFixed(1)}%)`} since{' '}
+                            {formatShortDate(lastMonthEnd)}
+                          </span>
+                          <span class="fig-foot">
+                            {open.length} account{open.length === 1 ? '' : 's'}
+                          </span>
+                        </button>
+                      ),
+                    },
+                    invested &&
+                      invested.endValue > 0 && {
+                        key: 'invested',
+                        name: 'Investments',
+                        children: (
+                          <button type="button" class="fig-tile" onClick={() => nav.present((close) => <PortfolioSheet onClose={close} />)}>
+                            <span class="card-label">Investments</span>
+                            <CountUp class="fig-value num" value={invested.endValue} format={whole} />
+                            <span class="fig-sub">
+                              {invested.gain >= 0 ? '▲' : '▼'} {whole(Math.abs(invested.gain))}
+                              {invested.pct != null && ` (${invested.pct >= 0 ? '+' : ''}${(invested.pct * 100).toFixed(1)}%)`} this month
+                            </span>
+                            <span class="fig-foot">Your portfolio</span>
+                          </button>
+                        ),
+                      },
+                  ].filter(Boolean) as HeroSlide[]
+                }
+              />
               <button
                 type="button"
                 class="readiness-tile"
@@ -251,6 +311,29 @@ export function Home() {
               <button type="button" class="pace-foot" onClick={() => nav.setTab('spending')}>
                 Plus {whole(billsShown(facts.spent, billsPaid))} in bills like rent: {whole(facts.spent + billsPaid)} spent in all
               </button>
+            )}
+            {/* Pulled down (or the grabber tapped): the month as it adds up, against last month and the budget. */}
+            {facts.curve.length > 0 && (
+              <>
+                <div class="today-lines" id="today-lines" inert={!lines.open} aria-hidden={!lines.open}>
+                  <SpendLines
+                    curve={facts.curve}
+                    lastCurve={facts.lastCurve}
+                    days={facts.days}
+                    target={target}
+                    month={monthShort}
+                    lastMonth={monthLabel(addMonths(month, -1), { short: true }).split(' ')[0]}
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="hero-grabber"
+                  aria-label={lines.open ? 'Hide the spending lines' : 'Show the spending lines'}
+                  aria-expanded={lines.open}
+                  aria-controls="today-lines"
+                  onClick={lines.toggle}
+                />
+              </>
             )}
           </section>
 
@@ -339,4 +422,76 @@ export function Home() {
       )}
     </>
   );
+}
+
+/** How far a full pull goes: the height of the spending lines (their readout, chart and key). */
+const LINES_H = 236;
+
+/**
+ * Today's colored top, pulled down at the top of the page, shows the spending lines: they follow your finger
+ * (--lines on the top, 0 hidden to 1 showing; let go past a third and they open), and pushing it back up hides
+ * them. Sideways is left to the figures that take turns, and anything else is a scroll. The grabber at its
+ * bottom does the same with a tap, for a keyboard or VoiceOver.
+ */
+function useHeroPull(enabled: boolean) {
+  // The top itself, as it comes and goes (it's not there before your first import), so the pull is set up on it
+  // whenever it appears, whatever arrives first: the accounts that show it, or the spending the lines need.
+  const [h, hero] = useState<HTMLElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const isOpen = useRef(open);
+  isOpen.current = open;
+
+  useEffect(() => {
+    if (!h || !enabled) return;
+    let start: { x: number; y: number; open: boolean } | null = null;
+    let pulling = false;
+    let amount = 0;
+    const onStart = (e: TouchEvent) => {
+      start = e.touches.length === 1 && window.scrollY <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, open: isOpen.current } : null;
+      pulling = false;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start) return;
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      if (!pulling) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx) && (start.open ? dy < 0 : dy > 0)) {
+          pulling = true;
+          h.classList.add('dragging');
+        } else {
+          start = null;
+          return;
+        }
+      }
+      e.preventDefault();
+      const raw = (start.open ? 1 : 0) + dy / LINES_H;
+      // Past fully open it gives a little, as the page would.
+      amount = raw > 1 ? 1 + (raw - 1) * 0.2 : Math.max(0, raw);
+      h.style.setProperty('--lines', amount.toFixed(3));
+    };
+    const onEnd = () => {
+      if (pulling && start) {
+        const next = start.open ? amount > 0.65 : amount > 0.3;
+        h.classList.remove('dragging');
+        h.classList.toggle('lines-open', next);
+        h.style.removeProperty('--lines');
+        setOpen(next);
+      }
+      start = null;
+      pulling = false;
+    };
+    h.addEventListener('touchstart', onStart, { passive: true });
+    h.addEventListener('touchmove', onMove, { passive: false });
+    h.addEventListener('touchend', onEnd);
+    h.addEventListener('touchcancel', onEnd);
+    return () => {
+      h.removeEventListener('touchstart', onStart);
+      h.removeEventListener('touchmove', onMove);
+      h.removeEventListener('touchend', onEnd);
+      h.removeEventListener('touchcancel', onEnd);
+    };
+  }, [h, enabled]);
+
+  return { hero, open, toggle: () => setOpen((o) => !o) };
 }

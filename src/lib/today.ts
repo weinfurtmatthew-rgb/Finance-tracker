@@ -18,6 +18,8 @@ export interface TodayFacts {
   days: number;
   /** Everyday (flexible) spending so far this month, by day: index 0 is the 1st, cumulative. */
   curve: Cents[];
+  /** Last month's the same way, the whole month (null when the data doesn't cover all of it). */
+  lastCurve: Cents[] | null;
   spent: Cents;
   /** Average everyday spending by this day of the month, and for a whole month (previous months). */
   usualSoFar: Cents | null;
@@ -44,6 +46,8 @@ export function todayFacts(txns: Transaction[], cats: Map<string, Category>, rec
   const perDay = new Array<Cents>(day).fill(0);
   const byCategory = new Map<string, Cents>();
   const prior = Array.from({ length: USUAL_MONTHS }, (_, i) => addMonths(month, -(i + 1)));
+  const [ly, lm] = prior[0].split('-').map(Number);
+  const lastPerDay = new Array<Cents>(daysInMonth(ly, lm)).fill(0);
   const priorSoFar = new Map<string, Cents>();
   const priorFull = new Map<string, Cents>();
   const priorByCat = new Map<string, Cents>();
@@ -61,6 +65,7 @@ export function todayFacts(txns: Transaction[], cats: Map<string, Category>, rec
       perDay[d - 1] += l.spent;
       byCategory.set(l.categoryId, (byCategory.get(l.categoryId) ?? 0) + l.spent);
     } else if (prior.includes(key)) {
+      if (key === prior[0]) lastPerDay[d - 1] += l.spent;
       priorFull.set(key, (priorFull.get(key) ?? 0) + l.spent);
       if (d <= day) {
         priorSoFar.set(key, (priorSoFar.get(key) ?? 0) + l.spent);
@@ -79,6 +84,8 @@ export function todayFacts(txns: Transaction[], cats: Map<string, Category>, rec
   if (covered.length) for (const [id, v] of priorByCat) usualByCategory.set(id, Math.round(v / covered.length));
   const curve: Cents[] = [];
   perDay.reduce((s, v) => (curve.push(s + v), s + v), 0);
+  const lastCurve: Cents[] = [];
+  lastPerDay.reduce((s, v) => (lastCurve.push(s + v), s + v), 0);
   const hasHistory = !!firstDate && firstDate <= historyFrom;
   return {
     today,
@@ -86,6 +93,7 @@ export function todayFacts(txns: Transaction[], cats: Map<string, Category>, rec
     day,
     days,
     curve,
+    lastCurve: covered.includes(prior[0]) ? lastCurve : null,
     spent: curve[curve.length - 1] ?? 0,
     usualSoFar: avg(priorSoFar),
     usualMonth: avg(priorFull),
