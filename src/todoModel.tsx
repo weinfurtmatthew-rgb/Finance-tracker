@@ -3,10 +3,14 @@
  * and the Daily Brief's (screens/Morning.tsx) are the same items.
  */
 import { useMemo } from 'preact/hooks';
-import { useAccounts, useBook, useMeta, useTransactions } from './hooks';
+import { useAccounts, useBook, useCategories, useMeta, useTransactions } from './hooks';
 import { staleValued } from './lib/networth';
 import { useNav } from './nav';
 import { useRecurringModel } from './recurringModel';
+import { useRuleSuggestions } from './ruleModel';
+import { importsDue } from './lib/importDue';
+import { ImportFlow } from './lazy';
+import { RuleEditor } from './screens/Rules';
 import { useSpending } from './spendingModel';
 import { usePlanData } from './planModel';
 import { formatDate } from './lib/dates';
@@ -49,6 +53,10 @@ const whole = (c: number) => formatMoney(c, { whole: true });
 const MATCH_SNOOZE_DAYS = 90;
 /** "Later" on the credit score reminder hides it this long. */
 const SCORE_SNOOZE_DAYS = 14;
+/** "Later" on the import reminder hides it this long. */
+const IMPORT_SNOOZE_DAYS = 5;
+/** "Later" on a suggested rule hides them this long. */
+const RULE_SNOOZE_DAYS = 30;
 /** "Later" on an investments reminder hides them this long. */
 const PORTFOLIO_SNOOZE_DAYS = 30;
 
@@ -87,6 +95,11 @@ export function useTodos(): Todo[] {
   const statementsSkipped = useMeta<string[]>('statementNudgesSkipped');
   const insights = useInsights();
   const portfolioSnoozedUntil = useMeta<number>('portfolioNudgeSnoozeUntil');
+  const importSnoozedUntil = useMeta<number>('importNudgeSnoozeUntil');
+  const ruleSnoozedUntil = useMeta<number>('ruleNudgeSnoozeUntil');
+  const categories = useCategories();
+  const ruleIdeas = useRuleSuggestions();
+  const importDue = useMemo(() => importsDue(accounts, txns, Date.now()), [accounts, txns, today]);
   const stale = staleValued(book, today);
   const uncategorized = txns.filter((t) => t.categoryId === 'uncategorized').length;
   const aiPicks = txns.filter((t) => t.categorySource === 'ai').length;
@@ -114,6 +127,24 @@ export function useTodos(): Todo[] {
       open: () => nav.present((close) => <BackupSheet onClose={close} />),
       later: () => void setMeta('backupSnoozeUntil', Date.now() + BACKUP_SNOOZE_DAYS * 86_400_000),
     });
+  // Everything comes from files: an account you used to import regularly and haven't lately.
+  if (importDue.length > 0 && !(importSnoozedUntil && Date.now() < importSnoozedUntil)) {
+    const one = importDue.length === 1 ? importDue[0] : undefined;
+    todos.push({
+      key: 'import-due',
+      glyph: 'fileIn',
+      hue: 'blue',
+      title: one ? `Import ${one.account.name}` : `Import ${importDue.length} accounts`,
+      sub: one
+        ? `Last imported ${one.days} days ago`
+        : `${importDue
+            .slice(0, 2)
+            .map((d) => d.account.name)
+            .join(' · ')}${importDue.length > 2 ? ` · +${importDue.length - 2} more` : ''}: the longest, ${importDue[0].days} days ago`,
+      open: () => nav.present((close) => <ImportFlow accountId={one?.account.id} onClose={close} />),
+      later: () => void setMeta('importNudgeSnoozeUntil', Date.now() + IMPORT_SNOOZE_DAYS * 86_400_000),
+    });
+  }
   // CDs: a heads-up two weeks before one matures, then the question of what happened to it.
   for (const a of open) {
     const stage = a.type === 'cd' ? cdStage(a, today) : null;
@@ -226,6 +257,18 @@ export function useTodos(): Todo[] {
       title: `${uncategorized} transaction${uncategorized === 1 ? '' : 's'} to categorize`,
       sub: ai.embed ? 'Or let the on-device AI suggest categories' : 'The app offers to remember each one',
       open: () => (ai.embed ? nav.present((close) => <SuggestCategories onClose={close} />) : nav.showActivity({ categoryId: 'uncategorized' })),
+    });
+  // A store you've put in one category yourself a few times, with other lines a rule would move too.
+  const ruleIdea = ruleIdeas[0];
+  if (ruleIdea && !(ruleSnoozedUntil && Date.now() < ruleSnoozedUntil))
+    todos.push({
+      key: 'rule',
+      glyph: 'wrench',
+      hue: 'violet',
+      title: `Make a rule for ${ruleIdea.payee}`,
+      sub: `You’ve chosen ${categories.find((c) => c.id === ruleIdea.categoryId)?.name ?? 'a category'} ${ruleIdea.chosen} times. ${ruleIdea.moves} more ${ruleIdea.moves === 1 ? 'line follows' : 'lines follow'}`,
+      open: () => nav.present((close) => <RuleEditor draft={{ match: ruleIdea.match, categoryId: ruleIdea.categoryId }} onClose={close} />),
+      later: () => void setMeta('ruleNudgeSnoozeUntil', Date.now() + RULE_SNOOZE_DAYS * 86_400_000),
     });
   if (rec.suggestions.length > 0 && rec.recurring.length === 0)
     todos.push({

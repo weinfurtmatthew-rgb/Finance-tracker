@@ -67,3 +67,52 @@ test('adding a transaction by hand', async ({ app, page }) => {
   await expect(page.getByText('Transaction added')).toBeVisible();
   await expect(app.txnRows('Farmers Market')).toContainText('−$12.34');
 });
+
+test('several files at once: each goes where it belongs, one after another', async ({ app, page }) => {
+  await app.openImport();
+  await page.locator('.drop input[type=file]').setInputFiles([fixture('checking.csv'), fixture('discover.csv')]);
+  await expect(page.getByText('Review Import')).toBeVisible();
+  await expect(app.sheet().locator('.row-title', { hasText: '1 of 2 · checking.csv' })).toBeVisible();
+  await app.field('Type').locator('select').selectOption('checking');
+  await page.getByRole('button', { name: /^Import \d+/ }).click();
+  await expect(page.getByText('Imported 31 transactions')).toBeVisible();
+  // The next one is a tap away: no going back to choose it.
+  await page.getByRole('button', { name: 'Next File: discover.csv (1 left)' }).click();
+  await expect(app.sheet().locator('.row-title', { hasText: '2 of 2 · discover.csv' })).toBeVisible();
+  await page.getByRole('button', { name: /^Import \d+/ }).click();
+  await expect(page.getByText('Imported 75 transactions')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Next File/ })).toHaveCount(0);
+  await app.closeSheets();
+  await app.tab('Net Worth');
+  await expect(page.locator('.pay-card, .row').filter({ hasText: 'Discover' }).first()).toBeVisible();
+});
+
+test('Today asks for an import once accounts you import regularly have gone quiet @smoke', async ({ app, page }) => {
+  await app.importAll();
+  // Right after importing, nothing is due.
+  await app.tab('Today');
+  await expect(page.locator('.todo-row', { hasText: /^Import / })).toHaveCount(0);
+  // Two weeks on, all three are.
+  await page.clock.setFixedTime(new Date('2026-10-13T12:00:00'));
+  await page.reload();
+  const todo = await app.todo('Import 3 accounts');
+  await expect(todo).toContainText('the longest, 14 days ago');
+  // Later hides it for a few days.
+  await todo.getByRole('button', { name: /^Later/ }).click();
+  await expect(page.locator('.todo-row', { hasText: /^Import / })).toHaveCount(0);
+});
+
+test('with one account quiet, its reminder opens the import for that account', async ({ app, page }) => {
+  await app.importFile('discover.csv');
+  await app.closeSheets();
+  await page.clock.setFixedTime(new Date('2026-10-13T12:00:00'));
+  await page.reload();
+  const todo = await app.todo(/^Import Discover/);
+  await expect(todo).toContainText('Last imported 14 days ago');
+  await todo.click();
+  // Opened for one account, it takes one file (otherwise several can be picked together).
+  await expect(app.sheet().locator('.drop input[type=file]')).not.toHaveAttribute('multiple', '');
+  await app.sheet().locator('.drop input[type=file]').setInputFiles(fixture('discover.csv'));
+  // Straight to its account: the same lines are already there.
+  await expect(page.getByText('Preview · 0 new')).toBeVisible();
+});

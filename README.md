@@ -559,8 +559,16 @@ published site and runs `tests/ai-smoke.test.ts` against it.
 ### Basics (Phase 1)
 
 - Accounts (checking, savings, credit cards, investments, loans) with balances and net worth
-- CSV / OFX / QFX / QBO import with bank auto-detection, preview and duplicate detection
+- CSV / OFX / QFX / QBO import with bank auto-detection, preview and duplicate detection. Pick several files at once: each
+  goes to its own account, and **Next File** moves on after each one. An account you imported from at least 3 lines of
+  and haven't for over 10 days (but under 90, after which it's likely set aside) gets a To do on Today that opens the
+  import for it (`src/lib/importDue.ts`; Later hides it for 5 days)
 - Auto-categorization: your rules → merchant keywords → the bank's category
+- **Suggested rules** (`src/lib/ruleSuggestions.ts`): after you've put a store in one category yourself 3 times, with other
+  lines that a rule would move (a spelling the exact-payee memory misses, or lines from before you chose), Today offers a
+  rule, drafted for you, and Settings → Categories & Rules lists them under Suggested. Never when you've put the same
+  store somewhere else yourself, and a rule made this way leaves transfers, card payments, splits and what's owed to you
+  alone
 - "Always categorize this merchant as…?" rules created from your corrections
 - Search and filter activity by account, category and month
 - Manual transactions
