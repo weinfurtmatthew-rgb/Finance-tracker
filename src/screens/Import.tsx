@@ -8,7 +8,7 @@ import type { Account, AccountType, CsvMapping, Transaction, TransactionSource }
 import { findAlreadyImported, idsOf } from '../lib/dedupe';
 import type { PreparedTransaction } from '../lib/importer';
 import type { DraftTransaction } from '../lib/draft';
-import { csvToDrafts, detectFormat, headerSignature, looksLikeTransactions, readCsv, type CsvTable } from '../lib/csv';
+import { csvToDrafts, detectFormat, headerSignature, looksLikeTransactions, readCsv, withWalletHeader, type CsvTable } from '../lib/csv';
 import { readPositions } from '../lib/positions';
 import { looksLikeOfx, parseOfx, type OfxStatement } from '../lib/ofx';
 import { APP_NAMES, appImportIds, linkWaitingPayments, placeAppTransactions, readPaymentApp, type AppFile } from '../lib/p2p';
@@ -179,7 +179,7 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
         setNewInstitution(guessInstitution('', file.name));
         setNewName(`${guessInstitution('', file.name) || 'Bank'} ${typeName(guessAccountType('', st))}`.trim());
       } else {
-        const table = readCsv(text);
+        const table = readCsv(withWalletHeader(text));
         if (table.headerIndex < 0) throw new Error('This doesn’t look like a transactions file.');
         // A brokerage's positions file (what you hold) has symbols and shares too, but no dates.
         if (!looksLikeTransactions(table) && readPositions(text))
@@ -730,6 +730,26 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
           <details class="help">
             <summary>Apple Cash</summary>
             <p>Apple doesn’t offer a download of Apple Cash activity. Payments paid from your debit card still show in your bank’s file (“APPLE CASH SENT MONEY”), and the app asks what they were for. For payments from your Apple Cash balance, use <b>People → Log a Payment</b>. It takes a few seconds.</p>
+          </details>
+          <details class="help">
+            <summary>Apple Pay (automatic log)</summary>
+            <p>An iPhone Shortcut can add a line to a file every time you pay with Wallet, and you import that file whenever you like. In the Shortcuts app:</p>
+            <ol>
+              <li>
+                <b>Automation</b> → <b>New Automation</b> → <b>Wallet</b> (called <b>Transaction</b> before iOS 26). Pick your cards and choose <b>Run Immediately</b>.
+              </li>
+              <li>
+                Add <b>Format Date</b> (Current Date, custom format <b>yyyy-MM-dd</b>), then a <b>Text</b> action with this one line, filling in each name from the payment (Merchant, Amount, Card):
+                <br />
+                <code>Formatted Date,"Merchant","Amount","Card"</code>
+              </li>
+              <li>
+                Add <b>Append to Text File</b>: the Text above, a file named <b>Wallet log.csv</b> in a folder in iCloud Drive (a top-level folder works best), with <b>Make New Line</b> on.
+              </li>
+              <li>Pay for something. The first time, allow what it asks for.</li>
+            </ol>
+            <p>Then <b>Choose a File</b> here and pick Wallet log.csv. Each card goes to its own account, and importing the whole file again is safe: lines already in aren’t added twice.</p>
+            <p>Good to know: when your bank’s file comes later, a purchase it has that matches a logged one (the same amount, a few days apart) isn’t added again. One with a tip has a different amount and may show twice: delete the extra. Wallet sometimes passes no amount: those lines are left out, and your bank’s file brings them in. This covers Apple Pay only, so bills, deposits and checks still come from your bank’s file.</p>
           </details>
           <details class="help">
             <summary>Fidelity</summary>

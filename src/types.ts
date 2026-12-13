@@ -201,6 +201,8 @@ export interface CsvMapping {
   type: number | null;
   /** Multiply amounts by -1 (for exports where purchases are positive). */
   invert: boolean;
+  /** Leave out lines with no amount or an amount of zero (the Apple Pay log, where Wallet sometimes passes none). */
+  skipZero?: boolean;
   /** Account this layout was last imported into. */
   accountId?: string;
   /** A clean store name column (Rocket Money's "Custom Name", then "Name"). */
