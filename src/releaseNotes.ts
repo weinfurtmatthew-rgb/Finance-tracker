@@ -13,6 +13,16 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-13a',
+    date: 'December 13, 2026',
+    title: 'Faster imports, and rules that suggest themselves',
+    items: [
+      'Pick several bank files at once. Each goes to its own account, and Next File takes you to the following one without going back to choose it.',
+      'Today reminds you when an account you import regularly has gone quiet (over 10 days), and opens the import for it. Later hides it for a few days.',
+      'Once you’ve put the same store in one category a few times, Today offers to make a rule for it, ready to save. It never changes a category you chose yourself, and Rules lists what’s suggested.',
+    ],
+  },
+  {
     id: '2026-12-08g',
     date: 'December 8, 2026',
     title: 'Investments, Credit Score and Plan are pages',

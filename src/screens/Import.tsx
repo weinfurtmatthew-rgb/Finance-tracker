@@ -115,6 +115,9 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
   // Files with several accounts (Fidelity, Rocket Money…): where each one goes.
   const [routes, setRoutes] = useState<Record<string, Route>>({});
   const [busy, setBusy] = useState<false | 'import' | 'ai'>(false);
+  // Several files picked together (a month's statements): the ones still to come, and how many there were.
+  const [queue, setQueue] = useState<File[]>([]);
+  const [batchTotal, setBatchTotal] = useState(1);
   const [done, setDone] = useState<{
     added: number;
     skipped: number;
@@ -618,8 +621,24 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
             </p>
           )}
           <div class="button-stack">
+            {queue.length > 0 && (
+              <button
+                type="button"
+                class="button primary"
+                onClick={() => {
+                  const [next, ...rest] = queue;
+                  setQueue(rest);
+                  setDone(undefined);
+                  setParsed(undefined);
+                  setIncludeLikely(false);
+                  void onFile(next);
+                }}
+              >
+                Next File: {queue[0].name} ({queue.length} left)
+              </button>
+            )}
             {byAi > 0 && (
-              <button type="button" class="button primary" onClick={() => nav.present((close) => <ReviewAiPicks onClose={close} />)}>
+              <button type="button" class={`button ${queue.length ? '' : 'primary'}`} onClick={() => nav.present((close) => <ReviewAiPicks onClose={close} />)}>
                 Review AI Picks
               </button>
             )}
@@ -628,7 +647,7 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
                 What Were These? ({nudges.unexplained.length})
               </button>
             )}
-            <button type="button" class={`button ${byAi > 0 ? '' : 'primary'}`} onClick={() => nav.showActivity(done.into ? {} : { accountId: done.account.id })}>
+            <button type="button" class={`button ${byAi > 0 || queue.length ? '' : 'primary'}`} onClick={() => nav.showActivity(done.into ? {} : { accountId: done.account.id })}>
               View Transactions
             </button>
             <button type="button" class="button" onClick={props.onClose}>
@@ -669,9 +688,14 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
       <Sheet title="Import" onClose={props.onClose}>
         <div class="import-pick">
           <label class="drop">
-            <input type="file" onChange={(e) => {
-              const f = (e.target as HTMLInputElement).files?.[0];
-              if (f) onFile(f);
+            <input type="file" multiple={!props.accountId} onChange={(e) => {
+              // Opened for one account, only one file makes sense; otherwise each goes where it belongs, one after another.
+              const files = [...((e.target as HTMLInputElement).files ?? [])];
+              if (files.length) {
+                setBatchTotal(files.length);
+                setQueue(files.slice(1));
+                void onFile(files[0]);
+              }
               (e.target as HTMLInputElement).value = '';
             }} />
             <span class="drop-icon" aria-hidden="true">
@@ -754,7 +778,10 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
       >
         <div class="row">
           <span class="row-main">
-            <span class="row-title">{parsed.fileName}</span>
+            <span class="row-title">
+              {batchTotal > 1 && `${batchTotal - queue.length} of ${batchTotal} · `}
+              {parsed.fileName}
+            </span>
             <span class="row-subtitle">
               {parsed.kind === 'app'
                 ? `${APP_NAMES[parsed.file.app]} ${parsed.file.app === 'venmo' ? 'statement' : 'activity'}`

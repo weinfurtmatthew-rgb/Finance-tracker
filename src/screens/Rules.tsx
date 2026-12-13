@@ -2,17 +2,23 @@ import { useState } from 'preact/hooks';
 import { db, newId } from '../db';
 import { useCategories, useRules } from '../hooks';
 import { useNav } from '../nav';
+import { useRuleSuggestions } from '../ruleModel';
+import { CARD_PAYMENT, OWED, TRANSFER } from '../lib/categories';
 import type { Rule } from '../types';
 import { Empty, Field, Row, Section, Sheet, Toggle, CategorySelect, categoryText } from '../components/ui';
 import { Glyph } from '../components/icons';
 
-function RuleEditor(props: { rule?: Rule; onClose: () => void }) {
+/** Categories a rule made from a suggestion never moves lines into or out of (they mean something other than what a store sells). */
+const SPECIAL = new Set([OWED, TRANSFER, CARD_PAYMENT]);
+
+/** A new rule, or an existing one; `draft` starts a new one from a suggestion (see lib/ruleSuggestions.ts). */
+export function RuleEditor(props: { rule?: Rule; draft?: { match: string; categoryId: string }; onClose: () => void }) {
   const nav = useNav();
   const categories = useCategories();
   const r = props.rule;
-  const [match, setMatch] = useState(r?.match ?? '');
+  const [match, setMatch] = useState(r?.match ?? props.draft?.match ?? '');
   const [payee, setPayee] = useState(r?.payee ?? '');
-  const [categoryId, setCategoryId] = useState(r?.categoryId ?? '');
+  const [categoryId, setCategoryId] = useState(r?.categoryId ?? props.draft?.categoryId ?? '');
   const [apply, setApply] = useState(true);
 
   const save = async () => {
@@ -30,6 +36,8 @@ function RuleEditor(props: { rule?: Rule; onClose: () => void }) {
       await db.transactions
         .filter((t) => `${t.description}\n${t.payee}`.toLowerCase().includes(needle))
         .modify((t) => {
+          // From a suggestion: what's split, owed to you, or a transfer stays as it is (as the suggestion counted).
+          if (props.draft && (t.splits?.length || t.owedBy || SPECIAL.has(t.categoryId))) return;
           if (rule.payee) t.payee = rule.payee;
           if (rule.categoryId) {
             t.categoryId = rule.categoryId;
@@ -85,12 +93,16 @@ export function RulesSheet(props: { onClose: () => void }) {
   const rules = useRules();
   const categories = useCategories();
   const cats = new Map(categories.map((c) => [c.id, c]));
+  const suggestions = useRuleSuggestions();
   const edit = (r?: Rule) => nav.present((close) => <RuleEditor rule={r} onClose={close} />);
   return (
     <Sheet look="plain" title="Rules" onClose={props.onClose}>
       {rules.length === 0 ? (
         <Empty icon="spark" title="No rules yet">
-          <p>When you change the category of an imported transaction, the app offers to make a rule, so the next import gets it right automatically.</p>
+          <p>
+            A rule sets the category (or the name) for everything with certain text in it. Once you’ve put the same store in one category a few times, the app
+            suggests a rule for it here and on Today.
+          </p>
         </Empty>
       ) : (
         <Section footer="The most specific (longest) match wins. Rules apply to new imports.">
@@ -101,6 +113,20 @@ export function RulesSheet(props: { onClose: () => void }) {
                 title={`“${r.match}”`}
                 subtitle={[r.payee && `Rename to ${r.payee}`, c && categoryText(c)].filter(Boolean).join(' · ')}
                 onClick={() => edit(r)}
+              />
+            );
+          })}
+        </Section>
+      )}
+      {suggestions.length > 0 && (
+        <Section title="Suggested" footer="Stores you’ve put in one category yourself, with other lines that don’t match yet. Making the rule moves them too, and nothing you chose yourself changes.">
+          {suggestions.map((s) => {
+            const c = cats.get(s.categoryId);
+            return (
+              <Row
+                title={`“${s.match}”`}
+                subtitle={`${c ? categoryText(c) : s.categoryId} · you chose it ${s.chosen} times · ${s.moves} more ${s.moves === 1 ? 'line' : 'lines'} would follow`}
+                onClick={() => nav.present((close) => <RuleEditor draft={{ match: s.match, categoryId: s.categoryId }} onClose={close} />)}
               />
             );
           })}
