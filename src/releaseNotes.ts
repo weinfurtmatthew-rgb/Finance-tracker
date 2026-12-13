@@ -13,6 +13,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-13b',
+    date: 'December 13, 2026',
+    title: 'Apple Pay, logged automatically',
+    items: [
+      'An iPhone Shortcut can add a line to a file every time you pay with Wallet. Import that file whenever you like: each card goes to its own account, and the whole file again adds nothing twice. Steps are under Import → Apple Pay (automatic log).',
+    ],
+  },
+  {
     id: '2026-12-13a',
     date: 'December 13, 2026',
     title: 'Faster imports, and rules that suggest themselves',

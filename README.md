@@ -563,6 +563,12 @@ published site and runs `tests/ai-smoke.test.ts` against it.
   goes to its own account, and **Next File** moves on after each one. An account you imported from at least 3 lines of
   and haven't for over 10 days (but under 90, after which it's likely set aside) gets a To do on Today that opens the
   import for it (`src/lib/importDue.ts`; Later hides it for 5 days)
+- **Apple Pay log** (`WALLET_LOG_HEADER` in `src/lib/csv.ts`): an iPhone Shortcut (Automation → Wallet, "Transaction" before
+  iOS 26) adds a line `date,"merchant",amount,"card"` to a file after each payment, steps in Import's help. The file is
+  read with or without a header row (the Shortcut makes it without one); amounts are purchases as positive numbers;
+  each card is an account (routed and remembered like a Rocket Money or Fidelity file); lines Wallet passed no amount (or
+  zero) for are left out and counted. Importing the whole file again adds nothing twice. A bank file later skips what
+  matches by amount, store and day (a purchase with a tip has another amount and can show twice)
 - Auto-categorization: your rules → merchant keywords → the bank's category
 - **Suggested rules** (`src/lib/ruleSuggestions.ts`): after you've put a store in one category yourself 3 times, with other
   lines that a rule would move (a spelling the exact-payee memory misses, or lines from before you chose), Today offers a

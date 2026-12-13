@@ -29,6 +29,21 @@ const CREDIT = ['credit', 'credits', 'credit amount', 'deposit', 'deposits', 'de
 const CATEGORY = ['category', 'transaction category'];
 const TYPE = ['transaction type', 'type', 'credit/debit', 'debit/credit', 'dr/cr'];
 
+/**
+ * The file an iPhone Shortcut adds a line to after each Apple Pay payment: the date, the store, the amount
+ * (positive, as spent) and the card used. A Shortcut that creates the file itself writes no header row (and
+ * one it was asked to write sometimes doesn't stay), so a file whose lines look like this gets one.
+ */
+export const WALLET_LOG_HEADER = 'Date,Merchant,Amount,Card';
+
+export function withWalletHeader(text: string): string {
+  const first = text.replace(/^﻿/, '').split(/\r?\n/).find((l) => l.trim());
+  if (!first) return text;
+  const cells = Papa.parse<string[]>(first).data[0] ?? [];
+  const isLine = cells.length === 4 && /^\d{4}-\d{2}-\d{2}$/.test(cells[0].trim()) && (cells[2].trim() === '' || parseAmount(cells[2]) != null);
+  return isLine ? `${WALLET_LOG_HEADER}\n${text.replace(/^﻿/, '')}` : text;
+}
+
 export function readCsv(text: string): CsvTable {
   const parsed = Papa.parse<string[]>(text.replace(/^﻿/, ''), { skipEmptyLines: false });
   const rows = parsed.data.map((r) => r.map((c) => (c ?? '').toString()));
@@ -108,6 +123,25 @@ export function detectFormat(table: CsvTable, accountType?: AccountType): CsvDet
       format: 'Rocket Money',
       mapping,
       note: 'Rocket Money lists every account in one file: each one goes where you choose below. Its store names and categories are used.',
+    };
+  }
+  if (has('date') && has('merchant') && has('amount') && has('card') && h.length === 4) {
+    // Apple Pay log (a Shortcut adds a line after each payment): purchases are positive, and each card is an account.
+    return {
+      format: 'Apple Pay log',
+      mapping: {
+        ...base,
+        date: col(table.headers, ['date'])!,
+        description: col(table.headers, ['merchant'])!,
+        amount: col(table.headers, ['amount']),
+        debit: null,
+        credit: null,
+        category: null,
+        invert: true,
+        skipZero: true,
+        sourceAccount: { institution: null, name: col(table.headers, ['card']), number: null, type: null },
+      },
+      note: 'Each card goes to its own account. Lines Wallet gave no amount for are left out: your bank’s file brings them in.',
     };
   }
   if (has('trans. date') && has('post date') && has('amount')) {
@@ -218,7 +252,7 @@ export function csvToDrafts(table: CsvTable, m: CsvMapping): CsvReadResult {
       const credit = m.credit != null ? parseAmount(r[m.credit]) : null;
       if (debit != null || credit != null) amount = Math.abs(credit ?? 0) - Math.abs(debit ?? 0);
     }
-    if (!date || amount == null) {
+    if (!date || amount == null || (m.skipZero && amount === 0)) {
       skipped++;
       continue;
     }

@@ -1584,6 +1584,25 @@ details.help > summary::after {
     transition: none;
   }
 }
+details.help ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+details.help li {
+  margin: 0 0 8px;
+}
+details.help code {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13px;
+  word-break: break-word;
+}
 details.help p {
   color: var(--text-2);
   font-size: 15px;
