@@ -748,7 +748,8 @@ export function ImportFlow(props: { onClose: () => void; accountId?: string }) {
               </li>
               <li>Pay for something. The first time, allow what it asks for.</li>
             </ol>
-            <p>Then <b>Choose a File</b> here and pick Wallet log.csv. Each card goes to its own account, and importing the whole file again is safe: lines already in aren’t added twice. When your bank’s file comes later, a purchase it has that matches a logged one (the same amount, a few days apart) isn’t added again. One with a tip has a different amount and may show twice: delete the extra. Wallet sometimes passes no amount: those lines are left out, and your bank’s file brings them in. This covers Apple Pay only, so bills, deposits and checks still come from your bank’s file.</p>
+            <p>Then <b>Choose a File</b> here and pick Wallet log.csv. Each card goes to its own account, and importing the whole file again is safe: lines already in aren’t added twice.</p>
+            <p>Good to know: when your bank’s file comes later, a purchase it has that matches a logged one (the same amount, a few days apart) isn’t added again. One with a tip has a different amount and may show twice: delete the extra. Wallet sometimes passes no amount: those lines are left out, and your bank’s file brings them in. This covers Apple Pay only, so bills, deposits and checks still come from your bank’s file.</p>
           </details>
           <details class="help">
             <summary>Fidelity</summary>
