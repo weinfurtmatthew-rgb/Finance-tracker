@@ -132,7 +132,7 @@ export const isTrusted = (t: Pick<Transaction, 'categorySource'>) => t.categoryS
 /** A payee's usual category, learned from the transactions you've categorized yourself. */
 export type PayeeHistory = Map<string, string>;
 
-export const payeeKey = (payee: string) => payee.trim().toLowerCase();
+export const payeeKey = (payee: string | null | undefined) => (payee ?? '').trim().toLowerCase();
 
 export function payeeHistory(txns: Transaction[]): PayeeHistory {
   const counts = new Map<string, Map<string, number>>();
