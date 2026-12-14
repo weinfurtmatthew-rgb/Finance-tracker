@@ -13,6 +13,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-14a',
+    date: 'December 14, 2026',
+    title: 'Fixed: a blank screen on opening',
+    items: [
+      'The app could open to a blank white screen when a saved transaction was missing its name or description. Those are now filled in as the app reads them, and Today’s reminders can’t stop it from opening.',
+      'If something ever does go wrong, you’ll see what happened instead of a blank page, with a button to save a backup of your data and one to get the newest version.',
+    ],
+  },
+  {
     id: '2026-12-13b',
     date: 'December 13, 2026',
     title: 'Apple Pay, logged automatically',

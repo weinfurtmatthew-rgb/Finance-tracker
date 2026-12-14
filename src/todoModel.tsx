@@ -99,7 +99,15 @@ export function useTodos(): Todo[] {
   const ruleSnoozedUntil = useMeta<number>('ruleNudgeSnoozeUntil');
   const categories = useCategories();
   const ruleIdeas = useRuleSuggestions();
-  const importDue = useMemo(() => importsDue(accounts, txns, Date.now()), [accounts, txns, today]);
+  const importDue = useMemo(() => {
+    // A reminder is a nicety: if working it out fails, there's none (never a broken Today).
+    try {
+      return importsDue(accounts, txns, Date.now());
+    } catch (e) {
+      console.error(e);
+      return [];
+    }
+  }, [accounts, txns, today]);
   const stale = staleValued(book, today);
   const uncategorized = txns.filter((t) => t.categoryId === 'uncategorized').length;
   const aiPicks = txns.filter((t) => t.categorySource === 'ai').length;

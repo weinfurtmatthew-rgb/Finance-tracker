@@ -13,6 +13,7 @@ import { db } from './db';
 import type { Account, Budget, Category, Goal, Recurring, Rule, Security, Trade, Transaction, Valuation } from './types';
 import type { PriceHistory } from './lib/prices';
 import { todayISO } from './lib/dates';
+import { repairTransactions } from './lib/repair';
 
 export interface Tables {
   accounts: Account[];
@@ -63,7 +64,8 @@ const sameDeps = (a: unknown[], b: unknown[]) => a.length === b.length && a.ever
 export function DataProvider(props: { children: ComponentChildren }) {
   // One query per table: Dexie re-runs a query only when its own table changes.
   const accounts = useLiveQuery(() => db.accounts.orderBy('createdAt').toArray(), []);
-  const transactions = useLiveQuery(() => db.transactions.orderBy('date').reverse().toArray(), []);
+  // A record missing a field is filled in as it's read (lib/repair.ts): one once blanked the whole app.
+  const transactions = useLiveQuery(async () => repairTransactions(await db.transactions.orderBy('date').reverse().toArray()), []);
   const categories = useLiveQuery(() => db.categories.orderBy('order').toArray(), []);
   const rules = useLiveQuery(() => db.rules.orderBy('createdAt').reverse().toArray(), []);
   const valuations = useLiveQuery(() => db.valuations.toArray(), []);

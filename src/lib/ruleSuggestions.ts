@@ -31,7 +31,7 @@ export interface RuleSuggestion {
   moves: number;
 }
 
-const textOf = (t: Transaction) => `${t.description}\n${t.payee}`.toLowerCase();
+const textOf = (t: Transaction) => `${t.description ?? ''}\n${t.payee ?? ''}`.toLowerCase();
 const plain = (t: Transaction) => !t.splits?.length && !t.owedBy;
 
 /** The best rules to offer, the ones that would move the most lines first. */
